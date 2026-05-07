@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #6366f1; /* Indigo 500 */
+  --color-target: #10b981; /* Emerald 500 */
+  --color-pathway: #f59e0b; /* Amber 500 */
+  --color-disease: #f43f5e; /* Rose 500 */
+}
+
+@layer base {
+  body {
+    @apply bg-[#0f1115] text-[#e2e8f0] antialiased selection:bg-brand selection:text-white;
+  }
+}
+
+@layer components {
+  .section-label {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 block;
+  }
+
+  .clean-card {
+    @apply bg-[#15181e] border border-slate-800/60 rounded-xl shadow-sm;
+  }
+
+  .clean-input {
+    @apply w-full bg-[#0b0d10] border border-slate-800 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand transition-all text-slate-200 placeholder:text-slate-600;
+  }
+
+  .detail-tab {
+    @apply px-4 py-3 text-[12px] font-medium transition-all text-slate-400 cursor-pointer border-b-2 border-transparent hover:text-slate-200;
+  }
+  .detail-tab-active {
+    @apply border-brand text-brand hover:text-brand;
+  }
+  
+  .dot-bg {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a303c;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f4758;
+}
+
