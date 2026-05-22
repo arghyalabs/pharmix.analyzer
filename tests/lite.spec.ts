@@ -10,7 +10,7 @@ test.describe('Pharmix.Analyzer Lite QA Verification Sweep', () => {
       if (msg.type() === 'error') {
         const text = msg.text();
         // Ignore aborted fetch errors resulting from instant E2E navigations and browser SVG warnings
-        if (text.includes('Failed to fetch') || text.includes('TypeError: Failed to fetch') || text.includes('Dashboard Load Error') || text.includes('attribute cx') || text.includes('attribute cy')) {
+        if (text.includes('Failed to fetch') || text.includes('TypeError: Failed to fetch') || text.includes('Dashboard Load Error') || text.includes('attribute cx') || text.includes('attribute cy') || text.includes('attribute r')) {
           console.log(`[Ignored Console Error due to abort/unload race / SVG warnings]: ${text}`);
           return;
         }

@@ -350,79 +350,146 @@ export default function LandingPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="w-full bg-slate-950/60 border border-white/5 p-8 rounded-3xl backdrop-blur-md shadow-2xl flex items-center justify-center relative"
+            className="w-full bg-slate-950/60 border border-white/5 p-8 rounded-3xl backdrop-blur-md shadow-2xl flex items-center justify-center relative overflow-hidden"
           >
-            <svg className="w-full h-full max-w-[420px]" viewBox="0 0 400 400" fill="none">
+            {/* Breathing membrane backdrop */}
+            <motion.div
+              className="absolute inset-0 rounded-3xl pointer-events-none"
+              style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(99,102,241,0.06) 0%, rgba(16,185,129,0.03) 40%, transparent 70%)' }}
+              animate={{ scale: [1, 1.08, 1], opacity: [0.5, 0.8, 0.5] }}
+              transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
+            />
+
+            <svg className="w-full h-full max-w-[420px] relative z-10" viewBox="0 0 400 400" fill="none">
               <defs>
-                <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+                <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
                   <feGaussianBlur stdDeviation="6" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
                 </filter>
+                <filter id="glow-brand" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="8" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+                <filter id="glow-emerald" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="5" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+                <radialGradient id="membraneFill" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.04" />
+                  <stop offset="60%" stopColor="#06b6d4" stopOpacity="0.02" />
+                  <stop offset="100%" stopColor="transparent" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="pathGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#6366f1" />
+                  <stop offset="100%" stopColor="#06b6d4" />
+                </linearGradient>
+                <linearGradient id="pathGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#10b981" />
+                  <stop offset="100%" stopColor="#f59e0b" />
+                </linearGradient>
               </defs>
 
-              {/* Pathway mesh links */}
-              <motion.path 
-                d="M 50,150 L 150,80 L 250,150 L 350,120" 
-                stroke="#6366f1" 
-                strokeWidth="2" 
-                strokeOpacity="0.4"
-                strokeDasharray="6, 6"
-                animate={{ strokeDashoffset: [0, -30] }}
-                transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
+              {/* Cellular membrane boundary */}
+              <motion.ellipse cx="200" cy="200" rx="180" ry="175" fill="url(#membraneFill)" stroke="#6366f1" strokeWidth="0.5" strokeOpacity="0.12" strokeDasharray="4 4"
+                animate={{ strokeDashoffset: [0, -40] }}
+                transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
               />
-              <motion.path 
-                d="M 50,150 L 120,250 L 250,150 L 320,280" 
-                stroke="#10b981" 
-                strokeWidth="2" 
-                strokeOpacity="0.4"
-                strokeDasharray="5, 5"
+              <motion.ellipse cx="200" cy="200" rx="155" ry="150" fill="none" stroke="#06b6d4" strokeWidth="0.4" strokeOpacity="0.08" strokeDasharray="3 6"
                 animate={{ strokeDashoffset: [0, 30] }}
+                transition={{ repeat: Infinity, duration: 15, ease: "linear" }}
+              />
+
+              {/* Orbital ring paths */}
+              <motion.ellipse cx="200" cy="200" rx="140" ry="60" fill="none" stroke="#6366f1" strokeWidth="0.6" strokeOpacity="0.15"
+                style={{ transform: 'rotate(-20deg)', transformOrigin: '200px 200px' }}
+              />
+              <motion.ellipse cx="200" cy="200" rx="160" ry="50" fill="none" stroke="#10b981" strokeWidth="0.6" strokeOpacity="0.12"
+                style={{ transform: 'rotate(25deg)', transformOrigin: '200px 200px' }}
+              />
+
+              {/* Pathway mesh links with animated dash flow */}
+              <motion.path d="M 80,180 Q 130,100 200,110 T 330,140" stroke="url(#pathGrad1)" strokeWidth="1.5" strokeOpacity="0.35" fill="none" strokeDasharray="8,4"
+                animate={{ strokeDashoffset: [0, -48] }}
+                transition={{ repeat: Infinity, duration: 5, ease: "linear" }}
+              />
+              <motion.path d="M 80,180 Q 130,260 200,280 T 330,250" stroke="url(#pathGrad2)" strokeWidth="1.5" strokeOpacity="0.3" fill="none" strokeDasharray="6,5"
+                animate={{ strokeDashoffset: [0, 44] }}
+                transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
+              />
+              <motion.path d="M 200,110 L 200,280" stroke="#8b5cf6" strokeWidth="1" strokeOpacity="0.2" strokeDasharray="3,5"
+                animate={{ strokeDashoffset: [0, -32] }}
                 transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
               />
-              <motion.path 
-                d="M 150,80 L 250,150" 
-                stroke="#06b6d4" 
-                strokeWidth="3" 
-                strokeOpacity="0.7"
-                filter="url(#glow-cyan)"
+              <motion.path d="M 200,110 L 330,140" stroke="#06b6d4" strokeWidth="2" strokeOpacity="0.5" filter="url(#glow-cyan)" fill="none" />
+              <motion.path d="M 200,280 L 330,250" stroke="#10b981" strokeWidth="1.5" strokeOpacity="0.4" filter="url(#glow-emerald)" fill="none" />
+
+              {/* ── NODES ── */}
+              {/* Central Drug Node - large pulsing */}
+              <motion.circle cx="80" cy="180" r="18" fill="#3b82f6" stroke="#60a5fa" strokeWidth="1.5"
+                animate={{ r: [18, 20, 18], strokeOpacity: [0.6, 1, 0.6] }}
+                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+                filter="url(#glow-brand)"
               />
+              <text x="80" y="184" fill="#fff" fontSize="7" fontWeight="900" textAnchor="middle" letterSpacing="1">DRUG</text>
+              <text x="80" y="210" fill="#94a3b8" fontSize="7" fontWeight="700" textAnchor="middle">Metformin</text>
 
-              {/* Node Circles */}
-              {/* Drug */}
-              <motion.circle cx="50" cy="150" r="14" fill="#3b82f6" stroke="#07090c" strokeWidth="2.5" whileHover={{ scale: 1.15 }} />
-              <text x="50" y="180" fill="#cbd5e1" fontSize="9" fontWeight="black" textAnchor="middle">DRUG</text>
+              {/* Target 1 */}
+              <motion.circle cx="200" cy="110" r="13" fill="#8b5cf6" stroke="#a78bfa" strokeWidth="1.5"
+                animate={{ strokeOpacity: [0.5, 1, 0.5] }}
+                transition={{ repeat: Infinity, duration: 2.5, ease: "easeInOut" }}
+              />
+              <text x="200" y="114" fill="#fff" fontSize="6.5" fontWeight="800" textAnchor="middle" letterSpacing="0.5">PRKAA1</text>
+              <text x="200" y="90" fill="#a78bfa" fontSize="6" fontWeight="700" textAnchor="middle">TARGET</text>
 
-              {/* Targets */}
-              <motion.circle cx="150" cy="80" r="10" fill="#8b5cf6" stroke="#07090c" strokeWidth="2" whileHover={{ scale: 1.15 }} />
-              <text x="150" y="62" fill="#cbd5e1" fontSize="9" fontWeight="black" textAnchor="middle">PRKAA1 (TARGET)</text>
+              {/* Target 2 */}
+              <motion.circle cx="200" cy="280" r="13" fill="#8b5cf6" stroke="#a78bfa" strokeWidth="1.5"
+                animate={{ strokeOpacity: [0.5, 1, 0.5] }}
+                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut", delay: 0.5 }}
+              />
+              <text x="200" y="284" fill="#fff" fontSize="6.5" fontWeight="800" textAnchor="middle" letterSpacing="0.5">SIRT1</text>
+              <text x="200" y="302" fill="#a78bfa" fontSize="6" fontWeight="700" textAnchor="middle">TARGET</text>
 
-              <motion.circle cx="120" cy="250" r="10" fill="#8b5cf6" stroke="#07090c" strokeWidth="2" whileHover={{ scale: 1.15 }} />
-              <text x="120" y="272" fill="#cbd5e1" fontSize="9" fontWeight="black" textAnchor="middle">SIRT1 (TARGET)</text>
-
-              {/* Pathway */}
-              <motion.circle cx="250" cy="150" r="12" fill="#ec4899" stroke="#07090c" strokeWidth="2.5" whileHover={{ scale: 1.15 }} />
-              <text x="250" y="174" fill="#cbd5e1" fontSize="9" fontWeight="black" textAnchor="middle">AMPK PATHWAY</text>
-
-              {/* Indication */}
-              <motion.circle cx="350" cy="120" r="14" fill="#f59e0b" stroke="#07090c" strokeWidth="2.5" whileHover={{ scale: 1.15 }} />
-              <text x="350" y="148" fill="#cbd5e1" fontSize="9" fontWeight="black" textAnchor="middle">ONCOLOGY</text>
-
-              <motion.circle cx="320" cy="280" r="14" fill="#10b981" stroke="#07090c" strokeWidth="2.5" whileHover={{ scale: 1.15 }} />
-              <text x="320" y="308" fill="#cbd5e1" fontSize="9" fontWeight="black" textAnchor="middle">DIABETES</text>
-
-              {/* Flow particles */}
-              <motion.circle 
-                r="3.5" 
-                fill="#06b6d4" 
-                filter="url(#glow-cyan)"
-                animate={{ 
-                  cx: [50, 150, 250, 350], 
-                  cy: [150, 80, 150, 120] 
-                }}
+              {/* Pathway Node */}
+              <motion.circle cx="330" cy="140" r="15" fill="#ec4899" stroke="#f472b6" strokeWidth="1.5"
+                animate={{ r: [15, 16.5, 15], strokeOpacity: [0.4, 0.9, 0.4] }}
                 transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+              />
+              <text x="330" y="138" fill="#fff" fontSize="5.5" fontWeight="800" textAnchor="middle" letterSpacing="0.5">AMPK</text>
+              <text x="330" y="146" fill="#fff" fontSize="5" fontWeight="700" textAnchor="middle">PATHWAY</text>
+
+              {/* Indication 1 */}
+              <motion.circle cx="330" cy="250" r="15" fill="#f59e0b" stroke="#fbbf24" strokeWidth="1.5"
+                animate={{ strokeOpacity: [0.4, 0.8, 0.4] }}
+                transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
+              />
+              <text x="330" y="248" fill="#fff" fontSize="5.5" fontWeight="800" textAnchor="middle">DIABETES</text>
+              <text x="330" y="257" fill="#fff" fontSize="4.5" fontWeight="600" textAnchor="middle">INDICATION</text>
+
+              {/* ── ANIMATED DATA PACKETS ── */}
+              {/* Drug → PRKAA1 */}
+              <motion.circle r="3" fill="#06b6d4" filter="url(#glow-cyan)"
+                animate={{ cx: [80, 140, 200], cy: [180, 130, 110], opacity: [0, 1, 0] }}
+                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+              />
+              {/* Drug → SIRT1 */}
+              <motion.circle r="2.5" fill="#10b981" filter="url(#glow-emerald)"
+                animate={{ cx: [80, 140, 200], cy: [180, 240, 280], opacity: [0, 1, 0] }}
+                transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut", delay: 0.8 }}
+              />
+              {/* PRKAA1 → Pathway */}
+              <motion.circle r="3" fill="#ec4899" filter="url(#glow-brand)"
+                animate={{ cx: [200, 265, 330], cy: [110, 122, 140], opacity: [0, 1, 0] }}
+                transition={{ repeat: Infinity, duration: 2.5, ease: "easeInOut", delay: 1.5 }}
+              />
+              {/* SIRT1 → Diabetes */}
+              <motion.circle r="2.5" fill="#fbbf24"
+                animate={{ cx: [200, 265, 330], cy: [280, 268, 250], opacity: [0, 1, 0] }}
+                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut", delay: 2 }}
+              />
+              {/* Secondary orbiting particle */}
+              <motion.circle r="2" fill="#6366f1" filter="url(#glow-brand)" opacity="0.7"
+                animate={{ cx: [200, 280, 330, 280, 200], cy: [200, 130, 200, 270, 200] }}
+                transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
               />
             </svg>
           </motion.div>
@@ -498,13 +565,27 @@ export default function LandingPage() {
                         <li className="flex items-center gap-2.5"><span className="text-brand">✔</span> Maps absolute drug-target receptor alignments.</li>
                       </ul>
                     </div>
-                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 flex flex-col justify-between">
+                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 flex flex-col justify-between relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-24 h-24 bg-brand/5 rounded-full blur-[40px] pointer-events-none" />
                       <span className="text-xs text-slate-500 font-extrabold uppercase tracking-wider">Molecular Resolution Telemetry</span>
-                      <p className="text-sm text-slate-300 mt-3 font-mono leading-relaxed bg-white/2 p-4 rounded-xl border border-white/5">
-                        <span className="text-slate-500">Compound Input:</span> Metformin <br />
-                        <span className="text-brand">Resolved Identifier:</span> ChEMBL-ID: CHEMBL1431 <br />
-                        <span className="text-slate-500">Target Receptor:</span> PRKAA1 (AMPK Subunit) resolved.
-                      </p>
+                      <div className="mt-3 space-y-2">
+                        <motion.div className="flex items-center gap-2 font-mono text-sm" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }}>
+                          <span className="text-slate-500">Input:</span>
+                          <motion.span className="text-slate-200" animate={{ opacity: [0.5, 1, 0.5] }} transition={{ repeat: Infinity, duration: 2 }}>Metformin</motion.span>
+                          <motion.span className="text-emerald-400 text-[10px] font-black" animate={{ scale: [0.9, 1.1, 0.9] }} transition={{ repeat: Infinity, duration: 1.5 }}>✓ MATCHED</motion.span>
+                        </motion.div>
+                        <motion.div className="flex items-center gap-2 font-mono text-sm" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
+                          <span className="text-brand">ChEMBL:</span>
+                          <span className="text-slate-200">CHEMBL1431</span>
+                          <motion.div className="h-1.5 w-1.5 rounded-full bg-brand" animate={{ scale: [1, 1.8, 1], opacity: [1, 0.5, 1] }} transition={{ repeat: Infinity, duration: 1 }} />
+                        </motion.div>
+                        <motion.div className="flex items-center gap-2 font-mono text-sm" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }}>
+                          <span className="text-slate-500">Target:</span>
+                          <span className="text-cyan-400 font-bold">PRKAA1</span>
+                          <span className="text-slate-600 text-xs">(AMPK Subunit)</span>
+                        </motion.div>
+                        <motion.div className="h-0.5 bg-gradient-to-r from-brand via-cyan-400 to-emerald-400 rounded-full mt-2" initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ duration: 1.5, delay: 0.6 }} />
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -534,14 +615,25 @@ export default function LandingPage() {
                         <li className="flex gap-2"><strong className="text-white shrink-0">• MCI Index:</strong> Confirms drug-disease direction reversals.</li>
                       </ul>
                     </div>
-                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 font-mono text-xs sm:text-sm text-slate-300 space-y-3.5">
-                      <div className="flex justify-between border-b border-white/5 pb-2 text-slate-500 font-black text-[10px] uppercase tracking-wider">
-                        <span>Metric Description</span>
-                        <span>Value</span>
+                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-20 h-20 bg-cyan-400/5 rounded-full blur-[30px] pointer-events-none" />
+                      <svg viewBox="0 0 260 120" className="w-full h-auto" fill="none">
+                        {/* Bell curve */}
+                        <path d="M 10,100 Q 30,98 50,90 Q 80,70 110,30 Q 130,10 150,30 Q 180,70 210,90 Q 230,98 250,100" stroke="#6366f1" strokeWidth="2" strokeOpacity="0.6" fill="none" />
+                        <path d="M 10,100 Q 30,98 50,90 Q 80,70 110,30 Q 130,10 150,30 Q 180,70 210,90 Q 230,98 250,100 L 250,100 L 10,100 Z" fill="url(#bellGrad)" fillOpacity="0.15" />
+                        <defs><linearGradient id="bellGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6366f1" /><stop offset="100%" stopColor="transparent" /></linearGradient></defs>
+                        {/* Significance threshold line */}
+                        <motion.line x1="85" y1="5" x2="85" y2="105" stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 3" animate={{ x1: [60, 85, 60], x2: [60, 85, 60] }} transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }} />
+                        <motion.text x="85" y="115" fill="#ef4444" fontSize="8" fontWeight="800" textAnchor="middle" animate={{ x: [60, 85, 60] }} transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}>p &lt; 0.05</motion.text>
+                        {/* Data point */}
+                        <motion.circle r="4" fill="#10b981" animate={{ cx: [70, 75, 70], cy: [55, 50, 55] }} transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }} />
+                        <text x="130" y="115" fill="#475569" fontSize="7" fontWeight="700" textAnchor="middle">DISTRIBUTION UNDER H₀</text>
+                      </svg>
+                      <div className="flex justify-between mt-3 text-[10px] font-black uppercase tracking-wider">
+                        <span className="text-brand">Fisher p = 1.20×10⁻⁴</span>
+                        <span className="text-cyan-400">Z = -2.14</span>
+                        <span className="text-emerald-400">MCI 86.7%</span>
                       </div>
-                      <div className="flex justify-between"><span>Fisher Exact p-value</span><span className="text-brand font-black">p = 1.20 × 10⁻⁴</span></div>
-                      <div className="flex justify-between"><span>Guney Proximity Z-score</span><span className="text-cyan-400 font-black">Z = -2.14 (p = 0.016)</span></div>
-                      <div className="flex justify-between"><span>Consistency Index (MCI)</span><span className="text-emerald-400 font-black">86.7% Align</span></div>
                     </div>
                   </div>
                 </motion.div>
@@ -570,17 +662,29 @@ export default function LandingPage() {
                         <li className="flex items-center gap-2.5"><span className="text-brand">✔</span> Benjamini-Hochberg False Discovery Rate controls multi-testing errors.</li>
                       </ul>
                     </div>
-                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 flex flex-col justify-center">
-                      <div className="h-3 w-full bg-slate-900 rounded-full overflow-hidden mb-3">
-                        <div className="h-full bg-emerald-400 rounded-full" style={{ width: '81%' }} />
+                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 flex flex-col justify-center relative overflow-hidden">
+                      <div className="absolute top-0 left-0 w-20 h-20 bg-emerald-400/5 rounded-full blur-[30px] pointer-events-none" />
+                      <span className="text-[10px] text-slate-500 font-extrabold uppercase tracking-wider mb-3">Gene Expression Waterfall</span>
+                      <div className="flex items-end gap-1 h-16">
+                        {[65, 82, 45, 91, 72, 58, 88, 37, 76, 69, 95, 50].map((h, i) => (
+                          <motion.div
+                            key={i}
+                            className={`flex-1 rounded-t-sm ${i % 2 === 0 ? 'bg-emerald-400/70' : 'bg-rose-400/70'}`}
+                            initial={{ height: 0 }}
+                            animate={{ height: `${h}%` }}
+                            transition={{ duration: 0.6, delay: i * 0.05, ease: 'easeOut' }}
+                          />
+                        ))}
                       </div>
-                      <div className="flex justify-between text-xs text-slate-500 font-extrabold uppercase tracking-wider">
-                        <span>Consensus Reversal Score</span>
-                        <span className="text-emerald-400 font-black text-sm">81.0% (BH FDR: 4.8%)</span>
+                      <div className="flex justify-between mt-2 text-[9px] font-black uppercase tracking-wider">
+                        <span className="text-emerald-400">▲ Upregulated</span>
+                        <span className="text-rose-400">▼ Downregulated</span>
                       </div>
-                      <p className="text-xs text-slate-400 mt-3 font-mono italic">
-                        Highly consistent reversal patterns observed across MTOR, AKT1, and PIK3CA checkpoints.
-                      </p>
+                      <motion.div className="h-0.5 bg-gradient-to-r from-emerald-400 to-rose-400 rounded-full mt-3" initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ duration: 1.2, delay: 0.6 }} />
+                      <div className="flex justify-between text-xs text-slate-500 font-extrabold uppercase tracking-wider mt-2">
+                        <span>Consensus Reversal</span>
+                        <span className="text-emerald-400 font-black text-sm">81.0%</span>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -610,11 +714,28 @@ export default function LandingPage() {
                         <li>• Fetches PubMed references complete with publication details.</li>
                       </ul>
                     </div>
-                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 space-y-3 font-mono text-xs sm:text-sm text-slate-300">
-                      <div className="text-xs text-slate-500 font-extrabold uppercase">Semantic Close concepts</div>
-                      <div className="flex justify-between"><span>1. Insulin Resistance Regulation</span><span className="text-brand font-black">94.8% Similarity</span></div>
-                      <div className="flex justify-between"><span>2. Mitochondrial Respiration Control</span><span className="text-cyan-400 font-black">89.2% Similarity</span></div>
-                      <div className="flex justify-between"><span>3. Gluconeogenesis Interruption</span><span className="text-emerald-400 font-black">87.5% Similarity</span></div>
+                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 relative overflow-hidden">
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-brand/5 rounded-full blur-[30px] pointer-events-none" />
+                      <svg viewBox="0 0 220 160" className="w-full h-auto" fill="none">
+                        {/* Central concept hub */}
+                        <motion.circle cx="110" cy="80" r="16" fill="#6366f1" fillOpacity="0.2" stroke="#6366f1" strokeWidth="1" animate={{ r: [16, 18, 16], strokeOpacity: [0.4, 0.8, 0.4] }} transition={{ repeat: Infinity, duration: 3 }} />
+                        <text x="110" y="83" fill="#a5b4fc" fontSize="6" fontWeight="800" textAnchor="middle">QUERY</text>
+                        {/* Orbiting concept nodes */}
+                        <motion.circle r="10" fill="#10b981" fillOpacity="0.25" stroke="#10b981" strokeWidth="0.8" animate={{ cx: [170, 160, 170], cy: [45, 50, 45] }} transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }} />
+                        <motion.text fontSize="5" fill="#6ee7b7" fontWeight="700" textAnchor="middle" animate={{ x: [170, 160, 170], y: [48, 53, 48] }} transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}>Insulin R.</motion.text>
+                        <motion.circle r="9" fill="#06b6d4" fillOpacity="0.25" stroke="#06b6d4" strokeWidth="0.8" animate={{ cx: [50, 55, 50], cy: [40, 35, 40] }} transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }} />
+                        <motion.text fontSize="5" fill="#67e8f9" fontWeight="700" textAnchor="middle" animate={{ x: [50, 55, 50], y: [43, 38, 43] }} transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }}>Mito Resp.</motion.text>
+                        <motion.circle r="8" fill="#f59e0b" fillOpacity="0.25" stroke="#f59e0b" strokeWidth="0.8" animate={{ cx: [170, 175, 170], cy: [120, 125, 120] }} transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }} />
+                        <motion.text fontSize="5" fill="#fbbf24" fontWeight="700" textAnchor="middle" animate={{ x: [170, 175, 170], y: [123, 128, 123] }} transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }}>Gluconeo.</motion.text>
+                        {/* Gravity links */}
+                        <motion.line x1="110" y1="80" stroke="#10b981" strokeWidth="0.8" strokeOpacity="0.3" strokeDasharray="3 3" animate={{ x2: [170, 160, 170], y2: [45, 50, 45], strokeOpacity: [0.2, 0.5, 0.2] }} transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }} />
+                        <motion.line x1="110" y1="80" stroke="#06b6d4" strokeWidth="0.8" strokeOpacity="0.3" strokeDasharray="3 3" animate={{ x2: [50, 55, 50], y2: [40, 35, 40], strokeOpacity: [0.2, 0.5, 0.2] }} transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }} />
+                        <motion.line x1="110" y1="80" stroke="#f59e0b" strokeWidth="0.8" strokeOpacity="0.3" strokeDasharray="3 3" animate={{ x2: [170, 175, 170], y2: [120, 125, 120], strokeOpacity: [0.2, 0.5, 0.2] }} transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }} />
+                        {/* Similarity scores */}
+                        <text x="145" y="68" fill="#10b981" fontSize="6" fontWeight="800">94.8%</text>
+                        <text x="70" y="58" fill="#06b6d4" fontSize="6" fontWeight="800">89.2%</text>
+                        <text x="145" y="108" fill="#f59e0b" fontSize="6" fontWeight="800">87.5%</text>
+                      </svg>
                     </div>
                   </div>
                 </motion.div>
@@ -644,10 +765,34 @@ export default function LandingPage() {
                         <li>• Downlaod vector diagrams instantly for publication inserts.</li>
                       </ul>
                     </div>
-                    <div className="bg-[#0b0d10] border border-white/5 rounded-2xl p-6 flex flex-col justify-center items-center font-mono text-xs text-slate-500 text-center animate-pulse min-h-[140px]">
-                      <Network size={28} className="text-slate-500 mb-2 animate-bounce" />
-                      <span>Interactive D3 Force Network Active</span>
-                      <span className="text-[10px] text-slate-600 uppercase mt-1">48 Nodes • 112 Active Pathway Links</span>
+                    <div className="bg-[#0b0d10] border border-white/5 rounded-2xl p-4 relative overflow-hidden min-h-[160px]">
+                      <div className="absolute top-0 left-0 w-16 h-16 bg-purple-500/5 rounded-full blur-[25px] pointer-events-none" />
+                      <svg viewBox="0 0 240 140" className="w-full h-auto" fill="none">
+                        {/* Animated network links */}
+                        <motion.line x1="60" y1="50" x2="120" y2="30" stroke="#6366f1" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="4 3" animate={{ strokeDashoffset: [0, -14] }} transition={{ repeat: Infinity, duration: 2, ease: 'linear' }} />
+                        <motion.line x1="120" y1="30" x2="180" y2="60" stroke="#06b6d4" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="4 3" animate={{ strokeDashoffset: [0, 14] }} transition={{ repeat: Infinity, duration: 2.5, ease: 'linear' }} />
+                        <motion.line x1="60" y1="50" x2="100" y2="100" stroke="#10b981" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 4" animate={{ strokeDashoffset: [0, -12] }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} />
+                        <motion.line x1="100" y1="100" x2="180" y2="60" stroke="#ec4899" strokeWidth="1" strokeOpacity="0.3" strokeDasharray="3 3" animate={{ strokeDashoffset: [0, 12] }} transition={{ repeat: Infinity, duration: 2, ease: 'linear' }} />
+                        <motion.line x1="180" y1="60" x2="160" y2="110" stroke="#f59e0b" strokeWidth="1" strokeOpacity="0.3" strokeDasharray="4 3" animate={{ strokeDashoffset: [0, -10] }} transition={{ repeat: Infinity, duration: 2.5, ease: 'linear' }} />
+                        <motion.line x1="100" y1="100" x2="160" y2="110" stroke="#8b5cf6" strokeWidth="1" strokeOpacity="0.3" strokeDasharray="3 3" animate={{ strokeDashoffset: [0, 10] }} transition={{ repeat: Infinity, duration: 3.5, ease: 'linear' }} />
+                        {/* Nodes */}
+                        <motion.circle cx="60" cy="50" r="8" fill="#3b82f6" fillOpacity="0.7" stroke="#60a5fa" strokeWidth="1" animate={{ r: [8, 9.5, 8] }} transition={{ repeat: Infinity, duration: 2.5 }} />
+                        <text x="60" y="53" fill="#fff" fontSize="5" fontWeight="800" textAnchor="middle">DRUG</text>
+                        <motion.circle cx="120" cy="30" r="7" fill="#8b5cf6" fillOpacity="0.7" stroke="#a78bfa" strokeWidth="1" animate={{ r: [7, 8, 7] }} transition={{ repeat: Infinity, duration: 3, delay: 0.5 }} />
+                        <text x="120" y="33" fill="#fff" fontSize="4.5" fontWeight="800" textAnchor="middle">TGT</text>
+                        <motion.circle cx="180" cy="60" r="7" fill="#ec4899" fillOpacity="0.7" stroke="#f472b6" strokeWidth="1" animate={{ r: [7, 8.5, 7] }} transition={{ repeat: Infinity, duration: 2 }} />
+                        <text x="180" y="63" fill="#fff" fontSize="4.5" fontWeight="800" textAnchor="middle">PTW</text>
+                        <motion.circle cx="100" cy="100" r="6" fill="#10b981" fillOpacity="0.7" stroke="#34d399" strokeWidth="1" animate={{ r: [6, 7, 6] }} transition={{ repeat: Infinity, duration: 2.8 }} />
+                        <text x="100" y="103" fill="#fff" fontSize="4.5" fontWeight="800" textAnchor="middle">SIG</text>
+                        <motion.circle cx="160" cy="110" r="7" fill="#f59e0b" fillOpacity="0.7" stroke="#fbbf24" strokeWidth="1" animate={{ r: [7, 8, 7] }} transition={{ repeat: Infinity, duration: 3.2 }} />
+                        <text x="160" y="113" fill="#fff" fontSize="4.5" fontWeight="800" textAnchor="middle">IND</text>
+                        {/* Travelling data packets */}
+                        <motion.circle r="2" fill="#06b6d4" animate={{ cx: [60, 90, 120], cy: [50, 40, 30], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }} />
+                        <motion.circle r="2" fill="#ec4899" animate={{ cx: [120, 150, 180], cy: [30, 45, 60], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 2.5, delay: 0.8, ease: 'easeInOut' }} />
+                      </svg>
+                      <div className="flex justify-center gap-4 text-[9px] font-black uppercase tracking-wider text-slate-500 mt-1">
+                        <span>5 Nodes</span><span>•</span><span>6 Active Links</span><span>•</span><span className="text-brand">PHYSICS ACTIVE</span>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -676,12 +821,24 @@ export default function LandingPage() {
                         <li className="flex items-center gap-2.5"><span className="text-brand">✔</span> Renders LaTeX block equations directly in visual cards.</li>
                       </ul>
                     </div>
-                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 space-y-3 font-mono text-xs sm:text-sm text-slate-300 flex flex-col justify-between">
+                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 space-y-3 flex flex-col justify-between relative overflow-hidden">
+                      <div className="absolute bottom-0 right-0 w-20 h-20 bg-emerald-400/5 rounded-full blur-[30px] pointer-events-none" />
                       <div className="text-[10px] bg-brand/15 text-brand border border-brand/25 px-2.5 py-1 rounded font-black w-fit uppercase">Causal Audit Verdict</div>
-                      <p className="leading-relaxed bg-white/2 p-3.5 rounded-xl border border-white/5 font-mono text-slate-400">
-                        {"$$\\text{Path Sign} = (-1) \\times (+1) \\times (+1) = -1$$"}
-                        Polarity: ✅ Therapeutically Consistent.
-                      </p>
+                      <div className="flex items-center gap-2 font-mono text-sm text-slate-300 mt-2">
+                        <motion.span className="bg-rose-500/15 text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded text-xs font-black" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }}>−1</motion.span>
+                        <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>×</motion.span>
+                        <motion.span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-xs font-black" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6 }}>+1</motion.span>
+                        <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>×</motion.span>
+                        <motion.span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-xs font-black" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.0 }}>+1</motion.span>
+                        <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>=</motion.span>
+                        <motion.span className="bg-brand/15 text-brand border border-brand/25 px-2.5 py-0.5 rounded text-xs font-black" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: [1, 1.15, 1] }} transition={{ delay: 1.4, scale: { repeat: Infinity, duration: 2 } }}>−1</motion.span>
+                      </div>
+                      <motion.div className="flex items-center gap-2 mt-2" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6 }}>
+                        <motion.div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center" animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
+                          <Check size={12} className="text-emerald-400" />
+                        </motion.div>
+                        <span className="text-xs font-black text-emerald-400 uppercase tracking-wider">Therapeutically Consistent</span>
+                      </motion.div>
                     </div>
                   </div>
                 </motion.div>
@@ -711,15 +868,27 @@ export default function LandingPage() {
                         <li>• Ensures absolute accountability before publishing translational papers.</li>
                       </ul>
                     </div>
-                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 space-y-3">
-                      <div className="flex items-center gap-2 text-rose-400 text-xs sm:text-sm font-black uppercase">
-                        <AlertTriangle size={16} />
-                        <span>Contradiction Warning Triggered</span>
+                    <div className="bg-[#0b0d10] p-5 rounded-2xl border border-white/5 relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-20 h-20 bg-rose-500/5 rounded-full blur-[30px] pointer-events-none" />
+                      <svg viewBox="0 0 180 180" className="w-full max-w-[180px] mx-auto h-auto" fill="none">
+                        {/* Radar grid rings */}
+                        <circle cx="90" cy="90" r="70" stroke="#334155" strokeWidth="0.5" fill="none" />
+                        <circle cx="90" cy="90" r="50" stroke="#334155" strokeWidth="0.4" fill="none" />
+                        <circle cx="90" cy="90" r="30" stroke="#334155" strokeWidth="0.3" fill="none" />
+                        {/* Cross hairs */}
+                        <line x1="90" y1="15" x2="90" y2="165" stroke="#334155" strokeWidth="0.3" />
+                        <line x1="15" y1="90" x2="165" y2="90" stroke="#334155" strokeWidth="0.3" />
+                        {/* Sweeping beam */}
+                        <motion.line x1="90" y1="90" stroke="#10b981" strokeWidth="1.5" strokeOpacity="0.6" animate={{ x2: [90, 160, 90, 20, 90], y2: [20, 90, 160, 90, 20] }} transition={{ repeat: Infinity, duration: 4, ease: 'linear' }} />
+                        {/* Contradiction hotspots */}
+                        <motion.circle cx="55" cy="45" r="5" fill="#ef4444" fillOpacity="0.6" animate={{ r: [4, 6, 4], fillOpacity: [0.4, 0.8, 0.4] }} transition={{ repeat: Infinity, duration: 2 }} />
+                        <motion.circle cx="130" cy="70" r="4" fill="#f59e0b" fillOpacity="0.5" animate={{ r: [3, 5, 3], fillOpacity: [0.3, 0.7, 0.3] }} transition={{ repeat: Infinity, duration: 2.5, delay: 0.5 }} />
+                        <motion.circle cx="75" cy="120" r="3" fill="#ef4444" fillOpacity="0.4" animate={{ r: [2.5, 4, 2.5], fillOpacity: [0.3, 0.6, 0.3] }} transition={{ repeat: Infinity, duration: 1.8, delay: 1 }} />
+                      </svg>
+                      <div className="flex items-center justify-center gap-2 text-rose-400 text-[10px] font-black uppercase mt-1">
+                        <AlertTriangle size={12} />
+                        <span>3 Hotspots • Index: 0.74</span>
                       </div>
-                      <p className="text-xs text-slate-400 leading-relaxed italic">
-                        &ldquo;Study A reports Metformin stimulates cell cascade X, while Study B asserts direct inhibition of cascade X.&rdquo;
-                      </p>
-                      <div className="text-[10px] text-slate-500 font-mono">Disagreement Index: 0.74 (Significant)</div>
                     </div>
                   </div>
                 </motion.div>
@@ -748,12 +917,22 @@ export default function LandingPage() {
                         <li className="flex items-center gap-2.5"><span className="text-brand">✔</span> Persistent bookmark catalog saves metrics and graph files.</li>
                       </ul>
                     </div>
-                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 space-y-3 font-mono text-xs sm:text-sm text-slate-300">
-                      <div className="text-xs text-slate-500 font-extrabold uppercase">Persistent Research Folders</div>
-                      <div className="p-3 bg-white/2 border border-white/5 rounded-lg flex items-center justify-between">
-                        <span className="font-semibold text-slate-200">📁 Metformin_Oncology_Study</span>
-                        <span className="text-[10px] text-brand uppercase font-black">3 Saved Bookmarks</span>
-                      </div>
+                    <div className="bg-[#0b0d10] p-5 rounded-2xl border border-white/5 space-y-2.5 relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-16 h-16 bg-brand/5 rounded-full blur-[25px] pointer-events-none" />
+                      <div className="text-[10px] text-slate-500 font-extrabold uppercase tracking-wider">Research Workspace Stack</div>
+                      {[{ name: 'Metformin_Oncology', items: 3, color: 'border-brand/30 bg-brand/5' }, { name: 'Aspirin_CVD_Study', items: 5, color: 'border-cyan-400/30 bg-cyan-400/5' }, { name: 'Rapamycin_Aging', items: 2, color: 'border-emerald-400/30 bg-emerald-400/5' }].map((folder, i) => (
+                        <motion.div
+                          key={i}
+                          className={`p-3 border rounded-lg flex items-center justify-between ${folder.color} cursor-pointer`}
+                          initial={{ opacity: 0, x: -15 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: i * 0.15 }}
+                          whileHover={{ x: 4, borderColor: 'rgba(99,102,241,0.5)' }}
+                        >
+                          <span className="font-semibold text-slate-200 text-xs">📁 {folder.name}</span>
+                          <span className="text-[9px] text-brand uppercase font-black">{folder.items} items</span>
+                        </motion.div>
+                      ))}
                     </div>
                   </div>
                 </motion.div>
@@ -783,17 +962,31 @@ export default function LandingPage() {
                         <li>• Copy BibTeX snippets for LaTeX compilation in seconds.</li>
                       </ul>
                     </div>
-                    <div className="bg-[#0b0d10] p-6 rounded-2xl border border-white/5 flex flex-col justify-between">
-                      <span className="text-xs text-slate-500 font-extrabold uppercase tracking-wider">Dossier File compiler</span>
-                      <div className="flex flex-wrap gap-2.5 mt-4">
-                        <button className="bg-brand text-slate-900 px-4 py-2.5 rounded-lg text-xs font-black uppercase cursor-pointer flex items-center gap-1.5 shadow-md">
-                          <FileText size={13} />
-                          Nature PDF
-                        </button>
-                        <button className="bg-white/5 border border-white/8 text-slate-300 px-4 py-2.5 rounded-lg text-xs font-black uppercase cursor-pointer hover:bg-white/10 flex items-center gap-1.5">
-                          <FileCode size={13} />
-                          BibTeX Link
-                        </button>
+                    <div className="bg-[#0b0d10] p-5 rounded-2xl border border-white/5 flex flex-col justify-between relative overflow-hidden">
+                      <div className="absolute top-0 left-0 w-20 h-20 bg-brand/5 rounded-full blur-[30px] pointer-events-none" />
+                      <span className="text-[10px] text-slate-500 font-extrabold uppercase tracking-wider">Document Assembly</span>
+                      <div className="mt-3 space-y-1.5">
+                        {['Title: Metformin Repurposing Dossier', 'Fisher p-value: 1.20×10⁻⁴', 'Network Z-score: -2.14', 'Reversal Index: 81.0%', 'Citations: 12 PubMed refs'].map((line, i) => (
+                          <motion.div
+                            key={i}
+                            className="flex items-center gap-2 font-mono text-[10px] text-slate-400"
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: i * 0.12 }}
+                          >
+                            <motion.div className="w-1.5 h-1.5 rounded-full bg-brand" animate={{ scale: [1, 1.5, 1] }} transition={{ repeat: Infinity, duration: 1.5, delay: i * 0.2 }} />
+                            <span>{line}</span>
+                          </motion.div>
+                        ))}
+                      </div>
+                      <motion.div className="h-0.5 bg-gradient-to-r from-brand via-cyan-400 to-emerald-400 rounded-full mt-3" initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ duration: 2, delay: 0.6 }} />
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        <motion.button className="bg-brand text-slate-900 px-3.5 py-2 rounded-lg text-[10px] font-black uppercase cursor-pointer flex items-center gap-1.5 shadow-md" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                          <FileText size={11} /> Nature PDF
+                        </motion.button>
+                        <motion.button className="bg-white/5 border border-white/8 text-slate-300 px-3.5 py-2 rounded-lg text-[10px] font-black uppercase cursor-pointer flex items-center gap-1.5" whileHover={{ scale: 1.05, borderColor: 'rgba(99,102,241,0.4)' }} whileTap={{ scale: 0.95 }}>
+                          <FileCode size={11} /> BibTeX
+                        </motion.button>
                       </div>
                     </div>
                   </div>
@@ -819,10 +1012,10 @@ export default function LandingPage() {
       <section id="features" className="relative z-10 w-full max-w-7xl mx-auto px-6 py-28 select-none">
         <div className="text-center pb-20">
           <span className="bg-brand/10 text-brand px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border border-brand/20">
-            SaaS Platform Ecosystem
+            Platform Capabilities
           </span>
           <h2 className="text-4xl sm:text-5xl font-black text-white uppercase tracking-tight mt-6">
-            Advanced Bioinformatics SaaS Features
+            Advanced Bioinformatics Features
           </h2>
           <p className="text-slate-400 text-base sm:text-lg mt-3 max-w-3xl mx-auto leading-relaxed">
             Harness professional systems pharmacology features designed specifically for rapid translational discovery and peer-reviewed publishing.
@@ -899,14 +1092,25 @@ export default function LandingPage() {
           ].map((f, idx) => {
             const Icon = f.icon;
             return (
-              <div 
-                key={idx} 
-                className="bg-slate-950/60 border border-white/5 p-8 rounded-2xl hover:border-brand/40 transition-all flex flex-col justify-between group shadow-xl hover:-translate-y-1 duration-300"
+              <motion.div 
+                key={idx}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 0.5, delay: idx * 0.06 }}
+                whileHover={{ y: -6, borderColor: 'rgba(99,102,241,0.4)' }}
+                className="bg-slate-950/60 border border-white/5 p-8 rounded-2xl transition-all flex flex-col justify-between group shadow-xl relative overflow-hidden"
               >
+                {/* Glassmorphic hover glow */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" style={{ background: 'radial-gradient(circle at 50% 0%, rgba(99,102,241,0.08) 0%, transparent 70%)' }} />
                 <div>
-                  <div className={`p-4 rounded-xl border w-fit ${f.color} mb-6 group-hover:scale-105 transition-transform`}>
+                  <motion.div 
+                    className={`p-4 rounded-xl border w-fit ${f.color} mb-6`}
+                    whileHover={{ scale: 1.1, rotate: 3 }}
+                    transition={{ type: 'spring', stiffness: 300 }}
+                  >
                     <Icon size={22} />
-                  </div>
+                  </motion.div>
                   <h3 className="text-lg sm:text-xl font-black text-slate-100 uppercase tracking-wider mb-4 group-hover:text-brand transition-colors">
                     {f.title}
                   </h3>
@@ -925,7 +1129,10 @@ export default function LandingPage() {
                     <span className="text-brand font-bold truncate max-w-[170px]">{f.benefit}</span>
                   </div>
                 </div>
-              </div>
+
+                {/* Bottom gradient line */}
+                <motion.div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              </motion.div>
             );
           })}
         </div>
@@ -947,23 +1154,49 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-6 max-w-7xl mx-auto relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4 max-w-7xl mx-auto relative">
+            {/* Horizontal flow connector line (desktop only) */}
+            <div className="absolute top-[45px] left-[8%] right-[8%] h-[2px] bg-gradient-to-r from-brand/0 via-brand/20 to-brand/0 hidden lg:block pointer-events-none z-0">
+              <motion.div className="h-full w-12 bg-gradient-to-r from-transparent via-brand to-transparent rounded-full" animate={{ x: [0, 800, 0] }} transition={{ repeat: Infinity, duration: 8, ease: 'linear' }} />
+            </div>
             {[
-              { step: '01', title: 'Query Composer', desc: 'Input candidate drugs and parameters.' },
-              { step: '02', title: 'Target Check', desc: 'Trace physical ligand binding connections.' },
-              { step: '03', title: 'Reversal Score', desc: 'Partition and map expression signatures.' },
-              { step: '04', title: 'Semantic Mining', desc: 'Discover hidden PubMed abstract concepts.' },
-              { step: '05', title: 'Composite Metrics', desc: 'Verify Fisher p-values and Guney Z-scores.' },
-              { step: '06', title: 'Causality Polarities', desc: 'Audit signed pathways therapeutic consistency.' },
-              { step: '07', title: 'Dossier Export', desc: 'Download RIS, BibTeX, and PDF portfolios.' }
+              { step: '01', title: 'Query Composer', desc: 'Input candidate drugs and parameters.', accent: 'from-brand to-cyan-400' },
+              { step: '02', title: 'Target Check', desc: 'Trace physical ligand binding connections.', accent: 'from-cyan-400 to-emerald-400' },
+              { step: '03', title: 'Reversal Score', desc: 'Partition and map expression signatures.', accent: 'from-emerald-400 to-brand' },
+              { step: '04', title: 'Semantic Mining', desc: 'Discover hidden PubMed abstract concepts.', accent: 'from-brand to-purple-400' },
+              { step: '05', title: 'Composite Metrics', desc: 'Verify Fisher p-values and Guney Z-scores.', accent: 'from-purple-400 to-cyan-400' },
+              { step: '06', title: 'Causality Polarities', desc: 'Audit signed pathways therapeutic consistency.', accent: 'from-cyan-400 to-amber-400' },
+              { step: '07', title: 'Dossier Export', desc: 'Download RIS, BibTeX, and PDF portfolios.', accent: 'from-amber-400 to-brand' }
             ].map((w, idx) => (
-              <div key={w.step} className="bg-slate-950/85 border border-white/5 p-6 rounded-2xl flex flex-col justify-between hover:border-brand/30 transition-all shadow-md">
-                <div className="text-slate-600 text-3xl font-black">{w.step}</div>
-                <div className="mt-8">
-                  <h4 className="text-sm font-black text-slate-200 uppercase tracking-wider">{w.title}</h4>
+              <motion.div
+                key={w.step}
+                initial={{ opacity: 0, y: 25 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-30px' }}
+                transition={{ duration: 0.4, delay: idx * 0.08 }}
+                whileHover={{ y: -4, borderColor: 'rgba(99,102,241,0.35)' }}
+                className="bg-slate-950/85 border border-white/5 p-6 rounded-2xl flex flex-col justify-between shadow-md relative z-10 group overflow-hidden"
+              >
+                {/* Top gradient accent */}
+                <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${w.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                <motion.div 
+                  className="text-slate-700 text-3xl font-black group-hover:text-brand transition-colors"
+                  animate={{ opacity: [0.4, 0.7, 0.4] }}
+                  transition={{ repeat: Infinity, duration: 3, delay: idx * 0.4 }}
+                >
+                  {w.step}
+                </motion.div>
+                <div className="mt-6">
+                  <h4 className="text-sm font-black text-slate-200 uppercase tracking-wider group-hover:text-white transition-colors">{w.title}</h4>
                   <p className="text-xs sm:text-sm text-slate-400 font-semibold mt-2.5 leading-relaxed">{w.desc}</p>
                 </div>
-              </div>
+                {/* Connector dot */}
+                <motion.div
+                  className="w-3 h-3 rounded-full bg-brand/30 border border-brand/40 absolute -top-1.5 left-1/2 -translate-x-1/2 hidden lg:block"
+                  animate={{ scale: [1, 1.4, 1], borderColor: ['rgba(99,102,241,0.4)', 'rgba(99,102,241,0.8)', 'rgba(99,102,241,0.4)'] }}
+                  transition={{ repeat: Infinity, duration: 2, delay: idx * 0.3 }}
+                />
+              </motion.div>
             ))}
           </div>
 
@@ -1154,8 +1387,40 @@ export default function LandingPage() {
                   <span className="bg-pink-500/10 text-pink-400 border border-pink-500/20 px-3 py-1 rounded-lg">Pathways: AMPK Signaling</span>
                   <span className="bg-amber-500/10 text-amber-400 border border-amber-500/20 px-3 py-1 rounded-lg">Indication: Diabetes</span>
                 </div>
-                <div className="h-32 bg-[#0b0d10] border border-white/5 rounded-2xl flex items-center justify-center text-sm text-slate-500 font-bold uppercase select-none animate-pulse">
-                  Rendering interactive physics-directed visualization nodes...
+                <div className="bg-[#0b0d10] border border-white/5 rounded-2xl p-4 relative overflow-hidden">
+                  <svg viewBox="0 0 500 200" className="w-full h-auto" fill="none">
+                    {/* Network links */}
+                    <motion.line x1="80" y1="100" x2="180" y2="50" stroke="#6366f1" strokeWidth="1.2" strokeOpacity="0.4" strokeDasharray="5 3" animate={{ strokeDashoffset: [0, -16] }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} />
+                    <motion.line x1="80" y1="100" x2="160" y2="160" stroke="#10b981" strokeWidth="1.2" strokeOpacity="0.4" strokeDasharray="5 3" animate={{ strokeDashoffset: [0, 16] }} transition={{ repeat: Infinity, duration: 3.5, ease: 'linear' }} />
+                    <motion.line x1="180" y1="50" x2="300" y2="80" stroke="#06b6d4" strokeWidth="1.5" strokeOpacity="0.5" strokeDasharray="4 4" animate={{ strokeDashoffset: [0, -12] }} transition={{ repeat: Infinity, duration: 2.5, ease: 'linear' }} />
+                    <motion.line x1="160" y1="160" x2="300" y2="80" stroke="#ec4899" strokeWidth="1" strokeOpacity="0.35" strokeDasharray="4 4" animate={{ strokeDashoffset: [0, 12] }} transition={{ repeat: Infinity, duration: 4, ease: 'linear' }} />
+                    <motion.line x1="300" y1="80" x2="400" y2="50" stroke="#f59e0b" strokeWidth="1.2" strokeOpacity="0.4" strokeDasharray="5 3" animate={{ strokeDashoffset: [0, -14] }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} />
+                    <motion.line x1="300" y1="80" x2="420" y2="150" stroke="#8b5cf6" strokeWidth="1" strokeOpacity="0.35" strokeDasharray="4 3" animate={{ strokeDashoffset: [0, 10] }} transition={{ repeat: Infinity, duration: 3.5, ease: 'linear' }} />
+                    <motion.line x1="180" y1="50" x2="160" y2="160" stroke="#334155" strokeWidth="0.8" strokeOpacity="0.3" strokeDasharray="3 5" animate={{ strokeDashoffset: [0, -10] }} transition={{ repeat: Infinity, duration: 5, ease: 'linear' }} />
+                    <motion.line x1="400" y1="50" x2="420" y2="150" stroke="#334155" strokeWidth="0.8" strokeOpacity="0.3" strokeDasharray="3 5" animate={{ strokeDashoffset: [0, 10] }} transition={{ repeat: Infinity, duration: 4.5, ease: 'linear' }} />
+                    {/* Nodes */}
+                    <motion.circle cx="80" cy="100" r="14" fill="#3b82f6" fillOpacity="0.7" stroke="#60a5fa" strokeWidth="1.5" animate={{ r: [14, 16, 14] }} transition={{ repeat: Infinity, duration: 3 }} />
+                    <text x="80" y="104" fill="#fff" fontSize="7" fontWeight="800" textAnchor="middle">DRUG</text>
+                    <motion.circle cx="180" cy="50" r="11" fill="#8b5cf6" fillOpacity="0.7" stroke="#a78bfa" strokeWidth="1" animate={{ r: [11, 12.5, 11] }} transition={{ repeat: Infinity, duration: 2.5, delay: 0.3 }} />
+                    <text x="180" y="53" fill="#fff" fontSize="6" fontWeight="800" textAnchor="middle">PRKAA1</text>
+                    <motion.circle cx="160" cy="160" r="11" fill="#8b5cf6" fillOpacity="0.7" stroke="#a78bfa" strokeWidth="1" animate={{ r: [11, 12.5, 11] }} transition={{ repeat: Infinity, duration: 3, delay: 0.6 }} />
+                    <text x="160" y="163" fill="#fff" fontSize="6" fontWeight="800" textAnchor="middle">SIRT1</text>
+                    <motion.circle cx="300" cy="80" r="13" fill="#ec4899" fillOpacity="0.7" stroke="#f472b6" strokeWidth="1.5" animate={{ r: [13, 14.5, 13] }} transition={{ repeat: Infinity, duration: 3.5 }} />
+                    <text x="300" y="78" fill="#fff" fontSize="5.5" fontWeight="800" textAnchor="middle">AMPK</text>
+                    <text x="300" y="86" fill="#fff" fontSize="4.5" fontWeight="600" textAnchor="middle">PATHWAY</text>
+                    <motion.circle cx="400" cy="50" r="12" fill="#f59e0b" fillOpacity="0.7" stroke="#fbbf24" strokeWidth="1" animate={{ r: [12, 13, 12] }} transition={{ repeat: Infinity, duration: 2.8 }} />
+                    <text x="400" y="53" fill="#fff" fontSize="5.5" fontWeight="800" textAnchor="middle">DIABETES</text>
+                    <motion.circle cx="420" cy="150" r="11" fill="#10b981" fillOpacity="0.7" stroke="#34d399" strokeWidth="1" animate={{ r: [11, 12, 11] }} transition={{ repeat: Infinity, duration: 3.2 }} />
+                    <text x="420" y="153" fill="#fff" fontSize="5.5" fontWeight="800" textAnchor="middle">ONCOLOGY</text>
+                    {/* Travelling signal packets */}
+                    <motion.circle r="3" fill="#06b6d4" animate={{ cx: [80, 130, 180], cy: [100, 75, 50], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }} />
+                    <motion.circle r="2.5" fill="#10b981" animate={{ cx: [80, 120, 160], cy: [100, 130, 160], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 2.5, delay: 0.6, ease: 'easeInOut' }} />
+                    <motion.circle r="3" fill="#ec4899" animate={{ cx: [180, 240, 300], cy: [50, 65, 80], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 2, delay: 1.2, ease: 'easeInOut' }} />
+                    <motion.circle r="2.5" fill="#f59e0b" animate={{ cx: [300, 350, 400], cy: [80, 65, 50], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 2.5, delay: 1.8, ease: 'easeInOut' }} />
+                  </svg>
+                  <div className="flex justify-center gap-5 text-[10px] font-black uppercase tracking-wider text-slate-500 mt-2">
+                    <span>6 Nodes</span><span>•</span><span>8 Active Links</span><span>•</span><span className="text-brand">PHYSICS ENGINE ACTIVE</span>
+                  </div>
                 </div>
               </motion.div>
             )}
