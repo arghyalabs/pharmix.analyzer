@@ -4,3 +4,4 @@ httpx
 pydantic
 python-dotenv
 neo4j
+python-multipart
