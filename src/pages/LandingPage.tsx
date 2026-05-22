@@ -46,7 +46,7 @@ export default function LandingPage() {
   const [activeStep, setActiveStep] = useState<number>(1);
   const [copied, setCopied] = useState<boolean>(false);
 
-  // Background particle mesh animation
+  // Background AlphaFold-inspired molecular double-helix & mesh animation
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -57,16 +57,29 @@ export default function LandingPage() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const particles: Array<{ x: number; y: number; vx: number; vy: number; radius: number }> = [];
-    const count = 55;
+    // Drifting molecular nodes
+    const particles: Array<{
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      radius: number;
+      color: string;
+      pulseSpeed: number;
+      pulsePhase: number;
+    }> = [];
+    const count = 45;
 
     for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        radius: Math.random() * 3 + 1,
+        vx: (Math.random() - 0.5) * 0.15,
+        vy: (Math.random() - 0.5) * 0.15,
+        radius: Math.random() * 2.2 + 0.8,
+        color: i % 3 === 0 ? 'rgba(99, 102, 241, 0.22)' : i % 3 === 1 ? 'rgba(16, 185, 129, 0.22)' : 'rgba(6, 182, 212, 0.22)',
+        pulseSpeed: 0.008 + Math.random() * 0.015,
+        pulsePhase: Math.random() * Math.PI * 2,
       });
     }
 
@@ -77,13 +90,16 @@ export default function LandingPage() {
     };
     window.addEventListener('resize', handleResize);
 
+    let phase = 0;
+
     const animate = () => {
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = 'rgba(99, 102, 241, 0.03)';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.012)';
 
-      // Draw mesh grids
-      const step = 80;
+      // 1. Draw Breathing Mesh Grids
+      const breathingOpacity = 0.008 + Math.abs(Math.cos(phase * 0.3)) * 0.007;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${breathingOpacity})`;
+      ctx.lineWidth = 0.8;
+      const step = 90;
       for (let x = 0; x < width; x += step) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
@@ -97,35 +113,81 @@ export default function LandingPage() {
         ctx.stroke();
       }
 
-      // Draw moving nodes
+      // 2. Draw AlphaFold-Inspired Double-Helix Molecular Strings
+      const helixCount = 2;
+      for (let h = 0; h < helixCount; h++) {
+        const amplitude = 50 + h * 22;
+        const frequency = 0.0022 + h * 0.0008;
+        const centerY = height * (0.42 + h * 0.18);
+        const wavePhase = phase * (0.6 + h * 0.3);
+        const color1 = h === 0 ? 'rgba(99, 102, 241, 0.14)' : 'rgba(6, 182, 212, 0.12)';
+        const color2 = h === 0 ? 'rgba(16, 185, 129, 0.14)' : 'rgba(99, 102, 241, 0.12)';
+        const connectionColor = `rgba(255, 255, 255, ${0.016 - h * 0.005})`;
+
+        ctx.lineWidth = 1.2 - h * 0.4;
+        const xStep = 38;
+        for (let x = 0; x < width + xStep; x += xStep) {
+          const y1 = centerY + Math.sin(x * frequency + wavePhase) * amplitude;
+          const y2 = centerY - Math.sin(x * frequency + wavePhase) * amplitude;
+
+          // Draw vertical base-pair connection rungs
+          ctx.beginPath();
+          ctx.moveTo(x, y1);
+          ctx.lineTo(x, y2);
+          ctx.strokeStyle = connectionColor;
+          ctx.stroke();
+
+          // Draw base-pair nodes
+          ctx.beginPath();
+          ctx.arc(x, y1, 2.5 - h * 0.5, 0, Math.PI * 2);
+          ctx.fillStyle = color1;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, y2, 2.5 - h * 0.5, 0, Math.PI * 2);
+          ctx.fillStyle = color2;
+          ctx.fill();
+        }
+      }
+
+      // 3. Draw drifting organic molecular particles & networks
       particles.forEach((p, idx) => {
         p.x += p.vx;
         p.y += p.vy;
 
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
+        // Wrap screen bounds elegantly
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+        if (p.y < -10) p.y = height + 10;
+        if (p.y > height + 10) p.y = -10;
+
+        // Breathing particle radius glow
+        p.pulsePhase += p.pulseSpeed;
+        const radiusGlow = p.radius * (1.0 + Math.sin(p.pulsePhase) * 0.22);
 
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = idx % 2 === 0 ? 'rgba(99, 102, 241, 0.18)' : 'rgba(16, 185, 129, 0.18)';
+        ctx.arc(p.x, p.y, radiusGlow, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
         ctx.fill();
 
-        // Connect close lines
-        particles.forEach((p2) => {
+        // Connect close lines with organic gradient style
+        for (let j = idx + 1; j < particles.length; j++) {
+          const p2 = particles[j];
           const dx = p.x - p2.x;
           const dy = p.y - p2.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 140) {
+          if (dist < 160) {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.05 * (1 - dist / 140)})`;
-            ctx.lineWidth = 0.95;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.035 * (1 - dist / 160)})`;
+            ctx.lineWidth = 0.8;
             ctx.stroke();
           }
-        });
+        }
       });
 
+      phase += 0.004;
       animationFrameId = requestAnimationFrame(animate);
     };
 
@@ -197,7 +259,7 @@ export default function LandingPage() {
 
             {/* Nav Anchors */}
             <nav className="hidden lg:flex items-center gap-5 xl:gap-8 text-[11px] xl:text-xs font-black uppercase tracking-wider xl:tracking-widest text-slate-400 shrink-0">
-              <a href="#features" className="hover:text-white transition-colors whitespace-nowrap">SaaS Features</a>
+              <a href="#features" className="hover:text-white transition-colors whitespace-nowrap">Features</a>
               <a href="#onboarding" className="hover:text-white transition-colors whitespace-nowrap">Onboarding Guide</a>
               <a href="#workflow" className="hover:text-white transition-colors whitespace-nowrap">Integrated Workflow</a>
               <a href="#demo" className="hover:text-white transition-colors whitespace-nowrap">Interactive Demo</a>
