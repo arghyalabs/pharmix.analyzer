@@ -10,14 +10,45 @@
 }
 
 @layer base {
+  html {
+    font-size: 16px;
+  }
   body {
-    @apply bg-[#0f1115] text-[#e2e8f0] antialiased selection:bg-brand selection:text-white;
+    @apply bg-[#0f1115] text-[#e2e8f0] antialiased selection:bg-brand selection:text-white text-base;
   }
 }
 
 @layer components {
+  .page-title {
+    @apply text-4xl md:text-5xl font-black text-white tracking-tight uppercase;
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl font-semibold text-white tracking-normal mt-6 mb-4 block;
+  }
+
+  .scientific-body {
+    @apply text-base text-slate-300 leading-relaxed font-semibold tracking-wide;
+  }
+
+  .evidence-text {
+    @apply text-sm text-slate-400 leading-relaxed font-semibold;
+  }
+
+  .metric-value {
+    @apply text-3xl md:text-4xl font-black tracking-tight text-white;
+  }
+
+  .premium-card {
+    @apply bg-[#0b0d10]/70 border border-white/5 p-6 rounded-2xl shadow-xl space-y-4;
+  }
+
+  .premium-table-row {
+    @apply hover:bg-white/5 transition-all text-sm md:text-base border-b border-white/5 h-14;
+  }
+
   .section-label {
-    @apply text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 block;
+    @apply text-xs font-bold uppercase tracking-widest text-slate-500 mb-2 block;
   }
 
   .clean-card {
@@ -41,6 +72,43 @@
   }
 }
 
+/* ====== Flow Animation for SVG Connection Paths ====== */
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.stroke-dash-animation {
+  stroke-dasharray: 6 4;
+  animation: flowDash 1s linear infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Smooth fade-in for content sections */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.3s ease-out forwards;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -56,4 +124,3 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #3f4758;
 }
-

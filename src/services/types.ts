@@ -29,7 +29,7 @@ export interface DrugInteraction {
 export interface Reference {
   title: string;
   url: string;
-  source: 'PubMed' | 'KEGG' | 'DrugBank' | 'Nature' | 'Science';
+  source: string;
 }
 
 export interface DrugMechanismData {
@@ -41,7 +41,7 @@ export interface DrugMechanismData {
   interactions: DrugInteraction[];
   downstreamEffects: string[];
   references: Reference[];
-  polypharmacologyInsight: string; // Highlight how multi-targeting influences interactions
+  polypharmacologyInsight: string;
   aiStatus?: {
     mode: 'live' | 'fallback';
     reason?: string;
@@ -49,7 +49,7 @@ export interface DrugMechanismData {
   };
 }
 
-export interface Node extends d3.SimulationNodeDatum {
+export interface Node {
   id: string;
   name: string;
   type: 'drug' | 'target' | 'pathway' | 'disease';
@@ -57,7 +57,7 @@ export interface Node extends d3.SimulationNodeDatum {
   tier?: 'primary' | 'secondary';
 }
 
-export interface Link extends d3.SimulationLinkDatum<Node> {
+export interface Link {
   source: string | Node;
   target: string | Node;
   label: string;

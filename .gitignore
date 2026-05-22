@@ -1,11 +1,57 @@
-node_modules/
-build/
-dist/
-coverage/
-.DS_Store
-*.log
-.env*
+# Environment
+.env
+.env.*
 !.env.example
-!backend/.env.example
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+local_embedding_cache.json
+
+# Logs
+*.log
+
+# Cache
+.cache/
+.pytest_cache/
+mypy_cache/
+
+# AI / embeddings / vector stores
+models/
+embeddings/
+vector_store/
+onnx_models/
+hf_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.tar
+
+# Scratch & Test Results
+scratch/
+test-results/
