@@ -29,7 +29,8 @@ import {
   fetchRadarEvents, 
   fetchTrendingMetrics, 
   RadarEvent, 
-  TrendingMetrics 
+  TrendingMetrics,
+  SupportingLiterature
 } from '../services/radarService';
 
 export default function ResearchRadar() {
@@ -43,7 +44,8 @@ export default function ResearchRadar() {
   const [search, setSearch] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [minConfidence, setMinConfidence] = useState<number>(0);
-  const [activeTab, setActiveTab] = useState<'feed' | 'timeline'>('feed');
+  const [activeTab, setActiveTab] = useState<'feed' | 'timeline' | 'literature'>('feed');
+  const [litSearch, setLitSearch] = useState<string>('');
 
   // Interactive Exploration States
   const [selectedEvent, setSelectedEvent] = useState<RadarEvent | null>(null);
@@ -182,6 +184,33 @@ export default function ResearchRadar() {
     return [...events].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   }, [events]);
 
+  // Unique list of all literature citations aggregated from events
+  const allLiterature = useMemo(() => {
+    const litMap = new Map<string, { lit: SupportingLiterature; event: RadarEvent }>();
+    events.forEach(ev => {
+      ev.supporting_literature.forEach(lit => {
+        const key = lit.pmid || lit.doi || lit.url || lit.title;
+        if (!litMap.has(key)) {
+          litMap.set(key, { lit, event: ev });
+        }
+      });
+    });
+    return Array.from(litMap.values());
+  }, [events]);
+
+  // Filtered literature citations based on search
+  const filteredLiterature = useMemo(() => {
+    if (!litSearch.trim()) return allLiterature;
+    const q = litSearch.toLowerCase();
+    return allLiterature.filter(item => 
+      item.lit.title.toLowerCase().includes(q) ||
+      (item.lit.authors && item.lit.authors.toLowerCase().includes(q)) ||
+      (item.lit.journal && item.lit.journal.toLowerCase().includes(q)) ||
+      (item.lit.pmid && item.lit.pmid.includes(q)) ||
+      (item.lit.doi && item.lit.doi.toLowerCase().includes(q))
+    );
+  }, [allLiterature, litSearch]);
+
   // Handle clicking a timeline step
   const handleTimelineStepSelect = (ev: RadarEvent) => {
     setSelectedTimelineEventId(ev.id);
@@ -198,11 +227,11 @@ export default function ResearchRadar() {
       <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between border-b border-white/5 pb-6 mb-8 relative z-10 select-none">
         <div>
           <div className="flex items-center gap-2">
-            <span className="bg-brand/10 text-brand px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-widest border border-brand/20 animate-pulse">
+            <span className="bg-brand/10 text-brand px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-widest border border-brand/20 animate-pulse">
               Intelligence Workspace
             </span>
             {metrics && (
-              <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-widest border ${
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-widest border ${
                 metrics.status === 'connected' 
                   ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
                   : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20'
@@ -222,7 +251,7 @@ export default function ResearchRadar() {
         </div>
 
         {/* Tab switchers */}
-        <div className="flex bg-[#0f1115] p-1 border border-white/5 rounded-xl text-[10px] font-extrabold uppercase tracking-wider mt-4 md:mt-0 shadow-inner">
+        <div className="flex bg-[#0f1115] p-1 border border-white/5 rounded-xl text-xs font-extrabold uppercase tracking-wider mt-4 md:mt-0 shadow-inner">
           <button
             onClick={() => setActiveTab('feed')}
             className={`px-4 py-2 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -241,6 +270,15 @@ export default function ResearchRadar() {
             <Clock size={12} />
             Timeline Explorer
           </button>
+          <button
+            onClick={() => setActiveTab('literature')}
+            className={`px-4 py-2 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'literature' ? 'bg-brand/10 text-brand border border-brand/20 shadow' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <BookOpen size={12} />
+            Literature Surveillance
+          </button>
         </div>
       </div>
 
@@ -256,11 +294,11 @@ export default function ResearchRadar() {
             { label: 'Trending Pathways', count: metrics.metrics.trending_pathways, color: 'text-indigo-400' },
             { label: 'Interactions', count: metrics.metrics.protein_interactions, color: 'text-blue-400' }
           ].map((m, idx) => (
-            <div key={idx} className="clean-card bg-slate-900/30 border-white/5 hover:border-white/10 p-3 flex flex-col justify-between transition-colors shadow">
-              <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{m.label}</span>
-              <div className="flex items-baseline justify-between mt-1">
-                <span className={`text-2xl font-black ${m.color}`}>{m.count}</span>
-                <span className="text-[8px] text-slate-600 font-bold uppercase">Active</span>
+            <div key={idx} className="clean-card bg-slate-900/30 border-white/5 hover:border-white/10 p-4.5 flex flex-col justify-between transition-colors shadow shadow-brand/5">
+              <span className="text-xs font-extrabold text-slate-400 uppercase tracking-wider">{m.label}</span>
+              <div className="flex items-baseline justify-between mt-2.5">
+                <span className={`text-3xl font-black ${m.color}`}>{m.count}</span>
+                <span className="text-[12px] text-slate-500 font-extrabold uppercase tracking-wide">Active</span>
               </div>
             </div>
           ))}
@@ -282,24 +320,24 @@ export default function ResearchRadar() {
             </h3>
 
             {/* Text Search */}
-            <div className="space-y-1 mb-4">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Search Keywords</label>
+            <div className="space-y-2 mb-5">
+              <label className="text-xs text-slate-400 font-extrabold uppercase tracking-wider">Search Keywords</label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={14} />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
                 <input 
                   type="text"
                   placeholder="e.g. Metformin, SIRT1, trial..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full bg-[#0c0e12] border border-white/5 rounded-lg pl-9 pr-4 py-2 text-xs text-white focus:outline-none focus:border-brand/40 placeholder-slate-600 transition-colors"
+                  className="w-full bg-[#0c0e12] border border-white/5 rounded-lg pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-brand/40 placeholder-slate-600 transition-colors"
                 />
               </div>
             </div>
 
             {/* Category Pills */}
-            <div className="space-y-1.5 mb-4">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Evidence Category</label>
-              <div className="flex flex-wrap gap-1.5">
+            <div className="space-y-2.5 mb-5">
+              <label className="text-xs text-slate-400 font-extrabold uppercase tracking-wider block">Evidence Category</label>
+              <div className="flex flex-wrap gap-2">
                 {[
                   { id: 'all', label: 'All Fields' },
                   { id: 'discovery', label: 'Discoveries' },
@@ -313,7 +351,7 @@ export default function ResearchRadar() {
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-2.5 py-1 rounded-md text-[9px] font-extrabold uppercase transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-extrabold uppercase transition-all cursor-pointer ${
                       selectedCategory === cat.id 
                         ? 'bg-brand/20 text-brand border border-brand/30 shadow' 
                         : 'bg-[#0f1115] text-slate-400 hover:text-slate-200 border border-white/5'
@@ -326,8 +364,8 @@ export default function ResearchRadar() {
             </div>
 
             {/* Confidence Slider */}
-            <div className="space-y-1">
-              <div className="flex justify-between text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs text-slate-400 font-extrabold uppercase tracking-wider">
                 <span>Min Confidence</span>
                 <span className="text-brand font-black">{(minConfidence * 100).toFixed(0)}%</span>
               </div>
@@ -340,7 +378,7 @@ export default function ResearchRadar() {
                 onChange={(e) => setMinConfidence(parseFloat(e.target.value))}
                 className="w-full h-1 bg-[#0c0e12] border border-white/5 rounded-lg appearance-none cursor-pointer accent-brand"
               />
-              <div className="flex justify-between text-[7.5px] text-slate-600 font-extrabold">
+              <div className="flex justify-between text-[11px] text-slate-500 font-extrabold">
                 <span>0% (ALL EVIDENCE)</span>
                 <span>95% (CRITICAL)</span>
               </div>
@@ -350,7 +388,7 @@ export default function ResearchRadar() {
             {(search || selectedCategory !== 'all' || minConfidence > 0) && (
               <button
                 onClick={handleResetFilters}
-                className="w-full mt-4 bg-slate-900 hover:bg-slate-800 border border-white/5 py-1.5 rounded-lg text-[9px] font-extrabold text-slate-400 hover:text-slate-200 uppercase tracking-widest transition-all cursor-pointer"
+                className="w-full mt-4 bg-slate-900 hover:bg-slate-800 border border-white/5 py-2.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-slate-200 uppercase tracking-widest transition-all cursor-pointer"
               >
                 Reset All Filters
               </button>
@@ -368,23 +406,23 @@ export default function ResearchRadar() {
               <div className="space-y-3.5">
                 {metrics.emerging_targets.map((tgt, idx) => (
                   <div key={idx} className="border-b border-white/5 last:border-b-0 pb-3 last:pb-0">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-extrabold text-slate-100">{tgt.name}</span>
-                      <span className="text-[9px] text-emerald-400 font-black bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-sm font-extrabold text-slate-100">{tgt.name}</span>
+                      <span className="text-xs text-emerald-400 font-black bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                         {tgt.velocity} Citations
                       </span>
                     </div>
                     {/* Progress velocity bar */}
-                    <div className="w-full h-[3px] bg-slate-900 rounded-full overflow-hidden mb-1.5">
+                    <div className="w-full h-[4px] bg-slate-900 rounded-full overflow-hidden mb-2">
                       <div 
                         className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full" 
                         style={{ width: tgt.velocity }}
                       />
                     </div>
                     {/* Pathways */}
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {tgt.pathways.slice(0, 2).map((path, pidx) => (
-                        <span key={pidx} className="text-[7.5px] bg-white/[0.02] text-slate-400 border border-white/5 px-1 py-0.2 rounded font-bold uppercase">
+                        <span key={pidx} className="text-xs bg-white/5 text-slate-300 border border-white/5 px-2 py-0.5 rounded font-black uppercase">
                           {path}
                         </span>
                       ))}
@@ -410,7 +448,7 @@ export default function ResearchRadar() {
                       <span className="text-xs font-extrabold text-slate-200 truncate max-w-[140px]" title={path.name}>
                         {path.name.replace("Pathway (KEGG:", "")}
                       </span>
-                      <span className="text-[8px] text-slate-400 font-bold uppercase">
+                      <span className="text-xs text-slate-400 font-bold uppercase">
                         Score: {path.activity_index}
                       </span>
                     </div>
@@ -423,7 +461,7 @@ export default function ResearchRadar() {
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[7px] font-extrabold text-slate-500">
+                    <div className="flex items-center justify-between text-xs font-extrabold text-slate-500">
                       <span className="uppercase">Style: {path.style}</span>
                       <span className="text-slate-600 uppercase">Mediators: {path.mediators.length}</span>
                     </div>
@@ -461,7 +499,7 @@ export default function ResearchRadar() {
                     <span>Error: {error}</span>
                     <button 
                       onClick={() => handleResetFilters()} 
-                      className="mt-4 px-4 py-1.5 rounded bg-rose-500/10 border border-rose-500/20 text-[9px] font-extrabold text-rose-400 uppercase tracking-widest hover:bg-rose-500/20 transition-colors"
+                      className="mt-4 px-4 py-1.5 rounded bg-rose-500/10 border border-rose-500/20 text-xs font-extrabold text-rose-400 uppercase tracking-widest hover:bg-rose-500/20 transition-colors"
                     >
                       Reset Filters & Try Again
                     </button>
@@ -473,7 +511,7 @@ export default function ResearchRadar() {
                     <span>No publications or alerts matched your current search filters.</span>
                     <button 
                       onClick={handleResetFilters} 
-                      className="mt-4 text-[9px] text-brand hover:text-brand-light font-extrabold uppercase tracking-widest underline"
+                      className="mt-4 text-xs text-brand hover:text-brand-light font-extrabold uppercase tracking-widest underline"
                     >
                       Clear filters and reload all events
                     </button>
@@ -495,12 +533,12 @@ export default function ResearchRadar() {
                           <div>
                             {/* Card Top Indicator Header */}
                             <div className="flex items-center justify-between mb-3.5 select-none">
-                              <span className={`px-2.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider border ${catBg} flex items-center gap-1`}>
+                              <span className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border ${catBg} flex items-center gap-1`}>
                                 <Icon size={9} />
                                 {catBadge}
                               </span>
                               
-                              <div className="flex items-center gap-2.5 text-[9px] text-slate-500 font-bold uppercase">
+                              <div className="flex items-center gap-2.5 text-[11px] text-slate-500 font-bold uppercase">
                                 <span className="flex items-center gap-1">
                                   <Calendar size={10} className="text-slate-600" />
                                   {ev.date}
@@ -514,7 +552,7 @@ export default function ResearchRadar() {
                             </h3>
 
                             {/* Description */}
-                            <p className="text-[11px] text-slate-400 mt-2 leading-relaxed line-clamp-3">
+                            <p className="text-sm text-slate-400 mt-2 leading-relaxed line-clamp-3">
                               {ev.description}
                             </p>
                           </div>
@@ -525,7 +563,7 @@ export default function ResearchRadar() {
                             <div className="flex items-center gap-2 flex-1 max-w-[120px]">
                               <ThumbsUp size={11} className="text-emerald-400" />
                               <div className="flex-1">
-                                <div className="flex justify-between text-[7px] text-slate-500 font-bold">
+                                <div className="flex justify-between text-[10px] text-slate-500 font-bold">
                                   <span>CONFIDENCE</span>
                                   <span className="text-emerald-400 font-black">{(ev.confidence * 100).toFixed(0)}%</span>
                                 </div>
@@ -539,13 +577,13 @@ export default function ResearchRadar() {
                             </div>
 
                             {/* Lit Evidence Badge */}
-                            <div className="flex items-center gap-1 bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] px-2 py-1 rounded text-[8px] font-extrabold uppercase text-slate-400 transition-colors">
+                            <div className="flex items-center gap-1 bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] px-2 py-1 rounded text-xs font-extrabold uppercase text-slate-400 transition-colors">
                               <BookOpen size={10} className="text-indigo-400" />
                               <span>{ev.supporting_literature.length} Literature Source{ev.supporting_literature.length !== 1 ? 's' : ''}</span>
                             </div>
 
                             {/* Hover overlay preview text */}
-                            <div className="text-[9px] text-brand font-extrabold uppercase tracking-wider flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                            <div className="text-xs text-brand font-extrabold uppercase tracking-wider flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                               <Eye size={10} />
                               <span className="opacity-0 group-hover:opacity-100 transition-opacity">PREVIEW</span>
                             </div>
@@ -578,9 +616,9 @@ export default function ResearchRadar() {
                         <Clock className="text-brand animate-pulse" size={14} />
                         Biomedical Discovery Timeline
                       </h3>
-                      <p className="text-[10px] text-slate-500 mt-0.5">Chronological feed progression of newly indexed evidence & clinical trials</p>
+                      <p className="text-xs text-slate-500 mt-0.5">Chronological feed progression of newly indexed evidence & clinical trials</p>
                     </div>
-                    <span className="text-[8px] bg-slate-900 border border-white/5 px-2 py-0.5 rounded text-slate-500 uppercase font-bold">
+                    <span className="text-[10px] bg-slate-900 border border-white/5 px-2 py-0.5 rounded text-slate-500 uppercase font-bold">
                       {timelineEvents.length} Events Mapped
                     </span>
                   </div>
@@ -601,7 +639,7 @@ export default function ResearchRadar() {
                           
                           return (
                             <div key={ev.id} className="flex flex-col items-center min-w-[90px] group">
-                              <span className="text-[7.5px] text-slate-500 font-extrabold uppercase mb-2 group-hover:text-slate-300 transition-colors">
+                              <span className="text-[10px] text-slate-500 font-extrabold uppercase mb-2 group-hover:text-slate-300 transition-colors">
                                 {ev.date.split('-').slice(1).join('/')} {/* MM/DD */}
                               </span>
 
@@ -621,7 +659,7 @@ export default function ResearchRadar() {
                                 )}
                               </button>
                               
-                              <span className="text-[8px] font-extrabold text-slate-400 mt-2 max-w-[80px] text-center truncate group-hover:text-white transition-colors" title={ev.title}>
+                              <span className="text-[11px] font-extrabold text-slate-400 mt-2 max-w-[80px] text-center truncate group-hover:text-white transition-colors" title={ev.title}>
                                 {ev.title.split(' ')[0]} {ev.title.split(' ')[1] || ''}
                               </span>
                             </div>
@@ -637,7 +675,7 @@ export default function ResearchRadar() {
                   
                   {/* Left list panel (1/3 weight) */}
                   <div className="md:col-span-1 clean-card bg-slate-950/80 border-white/5 p-4 shadow-2xl h-[420px] overflow-y-auto scrollbar-thin space-y-2">
-                    <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-widest block pb-2 border-b border-white/5 mb-3">Chronological Log</span>
+                    <span className="text-xs font-extrabold text-slate-500 uppercase tracking-widest block pb-2 border-b border-white/5 mb-3">Chronological Log</span>
                     {timelineEvents.map((ev) => {
                       const { bg: catBg, icon: Icon } = getCategoryStyles(ev.category);
                       const isSelected = selectedTimelineEventId === ev.id;
@@ -653,13 +691,13 @@ export default function ResearchRadar() {
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[7.5px] text-slate-500 font-bold uppercase">{ev.date}</span>
-                            <span className={`px-1.5 py-0.2 rounded text-[7px] font-extrabold uppercase border ${catBg} flex items-center gap-0.5`}>
+                            <span className="text-[10px] text-slate-500 font-bold uppercase">{ev.date}</span>
+                            <span className={`px-1.5 py-0.2 rounded text-[10px] font-extrabold uppercase border ${catBg} flex items-center gap-0.5`}>
                               <Icon size={7} />
                               {ev.category}
                             </span>
                           </div>
-                          <h4 className="text-[11px] font-black text-slate-200 truncate">{ev.title}</h4>
+                          <h4 className="text-sm font-black text-slate-200 truncate">{ev.title}</h4>
                         </div>
                       );
                     })}
@@ -685,11 +723,11 @@ export default function ResearchRadar() {
                             <div>
                               {/* Header details */}
                               <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-4">
-                                <span className={`px-2.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider border ${catBg} flex items-center gap-1`}>
+                                <span className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border ${catBg} flex items-center gap-1`}>
                                   <Icon size={10} />
                                   {catBadge}
                                 </span>
-                                <span className="text-[9px] text-slate-500 font-bold uppercase">{activeEv.date}</span>
+                                <span className="text-[11px] text-slate-500 font-bold uppercase">{activeEv.date}</span>
                               </div>
 
                               <h3 className="text-lg font-black text-white leading-snug">{activeEv.title}</h3>
@@ -701,8 +739,8 @@ export default function ResearchRadar() {
                               {/* Key metadata indicators */}
                               <div className="grid grid-cols-2 gap-3 mt-5">
                                 {Object.entries(activeEv.metadata).slice(0, 4).map(([key, val]) => (
-                                  <div key={key} className="bg-white/[0.01] border border-white/5 rounded p-2 text-[9.5px]">
-                                    <span className="text-slate-500 font-bold uppercase block text-[7.5px] tracking-wider">{key.replace('_', ' ')}</span>
+                                  <div key={key} className="bg-white/[0.01] border border-white/5 rounded p-2 text-xs">
+                                    <span className="text-slate-500 font-bold uppercase block text-[10px] tracking-wider">{key.replace('_', ' ')}</span>
                                     <span className="text-slate-200 font-extrabold mt-0.5 block truncate" title={String(val)}>
                                       {String(val)}
                                     </span>
@@ -713,7 +751,7 @@ export default function ResearchRadar() {
 
                             {/* bottom actions */}
                             <div className="pt-4 border-t border-white/5 flex items-center justify-between">
-                              <div className="flex items-center gap-4 text-[9px] font-extrabold text-slate-500">
+                              <div className="flex items-center gap-4 text-xs font-extrabold text-slate-500">
                                 <span className="flex items-center gap-1 text-emerald-400">
                                   <ThumbsUp size={11} />
                                   {(activeEv.confidence * 100).toFixed(0)}% Confidence
@@ -727,7 +765,7 @@ export default function ResearchRadar() {
 
                               <button
                                 onClick={() => setSelectedEvent(activeEv)}
-                                className="bg-brand/10 hover:bg-brand/20 border border-brand/30 text-brand text-[9px] font-extrabold uppercase tracking-widest px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 shadow"
+                                className="bg-brand/10 hover:bg-brand/20 border border-brand/30 text-brand text-xs font-extrabold uppercase tracking-widest px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 shadow"
                               >
                                 Review Primary Evidence
                                 <ChevronRight size={11} />
@@ -746,6 +784,124 @@ export default function ResearchRadar() {
                     )}
                   </div>
 
+                </div>
+              </motion.div>
+            )}
+
+            {/* VIEW C: LITERATURE SURVEILLANCE TAB */}
+            {activeTab === 'literature' && (
+              <motion.div
+                key="literature-panel"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -15 }}
+                transition={{ duration: 0.25 }}
+                className="space-y-6"
+              >
+                <div className="clean-card bg-slate-950/80 border-white/5 p-6 shadow-2xl relative overflow-hidden select-none">
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.02),transparent_70%)] pointer-events-none" />
+                  
+                  <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/5 mb-6 gap-4">
+                    <div>
+                      <h3 className="text-sm font-black uppercase text-slate-200 flex items-center gap-2">
+                        <BookOpen className="text-brand animate-pulse" size={16} />
+                        Global Literature Surveillance Engine
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">Aggregated PubMed biomedical publications library indexed by the Pharmix NLP Scraper</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={14} />
+                        <input 
+                          type="text"
+                          placeholder="Search literature library..."
+                          value={litSearch}
+                          onChange={(e) => setLitSearch(e.target.value)}
+                          className="bg-[#0c0e12] border border-white/5 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand/40 placeholder-slate-600 transition-colors w-48 font-bold animate-none"
+                        />
+                      </div>
+                      <span className="text-xs bg-slate-900 border border-white/5 px-2.5 py-1 rounded text-slate-400 uppercase font-black">
+                        {filteredLiterature.length} Papers Mapped
+                      </span>
+                    </div>
+                  </div>
+
+                  {filteredLiterature.length === 0 ? (
+                    <div className="text-center text-xs text-slate-500 py-16">No publications matched your surveillance search.</div>
+                  ) : (
+                    <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 scrollbar-thin">
+                      {filteredLiterature.map(({ lit, event }, idx) => (
+                        <div key={idx} className="bg-slate-900/30 border border-white/5 hover:border-white/10 rounded-xl p-5 hover:bg-slate-900/50 transition-all select-text">
+                          <div className="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">
+                                Paper #{idx + 1}
+                              </span>
+                              <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-white/5 text-slate-400 border border-white/5 uppercase tracking-wider">
+                                Event Category: {event.category}
+                              </span>
+                            </div>
+                            
+                            <div className="flex items-center gap-3">
+                              {lit.pmid && (
+                                <span className="text-xs text-slate-400 font-extrabold">
+                                  PMID: <span className="text-slate-200 select-all font-mono">{lit.pmid}</span>
+                                </span>
+                              )}
+                              {lit.doi ? (
+                                <a 
+                                  href={`https://doi.org/${lit.doi}`} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer"
+                                  className="text-xs text-brand hover:text-brand-light font-black uppercase tracking-wider flex items-center gap-0.5 transition-colors"
+                                >
+                                  DOI Direct Link <ExternalLink size={10} />
+                                </a>
+                              ) : (
+                                lit.url && (
+                                  <a 
+                                    href={lit.url} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="text-xs text-sky-400 hover:text-sky-300 font-black uppercase tracking-wider flex items-center gap-0.5 transition-colors"
+                                  >
+                                    PubMed Link <ExternalLink size={10} />
+                                  </a>
+                                )
+                              )}
+                            </div>
+                          </div>
+
+                          <h4 className="text-sm font-black text-white leading-snug">{lit.title}</h4>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mt-3.5 pt-3.5 border-t border-white/5 text-xs text-slate-400">
+                            <div>
+                              <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Authors</span>
+                              <span className="text-slate-300 font-extrabold block truncate" title={lit.authors}>{lit.authors || 'N/A'}</span>
+                            </div>
+                            <div>
+                              <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Journal</span>
+                              <span className="text-slate-300 font-extrabold block truncate" title={lit.journal}>{lit.journal || 'N/A'}</span>
+                            </div>
+                            <div>
+                              <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Year</span>
+                              <span className="text-slate-300 font-extrabold block">{lit.year || 'N/A'}</span>
+                            </div>
+                            <div>
+                              <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Mapped Discovery Context</span>
+                              <button 
+                                onClick={() => setSelectedEvent(event)}
+                                className="text-brand hover:underline font-extrabold text-left block truncate w-full"
+                                title={`Click to review context: ${event.title}`}
+                              >
+                                {event.title}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -778,7 +934,7 @@ export default function ResearchRadar() {
             >
               {/* Top sticky header buttons */}
               <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6 sticky top-0 bg-[#0c0e12] z-10 select-none">
-                <span className="text-[10px] text-brand font-black uppercase tracking-widest flex items-center gap-1.5">
+                <span className="text-xs text-brand font-black uppercase tracking-widest flex items-center gap-1.5">
                   <FileText size={13} />
                   Biomedical Evidence Matrix
                 </span>
@@ -796,12 +952,12 @@ export default function ResearchRadar() {
                 const { bg: catBg, badge: catBadge, icon: Icon } = getCategoryStyles(selectedEvent.category);
                 return (
                   <div className="mb-6 select-none">
-                    <span className={`px-2.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider border ${catBg} inline-flex items-center gap-1 mb-3`}>
+                    <span className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border ${catBg} inline-flex items-center gap-1 mb-3`}>
                       <Icon size={10} />
                       {catBadge}
                     </span>
                     <h2 className="text-xl font-black text-white leading-snug">{selectedEvent.title}</h2>
-                    <div className="flex items-center gap-3.5 mt-2.5 text-[10px] text-slate-500 font-bold uppercase">
+                    <div className="flex items-center gap-3.5 mt-2.5 text-xs text-slate-500 font-bold uppercase">
                       <span className="flex items-center gap-1"><Calendar size={11} /> Published: {selectedEvent.date}</span>
                       <span>•</span>
                       <span className="flex items-center gap-1"><ThumbsUp size={11} className="text-emerald-400" /> Confidence: {(selectedEvent.confidence * 100).toFixed(0)}%</span>
@@ -815,8 +971,8 @@ export default function ResearchRadar() {
                 
                 {/* 1. Main mechanistic abstract */}
                 <div className="bg-[#090b0e] border border-white/5 rounded-xl p-4.5">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Scientific Overview & Abstract</h4>
-                  <p className="text-[11.5px] text-slate-300 leading-relaxed">
+                  <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Scientific Overview & Abstract</h4>
+                  <p className="text-sm text-slate-300 leading-relaxed">
                     {selectedEvent.description}
                   </p>
                 </div>
@@ -833,19 +989,19 @@ export default function ResearchRadar() {
                         Disputed Targets & Conflict Parameters
                       </h4>
 
-                      <div className="grid grid-cols-2 gap-4 text-[10px] font-extrabold mt-3 border-b border-white/5 pb-3">
+                      <div className="grid grid-cols-2 gap-4 text-xs font-extrabold mt-3 border-b border-white/5 pb-3">
                         <div>
-                          <span className="text-slate-500 uppercase text-[8px] block">Contradiction Type</span>
+                          <span className="text-slate-500 uppercase text-[10px] block">Contradiction Type</span>
                           <span className="text-slate-200 mt-0.5 block">{selectedEvent.metadata.contradiction_type}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 uppercase text-[8px] block">Clinical Alert Index</span>
+                          <span className="text-slate-500 uppercase text-[10px] block">Clinical Alert Index</span>
                           <span className="text-rose-400 mt-0.5 block">{selectedEvent.metadata.clinical_danger_score}</span>
                         </div>
                       </div>
 
                       <div className="mt-3.5">
-                        <span className="text-slate-500 font-extrabold uppercase text-[8.5px] block tracking-wide">Target Protein Under Dispute</span>
+                        <span className="text-slate-500 font-extrabold uppercase text-[11px] block tracking-wide">Target Protein Under Dispute</span>
                         <span className="text-white font-extrabold block text-xs mt-0.5">{selectedEvent.metadata.disputed_target}</span>
                       </div>
                     </div>
@@ -856,7 +1012,7 @@ export default function ResearchRadar() {
                         <Sparkles size={14} className="text-indigo-400 animate-pulse" />
                         Engineered Resolution & Scheduling
                       </h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed">
+                      <p className="text-sm text-slate-300 leading-relaxed">
                         {selectedEvent.metadata.resolution}
                       </p>
                     </div>
@@ -871,24 +1027,24 @@ export default function ResearchRadar() {
                       Physical Interaction Parameters
                     </h4>
                     
-                    <div className="grid grid-cols-2 gap-4 text-[10.5px] border-b border-white/5 pb-3.5 mb-3.5 select-text">
+                    <div className="grid grid-cols-2 gap-4 text-xs border-b border-white/5 pb-3.5 mb-3.5 select-text">
                       <div>
-                        <span className="text-slate-500 uppercase text-[8px] font-bold block">Source Complex</span>
+                        <span className="text-slate-500 uppercase text-[10px] font-bold block">Source Complex</span>
                         <span className="text-slate-100 font-extrabold mt-0.5 block">{selectedEvent.metadata.source_protein}</span>
                       </div>
                       <div>
-                        <span className="text-slate-500 uppercase text-[8px] font-bold block">Interacting Node</span>
+                        <span className="text-slate-500 uppercase text-[10px] font-bold block">Interacting Node</span>
                         <span className="text-slate-100 font-extrabold mt-0.5 block">{selectedEvent.metadata.target_protein}</span>
                       </div>
                     </div>
 
-                    <div className="space-y-2.5 text-[10px] font-extrabold">
+                    <div className="space-y-2.5 text-xs font-extrabold">
                       <div>
-                        <span className="text-slate-500 uppercase text-[7.5px] block">Interaction Style</span>
+                        <span className="text-slate-500 uppercase text-[10px] block">Interaction Style</span>
                         <span className="text-slate-200 mt-0.5 block">{selectedEvent.metadata.interaction_type}</span>
                       </div>
                       <div className="pt-2">
-                        <span className="text-slate-500 uppercase text-[7.5px] block">Detection Verification Method</span>
+                        <span className="text-slate-500 uppercase text-[10px] block">Detection Verification Method</span>
                         <span className="text-brand mt-0.5 block">{selectedEvent.metadata.detection_method}</span>
                       </div>
                     </div>
@@ -903,28 +1059,28 @@ export default function ResearchRadar() {
                       Predicted Repurposing Match
                     </h4>
 
-                    <div className="grid grid-cols-3 gap-3 text-[10px] font-extrabold mb-4 select-text">
+                    <div className="grid grid-cols-3 gap-3 text-xs font-extrabold mb-4 select-text">
                       <div className="bg-[#090b0e] p-2 rounded border border-white/5">
-                        <span className="text-slate-500 uppercase text-[7px] block">Therapeutic Agent</span>
+                        <span className="text-slate-500 uppercase text-[10px] block">Therapeutic Agent</span>
                         <span className="text-slate-200 mt-0.5 block">{selectedEvent.metadata.drug}</span>
                       </div>
                       <div className="bg-[#090b0e] p-2 rounded border border-white/5">
-                        <span className="text-slate-500 uppercase text-[7px] block">Approved Indication</span>
+                        <span className="text-slate-500 uppercase text-[10px] block">Approved Indication</span>
                         <span className="text-slate-400 mt-0.5 block truncate" title={selectedEvent.metadata.original_indication}>{selectedEvent.metadata.original_indication}</span>
                       </div>
                       <div className="bg-[#090b0e] p-2 rounded border border-white/5">
-                        <span className="text-slate-500 uppercase text-[7px] block">New Target Pathology</span>
+                        <span className="text-slate-500 uppercase text-[10px] block">New Target Pathology</span>
                         <span className="text-cyan-400 mt-0.5 block truncate" title={selectedEvent.metadata.new_indication}>{selectedEvent.metadata.new_indication}</span>
                       </div>
                     </div>
 
-                    <div className="space-y-2 text-[10.5px]">
+                    <div className="space-y-2 text-xs">
                       <div>
-                        <span className="text-slate-500 font-extrabold uppercase text-[8px] block">Repurposing Score</span>
+                        <span className="text-slate-500 font-extrabold uppercase text-[10px] block">Repurposing Score</span>
                         <span className="text-white font-extrabold mt-0.5 block text-sm">{selectedEvent.metadata.repurposing_score} (Engine Target Match)</span>
                       </div>
                       <div className="pt-2">
-                        <span className="text-slate-500 font-bold uppercase text-[8px] block">Pathway Rationale & Mechanism</span>
+                        <span className="text-slate-500 font-bold uppercase text-[10px] block">Pathway Rationale & Mechanism</span>
                         <span className="text-slate-300 block leading-relaxed mt-0.5">{selectedEvent.metadata.mechanism}</span>
                       </div>
                     </div>
@@ -939,29 +1095,29 @@ export default function ResearchRadar() {
                       Clinical Study Information
                     </h4>
 
-                    <div className="grid grid-cols-2 gap-3.5 text-[10px] font-extrabold mb-4 select-text">
+                    <div className="grid grid-cols-2 gap-3.5 text-xs font-extrabold mb-4 select-text">
                       <div className="bg-[#090b0e] p-2 rounded border border-white/5">
-                        <span className="text-slate-500 uppercase text-[7px] block">ClinicalTrials.gov ID</span>
+                        <span className="text-slate-500 uppercase text-[10px] block">ClinicalTrials.gov ID</span>
                         <span className="text-brand font-black mt-0.5 block select-text">{selectedEvent.metadata.trial_id}</span>
                       </div>
                       <div className="bg-[#090b0e] p-2 rounded border border-white/5">
-                        <span className="text-slate-500 uppercase text-[7px] block">Trial Protocol Phase</span>
+                        <span className="text-slate-500 uppercase text-[10px] block">Trial Protocol Phase</span>
                         <span className="text-amber-400 mt-0.5 block">{selectedEvent.metadata.phase}</span>
                       </div>
                     </div>
 
-                    <div className="space-y-2.5 text-[10.5px]">
+                    <div className="space-y-2.5 text-xs">
                       <div>
-                        <span className="text-slate-500 font-extrabold uppercase text-[8px] block">Study Enrollment Status</span>
+                        <span className="text-slate-500 font-extrabold uppercase text-[10px] block">Study Enrollment Status</span>
                         <span className="text-white font-extrabold mt-0.5 block">{selectedEvent.metadata.status}</span>
                       </div>
                       <div className="grid grid-cols-2 gap-3 pt-2">
                         <div>
-                          <span className="text-slate-500 font-extrabold uppercase text-[7.5px] block">Cohort Size</span>
+                          <span className="text-slate-500 font-extrabold uppercase text-[10px] block">Cohort Size</span>
                           <span className="text-slate-200 mt-0.5 block">{selectedEvent.metadata.enrollment || '3,000 subjects'}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 font-extrabold uppercase text-[7.5px] block">Sponsors & Lead Institutions</span>
+                          <span className="text-slate-500 font-extrabold uppercase text-[10px] block">Sponsors & Lead Institutions</span>
                           <span className="text-slate-200 mt-0.5 block truncate" title={selectedEvent.metadata.sponsor}>{selectedEvent.metadata.sponsor}</span>
                         </div>
                       </div>
@@ -972,12 +1128,12 @@ export default function ResearchRadar() {
                 {/* Category E: DISCOVERIES & TARGETS METADATA */}
                 {(selectedEvent.category === 'discovery' || selectedEvent.category === 'target') && (
                   <div className="bg-slate-900/40 border border-white/5 rounded-xl p-4.5">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3.5">MAPPED PATHWAY INTERACTION SPECIFICATIONS</h4>
+                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3.5">MAPPED PATHWAY INTERACTION SPECIFICATIONS</h4>
                     
-                    <div className="grid grid-cols-2 gap-3.5 text-[10px] font-extrabold">
+                    <div className="grid grid-cols-2 gap-3.5 text-xs font-extrabold">
                       {Object.entries(selectedEvent.metadata).map(([key, val]) => (
                         <div key={key} className="bg-white/[0.01] border border-white/5 rounded p-2.5 select-text">
-                          <span className="text-slate-500 uppercase text-[7.5px] block tracking-wide">{key.replace('_', ' ')}</span>
+                          <span className="text-slate-500 uppercase text-[10px] block tracking-wide">{key.replace('_', ' ')}</span>
                           <span className="text-slate-200 mt-0.5 block truncate" title={String(val)}>
                             {Array.isArray(val) ? val.join(', ') : String(val)}
                           </span>
@@ -989,7 +1145,7 @@ export default function ResearchRadar() {
 
                 {/* 3. Primary supporting publications */}
                 <div className="space-y-3.5">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1 mb-1 select-none">
+                  <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-1 mb-1 select-none">
                     <BookOpen size={11} className="text-brand" />
                     Primary Publications & PubMed Reference Lists
                   </h4>
@@ -997,7 +1153,7 @@ export default function ResearchRadar() {
                   {selectedEvent.supporting_literature.map((lit, idx) => (
                     <div key={idx} className="bg-slate-950/80 border border-white/5 hover:border-white/10 rounded-xl p-4.5 transition-colors select-text">
                       <div className="flex items-start justify-between mb-2">
-                        <span className="px-2 py-0.2 rounded text-[7.5px] font-extrabold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-widest select-none">
+                        <span className="px-2 py-0.2 rounded text-[10px] font-extrabold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-widest select-none">
                           Citation #{idx + 1}
                         </span>
                         
@@ -1007,7 +1163,7 @@ export default function ResearchRadar() {
                             href={lit.url} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="text-[9px] text-brand hover:text-brand-light font-extrabold uppercase tracking-widest flex items-center gap-0.5 transition-colors select-none"
+                            className="text-xs text-brand hover:text-brand-light font-extrabold uppercase tracking-widest flex items-center gap-0.5 transition-colors select-none"
                           >
                             PubMed Index
                             <ExternalLink size={10} />
@@ -1015,27 +1171,27 @@ export default function ResearchRadar() {
                         )}
                       </div>
 
-                      <h5 className="text-[11.5px] font-black text-slate-200 leading-snug">{lit.title}</h5>
+                      <h5 className="text-sm font-black text-slate-200 leading-snug">{lit.title}</h5>
                       
-                      <div className="mt-2.5 pt-2 border-t border-white/5 grid grid-cols-2 md:grid-cols-5 gap-2 text-[8.5px] font-bold text-slate-500">
+                      <div className="mt-2.5 pt-2 border-t border-white/5 grid grid-cols-2 md:grid-cols-5 gap-2 text-xs font-bold text-slate-500">
                         <div>
-                          <span className="block uppercase text-[7px]">Authors</span>
+                          <span className="block uppercase text-[10px]">Authors</span>
                           <span className="text-slate-400 block truncate" title={lit.authors}>{lit.authors || 'N/A'}</span>
                         </div>
                         <div>
-                          <span className="block uppercase text-[7px]">Journal</span>
+                          <span className="block uppercase text-[10px]">Journal</span>
                           <span className="text-slate-400 block truncate" title={lit.journal}>{lit.journal || 'N/A'}</span>
                         </div>
                         <div>
-                          <span className="block uppercase text-[7px]">Year</span>
+                          <span className="block uppercase text-[10px]">Year</span>
                           <span className="text-slate-400 block">{lit.year || 'N/A'}</span>
                         </div>
                         <div>
-                          <span className="block uppercase text-[7px]">PubMed ID</span>
+                          <span className="block uppercase text-[10px]">PubMed ID</span>
                           <span className="text-slate-400 block select-all font-mono">{lit.pmid || 'N/A'}</span>
                         </div>
                         <div>
-                          <span className="block uppercase text-[7px]">Direct Link</span>
+                          <span className="block uppercase text-[10px]">Direct Link</span>
                           {lit.doi ? (
                             <a 
                               href={`https://doi.org/${lit.doi}`} 
@@ -1064,7 +1220,7 @@ export default function ResearchRadar() {
                 </div>
 
                 {/* advice notice */}
-                <div className="flex items-start gap-2 text-[9px] text-slate-500 bg-[#090b0e] border border-white/5 rounded-xl p-3.5 select-none">
+                <div className="flex items-start gap-2 text-xs text-slate-500 bg-[#090b0e] border border-white/5 rounded-xl p-3.5 select-none">
                   <HelpCircle size={14} className="text-brand shrink-0 mt-0.5" />
                   <p className="leading-relaxed">
                     This evidence matrix displays primary indexing harvested asynchronously via the Pharmix parsing engine. Relationships can be manually loaded, analyzed, and synthesized by entering compound tags directly in the primary Hypothesis Generation tab.

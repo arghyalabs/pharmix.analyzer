@@ -241,8 +241,8 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
     }
 
     const sim = d3.forceSimulation<NetworkNode>(simNodes)
-      .force('charge', d3.forceManyBody().strength(-350))
-      .force('collision', d3.forceCollide<NetworkNode>().radius(d => d.type === 'drug' ? 55 : 42))
+      .force('charge', d3.forceManyBody().strength(-500))
+      .force('collision', d3.forceCollide<NetworkNode>().radius(d => d.type === 'drug' ? 75 : 55))
       .force('center', d3.forceCenter(width / 2, height / 2))
       .alphaDecay(0.022);
 
@@ -257,7 +257,7 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
          }).strength(0.8));
     } else {
       // Normal network force
-      sim.force('link', d3.forceLink<NetworkNode, NetworkLink>(simLinks).id(d => d.id).distance(120).strength(0.8));
+      sim.force('link', d3.forceLink<NetworkNode, NetworkLink>(simLinks).id(d => d.id).distance(185).strength(0.8));
     }
 
     sim.on('tick', () => {
@@ -437,7 +437,7 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
       let foundNode: NetworkNode | null = null;
       for (const n of nodes) {
         if (n.x === undefined || n.y === undefined) continue;
-        const radius = n.type === 'drug' ? 18 : 12;
+        const radius = n.type === 'drug' ? 30 : 20;
         const dx = n.x - simX;
         const dy = n.y - simY;
         if (dx * dx + dy * dy <= radius * radius) {
@@ -857,7 +857,7 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
                   {/* Concentric Helical Target Decorators for binding site affinity (Proteins only) */}
                   {node.type === 'target' && !isLodSimplified && (
                     <circle 
-                      r={18}
+                      r={26}
                       fill="none"
                       stroke={activeColor}
                       strokeWidth={0.8}
@@ -869,7 +869,7 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
 
                   {/* Volumetric background glow */}
                   <circle
-                    r={node.type === 'drug' ? 18 : 12}
+                    r={node.type === 'drug' ? 30 : 22}
                     fill={activeColor}
                     opacity={isHovered || isSelected || inActiveWave ? 0.35 : 0}
                     filter="url(#soft-glow)"
@@ -878,7 +878,7 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
 
                   {/* Core Node circle */}
                   <circle
-                    r={node.type === 'drug' ? 14 : 9}
+                    r={node.type === 'drug' ? 24 : 16}
                     fill={activeColor}
                     stroke="#090b0e"
                     strokeWidth={1.5}
@@ -888,7 +888,7 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
                   {/* Selection Ring */}
                   {isSelected && (
                     <circle
-                      r={node.type === 'drug' ? 20 : 15}
+                      r={node.type === 'drug' ? 28 : 20}
                       fill="none"
                       stroke="rgba(255,255,255,0.7)"
                       strokeWidth={1.5}
@@ -903,7 +903,7 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
                       textAnchor="middle" 
                       dy=".3em" 
                       fill="#ffffff" 
-                      fontSize="9px" 
+                      fontSize="11px" 
                       fontWeight="bold"
                       className="pointer-events-none"
                     >
@@ -916,7 +916,7 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
                     const dx = (node.x || 0) - (containerWidth) / 2;
                     const dy = (node.y || 0) - (containerHeight) / 2;
                     const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-                    const offsetDistance = node.type === 'drug' ? 24 : 16;
+                    const offsetDistance = node.type === 'drug' ? 32 : 24;
                     const labelX = (dx / dist) * offsetDistance;
                     const labelY = (dy / dist) * offsetDistance + 4;
                     const textAnchor = (dx / dist) > 0.35 ? 'start' : ((dx / dist) < -0.35 ? 'end' : 'middle');
@@ -926,7 +926,7 @@ export default function InteractiveNetwork({ data, onNodeClick }: FlowProps) {
                         <text
                           textAnchor={textAnchor}
                           fill="#cbd5e1"
-                          fontSize={isHovered || isSelected ? '13px' : (zoomState.k < 0.6 ? '8.5px' : '11px')}
+                          fontSize={isHovered || isSelected ? '15px' : (zoomState.k < 0.6 ? '11px' : '13px')}
                           fontWeight={isHovered || isSelected ? 'bold' : 'normal'}
                           className="transition-all duration-300 pointer-events-none drop-shadow-md fill-slate-300"
                         >

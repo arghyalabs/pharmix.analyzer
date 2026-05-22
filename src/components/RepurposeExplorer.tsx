@@ -452,7 +452,7 @@ export default function RepurposeExplorer() {
       {/* ── HEADER DECK ───────────────────────────────────────────────────────── */}
       <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between border-b border-white/5 pb-6 mb-8 relative z-10">
         <div>
-          <span className="bg-brand/10 text-brand px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-widest border border-brand/20 animate-pulse">
+          <span className="bg-brand/10 text-brand px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-widest border border-brand/20 animate-pulse">
             Discovery Hub
           </span>
           <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-2 mt-2">
@@ -465,7 +465,7 @@ export default function RepurposeExplorer() {
         </div>
 
         {/* Workspace Tab Switchers */}
-        <div className="flex bg-[#0f1115] p-1 border border-white/5 rounded-xl text-[10px] font-extrabold uppercase tracking-wider mt-4 md:mt-0 shadow-inner">
+        <div className="flex bg-[#0f1115] p-1 border border-white/5 rounded-xl text-[13px] font-extrabold uppercase tracking-wider mt-4 md:mt-0 shadow-inner">
           <button
             onClick={() => setActiveTab('scan')}
             className={`px-4 py-2 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -504,7 +504,7 @@ export default function RepurposeExplorer() {
 
               {/* Confidence Presets */}
               <div className="space-y-1.5 mb-5">
-                <label className="text-[9.5px] text-slate-500 font-bold uppercase tracking-wider block">Min Confidence Slider</label>
+                <label className="text-xs text-slate-500 font-bold uppercase tracking-wider block">Min Confidence Slider</label>
                 <div className="flex bg-[#0a0c10] p-0.5 rounded-lg border border-white/5 select-none">
                   {[
                     { id: 'exp', label: 'Exploratory (35%)', val: 0.35 },
@@ -517,7 +517,7 @@ export default function RepurposeExplorer() {
                         setMinConfidence(p.val);
                         setPresetPreset(p.id === 'exp' ? 'exploratory' : p.id === 'high' ? 'high' : 'balanced');
                       }}
-                      className={`flex-1 text-[8.5px] py-1.5 px-1 rounded-md font-extrabold uppercase transition-all cursor-pointer text-center ${
+                      className={`flex-1 text-sm py-1.5 px-1 rounded-md font-extrabold uppercase transition-all cursor-pointer text-center ${
                         minConfidence === p.val 
                           ? 'bg-brand/20 text-brand border border-brand/20 shadow' 
                           : 'text-slate-500 hover:text-slate-300'
@@ -531,7 +531,7 @@ export default function RepurposeExplorer() {
 
               {/* Range Selector */}
               <div className="space-y-1">
-                <div className="flex justify-between text-[9.5px] text-slate-500 font-bold uppercase tracking-wider">
+                <div className="flex justify-between text-xs text-slate-500 font-bold uppercase tracking-wider">
                   <span>Confidence Limit</span>
                   <span className="text-brand font-black">{(minConfidence * 100).toFixed(0)}%</span>
                 </div>
@@ -547,7 +547,7 @@ export default function RepurposeExplorer() {
                   }}
                   className="w-full h-1 bg-[#0c0e12] border border-white/5 rounded-lg appearance-none cursor-pointer accent-brand"
                 />
-                <div className="flex justify-between text-[7.5px] text-slate-600 font-extrabold uppercase mt-1">
+                <div className="flex justify-between text-sm text-slate-600 font-extrabold uppercase mt-1">
                   <span>30% (Wide Spectrum)</span>
                   <span>85% (Ultra High Conf)</span>
                 </div>
@@ -573,9 +573,9 @@ export default function RepurposeExplorer() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-extrabold text-slate-200">{m.name}</span>
-                      <span className="text-[7.5px] bg-[#0c0e12] text-slate-500 px-1 py-0.2 rounded font-black border border-white/5">PROFILE</span>
+                      <span className="text-sm bg-[#0c0e12] text-slate-500 px-1 py-0.2 rounded font-black border border-white/5">PROFILE</span>
                     </div>
-                    <p className="text-[9px] text-slate-400 mt-1 leading-normal">{m.desc}</p>
+                    <p className="text-xs text-slate-400 mt-1 leading-normal">{m.desc}</p>
                   </div>
                 ))}
               </div>
@@ -619,7 +619,7 @@ export default function RepurposeExplorer() {
                       <div>
                         {/* Top Telemetry */}
                         <div className="flex items-center justify-between mb-3.5 select-none">
-                          <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider border ${
+                          <span className={`px-2 py-0.5 rounded text-sm font-black uppercase tracking-wider border ${
                             isSandbox 
                               ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' 
                               : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
@@ -628,8 +628,8 @@ export default function RepurposeExplorer() {
                           </span>
 
                           <div className="flex items-center gap-1.5 select-none">
-                            <span className="text-[8.5px] text-slate-500 font-bold uppercase">Novelty</span>
-                            <span className={`text-[9px] font-black px-1.5 py-0.2 rounded border ${
+                            <span className="text-sm text-slate-500 font-bold uppercase">Novelty</span>
+                            <span className={`text-xs font-black px-1.5 py-0.2 rounded border ${
                               novelty > 0.70 
                                 ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20 animate-pulse' 
                                 : 'bg-slate-900 text-slate-400 border-white/5'
@@ -651,12 +651,12 @@ export default function RepurposeExplorer() {
                         </div>
 
                         {/* Brief descriptive bullet */}
-                        <p className="text-[11px] text-slate-400 mt-2 leading-relaxed line-clamp-2">
+                        <p className="text-sm text-slate-400 mt-2 leading-relaxed line-clamp-2">
                           Evaluated match linking protein interactions and pathway similarity matrices. Overlaps found in {opp.explainability.top_pathways.length} major signaling routes.
                         </p>
 
                         {/* Scientific Parameters Grid */}
-                        <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[8.5px] bg-slate-900/60 rounded-lg p-2.5 border border-white/5 font-extrabold select-none">
+                        <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm bg-slate-900/60 rounded-lg p-2.5 border border-white/5 font-extrabold select-none">
                           <div className="flex justify-between items-center">
                             <span className="text-slate-500 uppercase tracking-wider">Fisher p-val</span>
                             <span className="text-indigo-400 font-black">{formatPValue(opp.scores.pathway_p_value)}</span>
@@ -690,7 +690,7 @@ export default function RepurposeExplorer() {
                         <div className="flex items-center gap-2 flex-1 max-w-[130px]">
                           <Award size={13} className="text-brand shrink-0" />
                           <div className="flex-1">
-                            <div className="flex justify-between text-[7px] text-slate-500 font-bold uppercase">
+                            <div className="flex justify-between text-sm text-slate-500 font-bold uppercase">
                               <span>CONFIDENCE</span>
                               <span className="text-brand font-black">{(opp.confidence * 100).toFixed(0)}%</span>
                             </div>
@@ -704,13 +704,13 @@ export default function RepurposeExplorer() {
                         </div>
 
                         {/* Targets overlaps badge */}
-                        <div className="flex items-center gap-1.5 text-[8.5px] font-extrabold uppercase text-slate-400">
+                        <div className="flex items-center gap-1.5 text-sm font-extrabold uppercase text-slate-400">
                           <span className="bg-white/[0.02] border border-white/5 px-2 py-0.8 rounded">
                             {opp.explainability.supporting_targets.length} Target{opp.explainability.supporting_targets.length !== 1 ? 's' : ''}
                           </span>
                         </div>
 
-                        <span className="text-[9px] text-brand font-extrabold uppercase tracking-wider flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                        <span className="text-xs text-brand font-extrabold uppercase tracking-wider flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                           INSPECT
                           <ChevronRight size={11} />
                         </span>
@@ -743,7 +743,7 @@ export default function RepurposeExplorer() {
                 
                 {/* Drug A */}
                 <div className="space-y-1">
-                  <label className="text-[9.5px] text-slate-500 font-bold uppercase tracking-wider">Compound / Drug A</label>
+                  <label className="text-xs text-slate-500 font-bold uppercase tracking-wider">Compound / Drug A</label>
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={14} />
                     <input 
@@ -759,7 +759,7 @@ export default function RepurposeExplorer() {
 
                 {/* Overlay Mode Drug B Toggle */}
                 <div className="flex items-center justify-between py-1 bg-white/[0.01] px-2 rounded border border-white/5 select-none">
-                  <span className="text-[9px] text-slate-400 font-extrabold uppercase">Comparative Overlay Mode (Drug A vs B)</span>
+                  <span className="text-xs text-slate-400 font-extrabold uppercase">Comparative Overlay Mode (Drug A vs B)</span>
                   <button
                     type="button"
                     onClick={() => setIsOverlayMode(!isOverlayMode)}
@@ -776,7 +776,7 @@ export default function RepurposeExplorer() {
                     animate={{ opacity: 1, height: 'auto' }}
                     className="space-y-1"
                   >
-                    <label className="text-[9.5px] text-slate-500 font-bold uppercase tracking-wider">Compound / Drug B</label>
+                    <label className="text-xs text-slate-500 font-bold uppercase tracking-wider">Compound / Drug B</label>
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={14} />
                       <input 
@@ -793,7 +793,7 @@ export default function RepurposeExplorer() {
 
                 {/* Target Indication */}
                 <div className="space-y-1">
-                  <label className="text-[9.5px] text-slate-500 font-bold uppercase tracking-wider">Target Disease / Indication</label>
+                  <label className="text-xs text-slate-500 font-bold uppercase tracking-wider">Target Disease / Indication</label>
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={14} />
                     <input 
@@ -834,7 +834,7 @@ export default function RepurposeExplorer() {
                   <Sparkles size={14} className="text-brand" />
                   Scientific Weights Profiles
                 </h3>
-                <span className="text-[8px] bg-brand/10 text-brand px-1.5 py-0.2 rounded border border-brand/20 uppercase font-black tracking-widest">Tunable</span>
+                <span className="text-sm bg-brand/10 text-brand px-1.5 py-0.2 rounded border border-brand/20 uppercase font-black tracking-widest">Tunable</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2 mb-5">
@@ -848,8 +848,8 @@ export default function RepurposeExplorer() {
                         : 'bg-white/[0.01] border-white/5 hover:bg-slate-900/40 text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <span className="text-[10px] font-extrabold block truncate">{mode.name.replace(" Metrics", "")}</span>
-                    <span className="text-[7.5px] text-slate-500 font-bold block uppercase mt-0.5 mt-0.5 truncate">{mode.id.toUpperCase()} profile</span>
+                    <span className="text-[13px] font-extrabold block truncate">{mode.name.replace(" Metrics", "")}</span>
+                    <span className="text-sm text-slate-500 font-bold block uppercase mt-0.5 mt-0.5 truncate">{mode.id.toUpperCase()} profile</span>
                   </button>
                 ))}
               </div>
@@ -865,7 +865,7 @@ export default function RepurposeExplorer() {
                   { key: 'mechanism', label: 'Mechanism Sign Alignment', color: 'accent-emerald-500' }
                 ].map((s) => (
                   <div key={s.key} className="space-y-1">
-                    <div className="flex justify-between text-[9.5px] text-slate-400 font-bold uppercase">
+                    <div className="flex justify-between text-xs text-slate-400 font-bold uppercase">
                       <span>{s.label}</span>
                       <span className="text-white font-black">{(customWeights[s.key] * 100).toFixed(0)}%</span>
                     </div>
@@ -911,11 +911,11 @@ export default function RepurposeExplorer() {
                     <div className="absolute top-0 right-0 w-[180px] h-[180px] bg-brand/5 rounded-full blur-[80px] pointer-events-none" />
                     
                     <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-4 select-none">
-                      <span className="text-[10px] text-brand font-black uppercase tracking-widest flex items-center gap-1">
+                      <span className="text-[13px] text-brand font-black uppercase tracking-widest flex items-center gap-1">
                         <Award size={12} />
                         Candidate A Evaluation
                       </span>
-                      <span className="text-[8px] bg-slate-900 border border-white/5 px-2 py-0.5 rounded text-slate-400 font-bold uppercase">
+                      <span className="text-sm bg-slate-900 border border-white/5 px-2 py-0.5 rounded text-slate-400 font-bold uppercase">
                         {evaluationResultA.mode === 'live_graph' ? 'Neo4j Live' : 'Sandbox Sim'}
                       </span>
                     </div>
@@ -928,7 +928,7 @@ export default function RepurposeExplorer() {
 
                       {/* circular circular scoring progress dials */}
                       <div className="text-right">
-                        <span className="text-[10px] text-slate-400 font-black block uppercase tracking-wider">Composite Confidence</span>
+                        <span className="text-[13px] text-slate-400 font-black block uppercase tracking-wider">Composite Confidence</span>
                         <span className="text-4xl font-black text-brand">{(evaluationResultA.confidence * 100).toFixed(0)}%</span>
                       </div>
                     </div>
@@ -986,8 +986,8 @@ export default function RepurposeExplorer() {
                     {/* Confidence & Evidence Metrics bar */}
                     <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-around select-none bg-[#090b0e]/50 rounded-xl p-3.5">
                       <div className="flex flex-col items-center">
-                        <span className="text-[9px] text-slate-400 font-extrabold uppercase tracking-wider mb-1.5">Confidence Status</span>
-                        <span className={`px-2.5 py-1 rounded text-[10px] border uppercase tracking-wider font-extrabold ${getConfidenceBadge(evaluationResultA.confidence).bg}`}>
+                        <span className="text-xs text-slate-400 font-extrabold uppercase tracking-wider mb-1.5">Confidence Status</span>
+                        <span className={`px-2.5 py-1 rounded text-[13px] border uppercase tracking-wider font-extrabold ${getConfidenceBadge(evaluationResultA.confidence).bg}`}>
                           {getConfidenceBadge(evaluationResultA.confidence).text}
                         </span>
                       </div>
@@ -1018,11 +1018,11 @@ export default function RepurposeExplorer() {
                       <div className="absolute top-0 right-0 w-[180px] h-[180px] bg-cyan-500/5 rounded-full blur-[80px] pointer-events-none" />
                       
                       <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-4 select-none">
-                        <span className="text-[10px] text-cyan-400 font-black uppercase tracking-widest flex items-center gap-1">
+                        <span className="text-[13px] text-cyan-400 font-black uppercase tracking-widest flex items-center gap-1">
                           <Award size={12} />
                           Candidate B Evaluation
                         </span>
-                        <span className="text-[8px] bg-slate-900 border border-white/5 px-2 py-0.5 rounded text-slate-400 font-bold uppercase">
+                        <span className="text-sm bg-slate-900 border border-white/5 px-2 py-0.5 rounded text-slate-400 font-bold uppercase">
                           {evaluationResultB.mode === 'live_graph' ? 'Neo4j Live' : 'Sandbox Sim'}
                         </span>
                       </div>
@@ -1034,7 +1034,7 @@ export default function RepurposeExplorer() {
                         </div>
 
                         <div className="text-right">
-                          <span className="text-[10px] text-slate-400 font-black block uppercase tracking-wider">Composite Confidence</span>
+                          <span className="text-[13px] text-slate-400 font-black block uppercase tracking-wider">Composite Confidence</span>
                           <span className="text-4xl font-black text-cyan-400">{(evaluationResultB.confidence * 100).toFixed(0)}%</span>
                         </div>
                       </div>
@@ -1092,8 +1092,8 @@ export default function RepurposeExplorer() {
                       {/* Confidence & Evidence Metrics bar */}
                       <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-around select-none bg-[#090b0e]/50 rounded-xl p-3.5">
                         <div className="flex flex-col items-center">
-                          <span className="text-[9px] text-slate-400 font-extrabold uppercase tracking-wider mb-1.5">Confidence Status</span>
-                          <span className={`px-2.5 py-1 rounded text-[10px] border uppercase tracking-wider font-extrabold ${getConfidenceBadge(evaluationResultB.confidence).bg}`}>
+                          <span className="text-xs text-slate-400 font-extrabold uppercase tracking-wider mb-1.5">Confidence Status</span>
+                          <span className={`px-2.5 py-1 rounded text-[13px] border uppercase tracking-wider font-extrabold ${getConfidenceBadge(evaluationResultB.confidence).bg}`}>
                             {getConfidenceBadge(evaluationResultB.confidence).text}
                           </span>
                         </div>
@@ -1120,14 +1120,14 @@ export default function RepurposeExplorer() {
                   ) : (
                     <div className="clean-card bg-slate-950/40 border-white/5 p-5 shadow h-[370px] flex flex-col justify-between select-none">
                       <div>
-                        <h4 className="text-[10px] text-slate-500 font-extrabold uppercase tracking-widest mb-2">Comparative Overlay Deck</h4>
+                        <h4 className="text-[13px] text-slate-500 font-extrabold uppercase tracking-widest mb-2">Comparative Overlay Deck</h4>
                         <h3 className="text-xs font-black text-slate-200">How to Compare Multiple Drug Candidates?</h3>
-                        <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">
+                        <p className="text-sm text-slate-400 mt-2 leading-relaxed">
                           Toggle the **Comparative Overlay Mode** inside the Query console. Enter a separate reference compound (e.g. Rapamycin) under Drug B. Tapping Evaluate will trigger parallel calculations, letting you overlay metric tradeoffs, compare target distributions, and review relative pathway overlaps dynamically side-by-side.
                         </p>
                       </div>
 
-                      <div className="bg-[#0c0e12] border border-white/5 p-3 rounded-lg text-[9px] font-semibold text-slate-500 leading-normal">
+                      <div className="bg-[#0c0e12] border border-white/5 p-3 rounded-lg text-xs font-semibold text-slate-500 leading-normal">
                         <Activity className="text-brand shrink-0 inline-block mr-1.5" size={12} />
                         Biomedical scores represent composite similarity averages. Standard error is bounded inside &lt;3.5% across mock datasets.
                       </div>
@@ -1148,40 +1148,40 @@ export default function RepurposeExplorer() {
                     
                     {/* Step 1: Drug */}
                     <div className="flex flex-col items-center bg-[#07090c] border border-brand/20 rounded-xl p-4 w-full md:w-[22%] text-center z-10 shadow-lg relative group hover:border-brand/40 transition-colors">
-                      <span className="text-[10px] text-brand font-black uppercase tracking-wider mb-1.5">Drug Compound</span>
+                      <span className="text-[13px] text-brand font-black uppercase tracking-wider mb-1.5">Drug Compound</span>
                       <span className="text-sm font-black text-white truncate max-w-full">{evaluationResultA.drug_name}</span>
-                      <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Receptor Ligand</span>
+                      <span className="text-[13px] text-slate-400 font-semibold mt-1.5">Receptor Ligand</span>
                     </div>
                     
-                    <div className="text-brand font-black text-[10px] md:-mt-2 shrink-0 animate-pulse uppercase tracking-wider">──(binding)──&gt;</div>
+                    <div className="text-brand font-black text-[13px] md:-mt-2 shrink-0 animate-pulse uppercase tracking-wider">──(binding)──&gt;</div>
 
                     {/* Step 2: Target Proteins */}
                     <div className="flex flex-col items-center bg-[#07090c] border border-purple-500/20 rounded-xl p-4 w-full md:w-[22%] text-center z-10 shadow-lg relative group hover:border-purple-500/45 transition-colors">
-                      <span className="text-[10px] text-purple-400 font-black uppercase tracking-wider mb-1.5">Target Proteins</span>
+                      <span className="text-[13px] text-purple-400 font-black uppercase tracking-wider mb-1.5">Target Proteins</span>
                       <span className="text-sm font-black text-white truncate max-w-full">
                         {evaluationResultA.explainability.supporting_targets.slice(0, 2).map(t => t.name).join(' / ') || 'N/A'}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Primary Receptor</span>
+                      <span className="text-[13px] text-slate-400 font-semibold mt-1.5">Primary Receptor</span>
                     </div>
 
-                    <div className="text-purple-400 font-black text-[10px] md:-mt-2 shrink-0 animate-pulse uppercase tracking-wider">──(modulates)──&gt;</div>
+                    <div className="text-purple-400 font-black text-[13px] md:-mt-2 shrink-0 animate-pulse uppercase tracking-wider">──(modulates)──&gt;</div>
 
                     {/* Step 3: Pathways */}
                     <div className="flex flex-col items-center bg-[#07090c] border border-indigo-500/20 rounded-xl p-4 w-full md:w-[22%] text-center z-10 shadow-lg relative group hover:border-indigo-500/45 transition-colors">
-                      <span className="text-[10px] text-indigo-400 font-black uppercase tracking-wider mb-1.5">Signaling Pathways</span>
+                      <span className="text-[13px] text-indigo-400 font-black uppercase tracking-wider mb-1.5">Signaling Pathways</span>
                       <span className="text-sm font-black text-white truncate max-w-full">
                         {evaluationResultA.explainability.top_pathways.slice(0, 1).map(p => p.name.replace(' signaling pathway', '')).join(', ') || 'N/A'}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Intracellular Signaling</span>
+                      <span className="text-[13px] text-slate-400 font-semibold mt-1.5">Intracellular Signaling</span>
                     </div>
 
-                    <div className="text-pink-400 font-black text-[10px] md:-mt-2 shrink-0 animate-pulse uppercase tracking-wider">──(reverses)──&gt;</div>
+                    <div className="text-pink-400 font-black text-[13px] md:-mt-2 shrink-0 animate-pulse uppercase tracking-wider">──(reverses)──&gt;</div>
 
                     {/* Step 4: Disease */}
                     <div className="flex flex-col items-center bg-[#07090c] border border-pink-500/20 rounded-xl p-4 w-full md:w-[22%] text-center z-10 shadow-lg relative group hover:border-pink-500/45 transition-colors">
-                      <span className="text-[10px] text-pink-400 font-black uppercase tracking-wider mb-1.5">Disease Indication</span>
+                      <span className="text-[13px] text-pink-400 font-black uppercase tracking-wider mb-1.5">Disease Indication</span>
                       <span className="text-sm font-black text-white truncate max-w-full">{evaluationResultA.disease_name}</span>
-                      <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Therapeutic Endpoint</span>
+                      <span className="text-[13px] text-slate-400 font-semibold mt-1.5">Therapeutic Endpoint</span>
                     </div>
                   </div>
                 </div>
@@ -1225,7 +1225,7 @@ export default function RepurposeExplorer() {
                           <Icon size={16} className={explainTab === tab.id ? 'text-brand' : 'text-slate-500'} />
                           {tab.label}
                           {count > 0 && (
-                            <span className="px-2.5 py-0.5 bg-white/10 rounded-md text-[11px] font-bold text-slate-400 ml-1">{count}</span>
+                            <span className="px-2.5 py-0.5 bg-white/10 rounded-md text-sm font-bold text-slate-400 ml-1">{count}</span>
                           )}
                         </button>
                       );
@@ -1258,7 +1258,7 @@ export default function RepurposeExplorer() {
                                           href={`https://reactome.org/content/detail/${details.id}`}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded font-mono font-bold hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-0.5 cursor-pointer"
+                                          className="text-[13px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded font-mono font-bold hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-0.5 cursor-pointer"
                                           title="View pathway on Reactome"
                                         >
                                           Reactome: {details.id} ↗
@@ -1268,13 +1268,13 @@ export default function RepurposeExplorer() {
                                           href={`https://www.kegg.jp/entry/${details.id}`}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded font-mono font-bold hover:bg-sky-500 hover:text-white transition-all flex items-center gap-0.5 cursor-pointer"
+                                          className="text-[13px] bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded font-mono font-bold hover:bg-sky-500 hover:text-white transition-all flex items-center gap-0.5 cursor-pointer"
                                           title="View pathway on KEGG"
                                         >
                                           KEGG: {details.id} ↗
                                         </a>
                                       ) : (
-                                        <span className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded font-mono font-bold">
+                                        <span className="text-[13px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded font-mono font-bold">
                                           {details.database}: {details.id}
                                         </span>
                                       )}
@@ -1336,7 +1336,7 @@ export default function RepurposeExplorer() {
                             <div className="overflow-x-auto">
                               <table className="w-full text-left text-xs md:text-sm border-collapse">
                                 <thead>
-                                  <tr className="border-b border-white/10 text-slate-400 font-black uppercase tracking-wider text-[11px] bg-slate-900/40">
+                                  <tr className="border-b border-white/10 text-slate-400 font-black uppercase tracking-wider text-sm bg-slate-900/40">
                                     <th className="py-3.5 px-4.5">Trial ID</th>
                                     <th className="py-3.5 px-4.5">Phase</th>
                                     <th className="py-3.5 px-4.5">Status</th>
@@ -1367,7 +1367,7 @@ export default function RepurposeExplorer() {
                                         </td>
                                         <td className="py-3 px-4.5 text-slate-300 font-black">{trial.phase}</td>
                                         <td className="py-3 px-4.5">
-                                          <span className={`px-2.5 py-1 rounded text-[10px] font-extrabold uppercase tracking-wider ${
+                                          <span className={`px-2.5 py-1 rounded text-[13px] font-extrabold uppercase tracking-wider ${
                                             trial.status.toLowerCase().includes('completed') 
                                               ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
                                               : trial.status.toLowerCase().includes('recruit') 
@@ -1414,7 +1414,7 @@ export default function RepurposeExplorer() {
                                 return (
                                   <div key={idx} className="bg-rose-500/5 border border-rose-500/15 rounded-xl p-5 flex flex-col justify-between hover:border-rose-500/30 transition-colors">
                                     <div className="flex items-center justify-between mb-3.5 select-none">
-                                      <span className={`px-2.5 py-1 rounded text-[10px] font-black uppercase tracking-wider border ${sev.bg}`}>
+                                      <span className={`px-2.5 py-1 rounded text-[13px] font-black uppercase tracking-wider border ${sev.bg}`}>
                                         {sev.badge}
                                       </span>
                                       <div className="flex items-center gap-2 select-all flex-wrap">
@@ -1428,7 +1428,7 @@ export default function RepurposeExplorer() {
                                                   href={links.pubmedUrl} 
                                                   target="_blank" 
                                                   rel="noopener noreferrer" 
-                                                  className="text-[9px] bg-slate-900 border border-white/5 hover:border-brand/40 text-brand px-1.5 py-0.5 rounded font-black uppercase tracking-wider transition-colors"
+                                                  className="text-xs bg-slate-900 border border-white/5 hover:border-brand/40 text-brand px-1.5 py-0.5 rounded font-black uppercase tracking-wider transition-colors"
                                                   title="View paper on PubMed"
                                                 >
                                                   PubMed ↗
@@ -1439,7 +1439,7 @@ export default function RepurposeExplorer() {
                                                   href={links.doiUrl} 
                                                   target="_blank" 
                                                   rel="noopener noreferrer" 
-                                                  className={`text-[9px] bg-slate-900 border border-white/5 px-1.5 py-0.5 rounded font-black uppercase tracking-wider transition-colors ${
+                                                  className={`text-xs bg-slate-900 border border-white/5 px-1.5 py-0.5 rounded font-black uppercase tracking-wider transition-colors ${
                                                     links.isFallbackDoi 
                                                       ? 'hover:border-amber-500/40 text-amber-400' 
                                                       : 'hover:border-purple-500/40 text-purple-400'
@@ -1457,13 +1457,13 @@ export default function RepurposeExplorer() {
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 border-l-2 border-rose-500/20 pl-4 py-1">
                                       <div>
-                                        <span className="text-[10px] text-slate-500 font-black uppercase tracking-wider block mb-1.5">Hypothesis A (Pro-efficacy)</span>
+                                        <span className="text-[13px] text-slate-500 font-black uppercase tracking-wider block mb-1.5">Hypothesis A (Pro-efficacy)</span>
                                         <p className="text-xs md:text-sm text-slate-300 font-bold leading-relaxed">
                                           {contra.assertion_a}
                                         </p>
                                       </div>
                                       <div>
-                                        <span className="text-[10px] text-rose-400 font-black uppercase tracking-wider block mb-1.5">Counter-Evidence B (Dispute)</span>
+                                        <span className="text-[13px] text-rose-400 font-black uppercase tracking-wider block mb-1.5">Counter-Evidence B (Dispute)</span>
                                         <p className="text-xs md:text-sm text-rose-400 font-bold leading-relaxed">
                                           {contra.assertion_b}
                                         </p>
@@ -1498,7 +1498,7 @@ export default function RepurposeExplorer() {
                             return (
                               <div key={idx} className="bg-[#090b0e] border border-white/5 rounded-xl p-5 transition-colors hover:border-white/10">
                                 <div className="flex items-center justify-between mb-3 flex-wrap gap-2 select-none">
-                                  <span className="text-[10px] bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-md text-indigo-400 uppercase font-black tracking-wider">
+                                  <span className="text-[13px] bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-md text-indigo-400 uppercase font-black tracking-wider">
                                     Supporting Citation #{idx + 1}
                                   </span>
                                   
@@ -1509,7 +1509,7 @@ export default function RepurposeExplorer() {
                                         href={links.pubmedUrl} 
                                         target="_blank" 
                                         rel="noopener noreferrer" 
-                                        className="text-[10px] bg-slate-900 border border-white/5 hover:border-brand/40 text-brand px-2.5 py-1 rounded font-black uppercase tracking-wider transition-colors flex items-center gap-1.5"
+                                        className="text-[13px] bg-slate-900 border border-white/5 hover:border-brand/40 text-brand px-2.5 py-1 rounded font-black uppercase tracking-wider transition-colors flex items-center gap-1.5"
                                       >
                                         <BookOpen size={11} />
                                         PubMed ID
@@ -1520,7 +1520,7 @@ export default function RepurposeExplorer() {
                                         href={links.doiUrl} 
                                         target="_blank" 
                                         rel="noopener noreferrer" 
-                                        className={`text-[10px] bg-slate-900 border border-white/5 px-2.5 py-1 rounded font-black uppercase tracking-wider transition-colors flex items-center gap-1.5 ${
+                                        className={`text-[13px] bg-slate-900 border border-white/5 px-2.5 py-1 rounded font-black uppercase tracking-wider transition-colors flex items-center gap-1.5 ${
                                           links.isFallbackDoi 
                                             ? 'hover:border-amber-500/40 text-amber-400' 
                                             : 'hover:border-purple-500/40 text-purple-400'
@@ -1535,14 +1535,14 @@ export default function RepurposeExplorer() {
                                         href={links.pmcUrl} 
                                         target="_blank" 
                                         rel="noopener noreferrer" 
-                                        className="text-[10px] bg-slate-900 border border-white/5 hover:border-cyan-500/40 text-cyan-400 px-2.5 py-1 rounded font-black uppercase tracking-wider transition-colors flex items-center gap-1.5"
+                                        className="text-[13px] bg-slate-900 border border-white/5 hover:border-cyan-500/40 text-cyan-400 px-2.5 py-1 rounded font-black uppercase tracking-wider transition-colors flex items-center gap-1.5"
                                       >
                                         <FileText size={11} />
                                         Publisher PMC
                                       </a>
                                     )}
                                     {!links.pubmedUrl && !links.doiUrl && !links.pmcUrl && (
-                                      <span className="text-[10px] bg-slate-900 border border-white/5 text-slate-500 px-2.5 py-1 rounded font-black uppercase tracking-wider select-none">
+                                      <span className="text-[13px] bg-slate-900 border border-white/5 text-slate-500 px-2.5 py-1 rounded font-black uppercase tracking-wider select-none">
                                         No External Links
                                       </span>
                                     )}
@@ -1573,16 +1573,16 @@ export default function RepurposeExplorer() {
                       {/* author & basic info inputs (1/3 weight) */}
                       <div className="md:col-span-1 space-y-3">
                         <div className="space-y-1">
-                          <label className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Research Attributor</label>
+                          <label className="text-xs text-slate-500 font-bold uppercase tracking-wider">Research Attributor</label>
                           <input 
                             type="text"
                             value={authorName}
                             onChange={(e) => setAuthorName(e.target.value)}
-                            className="w-full bg-[#090b0e] border border-white/5 rounded-lg px-3 py-1.5 text-[11px] text-white focus:outline-none focus:border-brand/40"
+                            className="w-full bg-[#090b0e] border border-white/5 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-brand/40"
                           />
                         </div>
                         
-                        <div className="bg-white/[0.01] border border-white/5 rounded p-2.5 text-[9px] font-semibold text-slate-500">
+                        <div className="bg-white/[0.01] border border-white/5 rounded p-2.5 text-xs font-semibold text-slate-500">
                           <span className="text-slate-400 block font-bold mb-0.5 uppercase">Persistence Metadata:</span>
                           • Node: `REPURPOSING_CANDIDATE`<br/>
                           • Compound: `{evaluationResultA.drug_name}`<br/>
@@ -1594,26 +1594,26 @@ export default function RepurposeExplorer() {
                       {/* reasoning input & linkage (2/3 weight) */}
                       <div className="md:col-span-2 space-y-3.5">
                         <div className="space-y-1">
-                          <label className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Scientific Rationale & Reasoning Description</label>
+                          <label className="text-xs text-slate-500 font-bold uppercase tracking-wider">Scientific Rationale & Reasoning Description</label>
                           <textarea 
                             value={persistenceReasoning}
                             onChange={(e) => setPersistenceReasoning(e.target.value)}
                             rows={3}
                             placeholder="Write the clinical justification for committing this repurposing candidate to the database catalog..."
-                            className="w-full bg-[#090b0e] border border-white/5 rounded-lg px-3.5 py-2 text-[11px] text-white focus:outline-none focus:border-brand/40 placeholder-slate-600 transition-colors"
+                            className="w-full bg-[#090b0e] border border-white/5 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-brand/40 placeholder-slate-600 transition-colors"
                           />
                         </div>
 
                         {/* trigger button */}
                         <div className="flex items-center justify-between">
-                          <div className="text-[9px] text-slate-500 font-medium">
+                          <div className="text-xs text-slate-500 font-medium">
                             Conforms to transactional provenance schemas. Custom rollbacks can be logged under system diagnostics.
                           </div>
 
                           <button
                             onClick={handleLinkCandidate}
                             disabled={persistenceLoading || !persistenceReasoning.trim()}
-                            className="bg-emerald-500 hover:bg-emerald-400 text-slate-900 border border-emerald-500/20 px-4 py-2 rounded-lg text-[10.5px] font-black uppercase tracking-widest transition-all cursor-pointer flex items-center gap-1.5 shadow"
+                            className="bg-emerald-500 hover:bg-emerald-400 text-slate-900 border border-emerald-500/20 px-4 py-2 rounded-lg text-[13px] font-black uppercase tracking-widest transition-all cursor-pointer flex items-center gap-1.5 shadow"
                           >
                             {persistenceLoading ? (
                               <>
@@ -1631,7 +1631,7 @@ export default function RepurposeExplorer() {
 
                         {/* Status notification toast */}
                         {persistenceStatus && (
-                          <div className={`text-[10px] font-extrabold uppercase p-3 rounded-lg border flex items-center gap-2 ${
+                          <div className={`text-[13px] font-extrabold uppercase p-3 rounded-lg border flex items-center gap-2 ${
                             persistenceStatus.status === 'success' || persistenceStatus.status === 'sandbox_mode'
                               ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
                               : 'bg-rose-500/10 border-rose-500/20 text-rose-400 animate-shake'
@@ -1661,7 +1661,7 @@ export default function RepurposeExplorer() {
                       <Sparkles className="text-brand animate-pulse" size={14} />
                       Publication-Grade Hypothesis Dossier
                     </h3>
-                    <span className="text-[8px] bg-brand/10 text-brand px-2 py-0.5 rounded border border-brand/20 uppercase font-black tracking-widest">
+                    <span className="text-sm bg-brand/10 text-brand px-2 py-0.5 rounded border border-brand/20 uppercase font-black tracking-widest">
                       Dossier Generated
                     </span>
                   </div>
@@ -1676,14 +1676,14 @@ export default function RepurposeExplorer() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="bg-[#07090c] border border-white/5 rounded-xl p-5 hover:border-white/10 transition-colors">
-                        <span className="text-[10px] text-purple-400 font-black uppercase tracking-wider block mb-1.5">Translational Interpretation</span>
+                        <span className="text-[13px] text-purple-400 font-black uppercase tracking-wider block mb-1.5">Translational Interpretation</span>
                         <p className="text-slate-400 text-xs md:text-sm leading-relaxed font-semibold">
                           Re-anchoring protein targets suggests that direct binding overrides baseline molecular expression. This provides a robust pathway to arrest downstream targets, bypassing standard kinase inhibition resistance.
                         </p>
                       </div>
 
                       <div className="bg-[#07090c] border border-white/5 rounded-xl p-5 hover:border-white/10 transition-colors">
-                        <span className="text-[10px] text-amber-500 font-black uppercase tracking-wider block mb-1.5">Assay Validation Recommendations</span>
+                        <span className="text-[13px] text-amber-500 font-black uppercase tracking-wider block mb-1.5">Assay Validation Recommendations</span>
                         <ul className="text-slate-400 text-xs md:text-sm leading-relaxed list-disc list-inside space-y-1.5 mt-1.5 font-semibold">
                           <li>In Vitro Kinase binding assays targeting overlapping receptors.</li>
                           <li>Western Blot analysis for phosphorylation markers of downstream proteins.</li>
@@ -1693,7 +1693,7 @@ export default function RepurposeExplorer() {
                     </div>
 
                     <div className="bg-rose-500/5 border border-rose-500/10 rounded-xl p-4.5 text-slate-400 text-xs md:text-sm leading-relaxed font-semibold">
-                      <span className="text-[10px] text-rose-400 font-black uppercase tracking-wider block mb-1.5">Key Caveats & Limitations</span>
+                      <span className="text-[13px] text-rose-400 font-black uppercase tracking-wider block mb-1.5">Key Caveats & Limitations</span>
                       Baseline biomedical scores are derived from combined network mappings. Target bioavailability, toxicity, and tissue-specific cellular clearance rates require explicit evaluation inside a standard wet-lab assay sequence.
                     </div>
                   </div>
@@ -2002,11 +2002,11 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
             <GitBranch className="text-brand" size={14} />
             Local Pathway Overlap Subgraph
           </h3>
-          <p className="text-[9px] text-slate-500 mt-0.5">Force-directed visualization tracing modulated receptor links to indication cascade</p>
+          <p className="text-xs text-slate-500 mt-0.5">Force-directed visualization tracing modulated receptor links to indication cascade</p>
         </div>
 
         {/* Legend */}
-        <div className="flex gap-3 text-[7.5px] font-extrabold uppercase text-slate-500">
+        <div className="flex gap-3 text-sm font-extrabold uppercase text-slate-500">
           <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Modulates</span>
           <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-cyan-500" /> Overlap support</span>
           <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" /> Contradiction</span>

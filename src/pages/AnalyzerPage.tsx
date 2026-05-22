@@ -165,7 +165,7 @@ export default function AnalyzerPage() {
           <h2 className="text-sm font-black text-white uppercase tracking-wider">
             Search Controls
           </h2>
-          <p className="text-[10px] text-slate-500 font-extrabold uppercase tracking-widest mt-1">
+          <p className="text-xs text-slate-500 font-extrabold uppercase tracking-widest mt-1.5">
             Resolve Molecular Targets
           </p>
         </div>
@@ -178,7 +178,7 @@ export default function AnalyzerPage() {
           <div className="grid grid-cols-2 gap-1.5 bg-[#07090c] p-1.5 border border-white/5 rounded-xl">
             <button
               onClick={() => setDataSource('live')}
-              className={`py-2 text-[10px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
+              className={`py-2 text-[12.5px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
                 dataSource === 'live'
                   ? 'bg-white/5 text-white'
                   : 'text-slate-500 hover:text-slate-400'
@@ -188,7 +188,7 @@ export default function AnalyzerPage() {
             </button>
             <button
               onClick={() => setDataSource('neo4j')}
-              className={`py-2 text-[10px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
+              className={`py-2 text-[12.5px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
                 dataSource === 'neo4j'
                   ? 'bg-white/5 text-white'
                   : 'text-slate-500 hover:text-slate-400'
@@ -228,7 +228,7 @@ export default function AnalyzerPage() {
             <div className="inline-block p-4 rounded-full bg-brand/5">
               <Activity size={24} className="text-brand animate-spin" />
             </div>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
               Synthesizing molecular network...
             </p>
           </div>
@@ -248,18 +248,18 @@ export default function AnalyzerPage() {
               </label>
               <div className="bg-[#07090c] border border-white/5 p-4.5 rounded-xl space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1">Compound</span>
+                  <span className="text-xs font-black text-slate-500 uppercase tracking-widest block mb-1">Compound</span>
                   <div className="text-sm font-black text-white leading-none uppercase">{data.drugName}</div>
                 </div>
                 <div className="h-[1px] bg-white/5" />
                 <div className="flex justify-between items-end">
                   <div>
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1">Target Yield</span>
-                    <span className="text-xs font-black text-emerald-400">{data.targets.length} Sites</span>
+                    <span className="text-xs font-black text-slate-500 uppercase tracking-widest block mb-1">Target Yield</span>
+                    <span className="text-sm font-black text-emerald-400">{data.targets.length} Sites</span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1">P-Score</span>
-                    <span className="text-xs font-black text-brand">{pScore}</span>
+                    <span className="text-xs font-black text-slate-500 uppercase tracking-widest block mb-1">P-Score</span>
+                    <span className="text-sm font-black text-brand">{pScore}</span>
                   </div>
                 </div>
               </div>
@@ -270,7 +270,7 @@ export default function AnalyzerPage() {
               <label className="section-label">
                 Insight Summary
               </label>
-              <div className="p-4.5 rounded-xl bg-brand/5 border border-brand/10 text-brand text-xs font-semibold leading-relaxed">
+              <div className="p-4.5 rounded-xl bg-brand/5 border border-brand/10 text-brand text-[13px] font-semibold leading-relaxed">
                 {data.polypharmacologyInsight}
               </div>
             </div>
@@ -290,7 +290,7 @@ export default function AnalyzerPage() {
             <div className="inline-block p-4 rounded-full bg-slate-800/10 border border-white/5">
               <GitBranch size={20} className="text-slate-600" />
             </div>
-            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-[200px] mx-auto leading-relaxed">
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider max-w-[200px] mx-auto leading-relaxed">
               Enter a drug compound name to trace target binding sites.
             </p>
 
@@ -309,7 +309,7 @@ export default function AnalyzerPage() {
                         form?.requestSubmit();
                       }, 10);
                     }}
-                    className="px-3 py-2 rounded-lg bg-brand/5 border border-brand/25 text-brand text-[10px] font-black uppercase tracking-wider hover:bg-brand/15 transition-all cursor-pointer"
+                    className="px-3.5 py-2.5 rounded-lg bg-brand/5 border border-brand/25 text-brand text-[11.5px] font-black uppercase tracking-wider hover:bg-brand/15 transition-all cursor-pointer"
                   >
                     {drug}
                   </button>
@@ -330,7 +330,7 @@ export default function AnalyzerPage() {
                 <span className="text-sm font-black text-white uppercase tracking-wider">
                   Visual Layouts
                 </span>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-white/10 text-slate-400 uppercase tracking-wider">
+                <span className="text-xs font-black px-2 py-0.5 rounded bg-white/10 text-slate-400 uppercase tracking-wider">
                   {analyzerVisualMode} View
                 </span>
               </div>
@@ -390,14 +390,14 @@ export default function AnalyzerPage() {
                         <h4 className="text-sm font-black text-white uppercase tracking-wider leading-none">
                           {selectedNode.name}
                         </h4>
-                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1.5 block">
+                        <span className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1.5 block">
                           Category: {selectedNode.type}
                         </span>
                       </div>
                     </div>
                     <button
                       onClick={() => setSelectedNode(null)}
-                      className="px-3 py-1.5 rounded bg-white/5 border border-white/5 text-slate-400 hover:text-white text-[10px] font-black uppercase tracking-wider cursor-pointer"
+                      className="px-3 py-1.5 rounded bg-white/5 border border-white/5 text-slate-400 hover:text-white text-xs font-black uppercase tracking-wider cursor-pointer"
                     >
                       Close Inspector
                     </button>
@@ -430,7 +430,7 @@ export default function AnalyzerPage() {
             <h3 className="text-sm font-black text-white uppercase tracking-wider">
               Workspace Awaiting Data Input
             </h3>
-            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider max-w-sm mt-2 leading-relaxed">
+            <p className="text-sm text-slate-500 font-bold uppercase tracking-wider max-w-sm mt-2 leading-relaxed">
               Trace shortest routes, align path cascades, and query vector overlaps by typing a compound name in the left search deck.
             </p>
           </div>

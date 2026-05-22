@@ -141,7 +141,7 @@ export default function TranscriptomicsPage() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-6 relative z-10">
         <div>
-          <span className="bg-brand/10 text-brand px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border border-brand/20 animate-pulse">
+          <span className="bg-brand/10 text-brand px-3 py-1 rounded-full text-[13px] font-black uppercase tracking-widest border border-brand/20 animate-pulse">
             Transcriptomic Lab
           </span>
           <h2 className="page-title mt-3 flex items-center gap-3">
@@ -321,7 +321,7 @@ export default function TranscriptomicsPage() {
                     <button
                       type="button"
                       onClick={() => setUpType('disease')}
-                      className={`py-2 text-[10px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
+                      className={`py-2 text-[13px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
                         upType === 'disease'
                           ? 'bg-white/5 text-white'
                           : 'text-slate-500 hover:text-slate-400'
@@ -332,7 +332,7 @@ export default function TranscriptomicsPage() {
                     <button
                       type="button"
                       onClick={() => setUpType('drug')}
-                      className={`py-2 text-[10px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
+                      className={`py-2 text-[13px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
                         upType === 'drug'
                           ? 'bg-white/5 text-white'
                           : 'text-slate-500 hover:text-slate-400'
@@ -410,7 +410,7 @@ export default function TranscriptomicsPage() {
                   <div className="bg-[#0b0d10]/40 border border-white/5 rounded-2xl p-16 text-center select-none flex flex-col items-center justify-center h-[500px]">
                     <RefreshCw size={32} className="text-brand mb-4 animate-spin" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">Processing Reversal Consensus</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       Calculating Kolmogorov-Smirnov GSEA runs, cosine vector reversals, and loading active signaling pathway correction models...
                     </p>
                   </div>
@@ -469,7 +469,7 @@ export default function TranscriptomicsPage() {
                           <p className="text-base font-black text-white mt-1.5 leading-snug">
                             {evalResult.drug_name} reverses {evalResult.disease_name} transcriptomic expression signatures.
                           </p>
-                          <div className="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 bg-slate-950/40 p-3 rounded-lg border border-white/5">
+                          <div className="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-sm font-extrabold uppercase tracking-wider text-slate-400 bg-slate-950/40 p-3 rounded-lg border border-white/5">
                             <span>Verdict: <strong className="text-brand">{evalResult.scientific_interpretation.verdict}</strong></span>
                             <span>Maturity: <strong className="text-brand">{evalResult.scientific_interpretation.therapeutic_strength} Strength</strong></span>
                             <span>Consensus p-val: <strong className="text-cyan-400">{formatPValue(evalResult.reversal_p_value)}</strong></span>
@@ -480,19 +480,19 @@ export default function TranscriptomicsPage() {
                         {/* Details grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm leading-relaxed">
                           <div className="bg-slate-900/30 border border-white/5 p-4 rounded-xl space-y-1.5">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Proposed Cellular Mechanism</span>
+                            <span className="text-[13px] font-bold text-slate-500 uppercase tracking-widest block">Proposed Cellular Mechanism</span>
                             <p className="text-slate-300 font-semibold">{evalResult.scientific_interpretation.biological_mechanism}</p>
                           </div>
                           <div className="bg-slate-900/30 border border-white/5 p-4 rounded-xl space-y-1.5">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Pathway Cascades Impact</span>
+                            <span className="text-[13px] font-bold text-slate-500 uppercase tracking-widest block">Pathway Cascades Impact</span>
                             <p className="text-slate-300 font-semibold">{evalResult.scientific_interpretation.pathway_impact}</p>
                           </div>
                           <div className="bg-slate-900/30 border border-white/5 p-4 rounded-xl space-y-1.5">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Translational Crossover Relevance</span>
+                            <span className="text-[13px] font-bold text-slate-500 uppercase tracking-widest block">Translational Crossover Relevance</span>
                             <p className="text-slate-300 font-semibold">{evalResult.scientific_interpretation.repurposing_relevance}</p>
                           </div>
                           <div className="bg-slate-900/30 border border-white/5 p-4 rounded-xl space-y-1.5">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Tissue/Cell Specific Insights</span>
+                            <span className="text-[13px] font-bold text-slate-500 uppercase tracking-widest block">Tissue/Cell Specific Insights</span>
                             <p className="text-slate-300 font-semibold">{evalResult.scientific_interpretation.tissue_response_summary}</p>
                           </div>
                         </div>
@@ -501,20 +501,20 @@ export default function TranscriptomicsPage() {
 
                     {/* Overlaps and evidence details */}
                     <ScientificCard title="Reversal Overlaps Breakdown" subtitle="Consensus driver genes reversing disease pathway pathology">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[11px] leading-relaxed">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm leading-relaxed">
                         <div className="bg-[#07090c]/40 border border-white/5 p-4 rounded-xl">
                           <div className="flex items-center justify-between pb-2 border-b border-white/5 mb-3">
-                            <span className="text-[8px] font-black text-emerald-400 uppercase tracking-widest">Disease Upregulated Reversed Down by {evalResult.drug_name}</span>
-                            <span className="px-1.5 py-0.2 bg-emerald-500/10 border border-emerald-500/20 text-[8px] font-black text-emerald-400 rounded">DECREASED</span>
+                            <span className="text-sm font-black text-emerald-400 uppercase tracking-widest">Disease Upregulated Reversed Down by {evalResult.drug_name}</span>
+                            <span className="px-1.5 py-0.2 bg-emerald-500/10 border border-emerald-500/20 text-sm font-black text-emerald-400 rounded">DECREASED</span>
                           </div>
                           <div className="flex flex-col gap-2">
                             {driverGenesSplit.upReversed.length === 0 ? (
-                              <span className="text-slate-500 text-[10px] py-1 italic">No gene crossovers in this direction.</span>
+                              <span className="text-slate-500 text-[13px] py-1 italic">No gene crossovers in this direction.</span>
                             ) : (
                               driverGenesSplit.upReversed.map(g => (
                                 <div key={g.gene} className="flex justify-between items-center bg-slate-900/20 p-2 rounded border border-white/5 hover:border-emerald-500/20 transition-all font-semibold">
                                   <span className="text-slate-200 uppercase font-black">{g.gene}</span>
-                                  <div className="flex gap-2.5 text-[8.5px] font-mono">
+                                  <div className="flex gap-2.5 text-sm font-mono">
                                     <span className="text-rose-400">GEO Log2FC: +{g.disease_log2fc}</span>
                                     <span className="text-emerald-400">LINCS Z: {g.drug_zscore}</span>
                                   </div>
@@ -526,17 +526,17 @@ export default function TranscriptomicsPage() {
 
                         <div className="bg-[#07090c]/40 border border-white/5 p-4 rounded-xl">
                           <div className="flex items-center justify-between pb-2 border-b border-white/5 mb-3">
-                            <span className="text-[8px] font-black text-rose-400 uppercase tracking-widest">Disease Downregulated Reversed Up by {evalResult.drug_name}</span>
-                            <span className="px-1.5 py-0.2 bg-rose-500/10 border border-rose-500/20 text-[8px] font-black text-rose-400 rounded">INCREASED</span>
+                            <span className="text-sm font-black text-rose-400 uppercase tracking-widest">Disease Downregulated Reversed Up by {evalResult.drug_name}</span>
+                            <span className="px-1.5 py-0.2 bg-rose-500/10 border border-rose-500/20 text-sm font-black text-rose-400 rounded">INCREASED</span>
                           </div>
                           <div className="flex flex-col gap-2">
                             {driverGenesSplit.downReversed.length === 0 ? (
-                              <span className="text-slate-500 text-[10px] py-1 italic">No gene crossovers in this direction.</span>
+                              <span className="text-slate-500 text-[13px] py-1 italic">No gene crossovers in this direction.</span>
                             ) : (
                               driverGenesSplit.downReversed.map(g => (
                                 <div key={g.gene} className="flex justify-between items-center bg-slate-900/20 p-2 rounded border border-white/5 hover:border-rose-500/20 transition-all font-semibold">
                                   <span className="text-slate-200 uppercase font-black">{g.gene}</span>
-                                  <div className="flex gap-2.5 text-[8.5px] font-mono">
+                                  <div className="flex gap-2.5 text-sm font-mono">
                                     <span className="text-emerald-400">GEO Log2FC: {g.disease_log2fc}</span>
                                     <span className="text-rose-400">LINCS Z: +{g.drug_zscore}</span>
                                   </div>
@@ -558,11 +558,11 @@ export default function TranscriptomicsPage() {
                                 <FileText size={13} className="text-slate-500" />
                                 {e.signature_name}
                               </h4>
-                              <p className="text-[10px] text-slate-500 uppercase font-bold tracking-wider mt-1.5">
+                              <p className="text-[13px] text-slate-500 uppercase font-bold tracking-wider mt-1.5">
                                 TISSUE: {e.tissue} • CELL LINE: {e.cell_line} • SAMPLES: {e.sample_size} • BATCH QUALITY: {(e.quality_score * 100).toFixed(0)}%
                               </p>
                             </div>
-                            <div className="flex gap-3 text-[9px] font-extrabold uppercase select-none">
+                            <div className="flex gap-3 text-xs font-extrabold uppercase select-none">
                               <span className="bg-white/2 border border-white/5 px-2.5 py-1 rounded text-indigo-400">Cosine: {e.scores.cosine_reversal_score.toFixed(3)}</span>
                               <span className="bg-white/2 border border-white/5 px-2.5 py-1 rounded text-cyan-400">KS: {e.scores.enrichment_reversal_score.toFixed(3)}</span>
                               <span className="bg-white/2 border border-white/5 px-2.5 py-1 rounded text-brand">Composite: {e.scores.composite_reversal_score.toFixed(3)}</span>
@@ -576,7 +576,7 @@ export default function TranscriptomicsPage() {
                   <div className="bg-[#0b0d10]/40 border border-white/5 rounded-2xl p-16 text-center select-none flex flex-col items-center justify-center h-[500px]">
                     <Layers size={28} className="text-slate-600 mb-4 animate-pulse" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">Reversal Matrix Canvas Awaiting Run</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       Enter target compound parameters on the left to resolve consensus perturbation profiles.
                     </p>
                   </div>
@@ -596,7 +596,7 @@ export default function TranscriptomicsPage() {
                   <div className="bg-[#0b0d10]/40 border border-white/5 rounded-2xl p-16 text-center select-none flex flex-col items-center justify-center h-[500px]">
                     <RefreshCw size={32} className="text-brand mb-4 animate-spin" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">Scanning Prioritized Compounds</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       Traversing LINCS perturbation vectors and ranking molecular reversal scores against {scanDisease} GEO profiles...
                     </p>
                   </div>
@@ -605,7 +605,7 @@ export default function TranscriptomicsPage() {
                     <div className="overflow-x-auto border border-white/5 rounded-xl bg-slate-950/30">
                       <table className="w-full text-left border-collapse text-xs md:text-sm">
                         <thead>
-                          <tr className="bg-white/2 text-[10px] font-black uppercase text-slate-500 tracking-wider border-b border-white/5 h-12">
+                          <tr className="bg-white/2 text-[13px] font-black uppercase text-slate-500 tracking-wider border-b border-white/5 h-12">
                             <th className="px-4.5 py-3">Rank</th>
                             <th className="px-4.5 py-3">Compound</th>
                             <th className="px-4.5 py-3">Consensus Reversal</th>
@@ -622,11 +622,11 @@ export default function TranscriptomicsPage() {
                               <td className="px-4.5 py-3 text-white uppercase font-extrabold select-all">{cand.drug_name}</td>
                               <td className="px-4.5 py-3 text-emerald-400 font-bold">{(cand.consensus_reversal_score).toFixed(3)}</td>
                               <td className="px-4.5 py-3 text-slate-300 font-mono">{(cand.consistency_index).toFixed(2)}</td>
-                              <td className="px-4.5 py-3 text-slate-400 uppercase font-bold tracking-wider text-[10px]">
+                              <td className="px-4.5 py-3 text-slate-400 uppercase font-bold tracking-wider text-[13px]">
                                 {cand.tissue} ({cand.cell_line})
                               </td>
                               <td className="px-4.5 py-3">
-                                <span className={`px-2.5 py-1 rounded text-[9px] font-black uppercase tracking-wider ${
+                                <span className={`px-2.5 py-1 rounded text-xs font-black uppercase tracking-wider ${
                                   cand.evidence_strength === 'High' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
                                   cand.evidence_strength === 'Medium' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
                                   'bg-slate-500/10 text-slate-400 border border-slate-500/20'
@@ -647,7 +647,7 @@ export default function TranscriptomicsPage() {
                   <div className="bg-[#0b0d10]/40 border border-white/5 rounded-2xl p-12 text-center select-none flex flex-col items-center justify-center h-[400px]">
                     <Activity size={24} className="text-slate-600 mb-4 animate-pulse" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">LINCS Database Awaiting Scan</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       Press "Prioritize Compounds" to fetch ranked candidates that reverse the disease signature.
                     </p>
                   </div>
@@ -665,7 +665,7 @@ export default function TranscriptomicsPage() {
               >
                 {upStatus ? (
                   <ScientificCard title="Signature Registration Complete" subtitle="SQLite database registration success">
-                    <div className="flex items-center gap-3.5 bg-emerald-500/5 border border-emerald-500/20 p-5 rounded-2xl text-emerald-400 text-[11px] font-semibold leading-relaxed">
+                    <div className="flex items-center gap-3.5 bg-emerald-500/5 border border-emerald-500/20 p-5 rounded-2xl text-emerald-400 text-sm font-semibold leading-relaxed">
                       <CheckCircle size={20} className="flex-shrink-0" />
                       <div>
                         <h4 className="text-xs font-black text-white uppercase mb-1">Custom Signature Registered</h4>
@@ -674,7 +674,7 @@ export default function TranscriptomicsPage() {
                     </div>
                     <button
                       onClick={() => setUpStatus(null)}
-                      className="mt-6 px-4 py-2 bg-white/5 border border-white/5 text-[10px] font-black uppercase text-white rounded-xl hover:bg-white/10 transition-all cursor-pointer"
+                      className="mt-6 px-4 py-2 bg-white/5 border border-white/5 text-[13px] font-black uppercase text-white rounded-xl hover:bg-white/10 transition-all cursor-pointer"
                     >
                       Register Another Signature
                     </button>
@@ -683,7 +683,7 @@ export default function TranscriptomicsPage() {
                   <div className="bg-[#0b0d10]/40 border border-white/5 rounded-2xl p-12 text-center select-none flex flex-col items-center justify-center h-[400px]">
                     <Upload size={24} className="text-slate-600 mb-4 animate-pulse" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">GEO Signature Uploader</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       Use the left panel to register local GEO transcriptomic lists or LINCS perturbation z-scores directly into the offline SQLite database cache.
                     </p>
                   </div>

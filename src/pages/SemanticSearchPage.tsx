@@ -206,7 +206,7 @@ export default function SemanticSearchPage() {
                         key={cat.id}
                         type="button"
                         onClick={() => setSearchCategory(cat.id as any)}
-                        className={`py-2 text-[10px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
+                        className={`py-2 text-[13px] font-black rounded-lg transition-all cursor-pointer uppercase tracking-wider ${
                           searchCategory === cat.id
                             ? 'bg-white/5 text-white'
                             : 'text-slate-500 hover:text-slate-400'
@@ -299,19 +299,19 @@ export default function SemanticSearchPage() {
               </span>
               <div className="grid grid-cols-2 gap-5 pt-1">
                 <div>
-                  <span className="text-[10px] font-black text-slate-500 block uppercase tracking-wider">Total Documents</span>
+                  <span className="text-[13px] font-black text-slate-500 block uppercase tracking-wider">Total Documents</span>
                   <span className="text-base font-black text-white mt-1 block">{diagnostics.total_documents}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-slate-500 block uppercase tracking-wider">Dimensions</span>
+                  <span className="text-[13px] font-black text-slate-500 block uppercase tracking-wider">Dimensions</span>
                   <span className="text-base font-black text-white mt-1 block">{diagnostics.embedding_dimension}d</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-slate-500 block uppercase tracking-wider">Cache hit ratio</span>
+                  <span className="text-[13px] font-black text-slate-500 block uppercase tracking-wider">Cache hit ratio</span>
                   <span className="text-base font-black text-white mt-1 block">{(diagnostics.cache_hit_ratio * 100).toFixed(0)}%</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-slate-500 block uppercase tracking-wider">SQLite Size</span>
+                  <span className="text-[13px] font-black text-slate-500 block uppercase tracking-wider">SQLite Size</span>
                   <span className="text-base font-black text-white mt-1 block">{(diagnostics.sqlite_size_bytes / 1024 / 1024).toFixed(2)} MB</span>
                 </div>
               </div>
@@ -345,10 +345,10 @@ export default function SemanticSearchPage() {
 
                       <div className="flex-1 min-w-0">
                         <div className="flex justify-between items-center">
-                          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                          <span className="text-[13px] font-black text-slate-500 uppercase tracking-widest">
                             ID: {res.entity_id}
                           </span>
-                          <span className="text-[10px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded uppercase tracking-widest">
+                          <span className="text-[13px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded uppercase tracking-widest">
                             Sim: {(res.similarity || res.score || 0).toFixed(3)}
                           </span>
                         </div>
@@ -366,7 +366,7 @@ export default function SemanticSearchPage() {
                               href={`https://pubmed.ncbi.nlm.nih.gov/${res.entity_id.replace('PMID-', '')}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-2.5 py-1 rounded bg-[#0a1420] border border-[#162a40] text-sky-400 font-extrabold uppercase text-[9px] tracking-wider hover:bg-sky-400 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-[#0a1420] border border-[#162a40] text-sky-400 font-extrabold uppercase text-xs tracking-wider hover:bg-sky-400 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
                               title="View paper on PubMed"
                             >
                               PubMed: {res.entity_id} ↗
@@ -380,7 +380,7 @@ export default function SemanticSearchPage() {
                                 href={res.metadata.doi.startsWith('http') ? res.metadata.doi : `https://doi.org/${res.metadata.doi}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-2.5 py-1 rounded bg-[#101424] border border-[#202952] text-indigo-400 font-extrabold uppercase text-[9px] tracking-wider hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-[#101424] border border-[#202952] text-indigo-400 font-extrabold uppercase text-xs tracking-wider hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-1 cursor-pointer"
                                 title={`Visit DOI: ${res.metadata.doi}`}
                               >
                                 DOI: {res.metadata.doi} ↗
@@ -390,7 +390,7 @@ export default function SemanticSearchPage() {
                                 href={`https://search.crossref.org/?q=${encodeURIComponent(res.metadata?.title || res.text || '')}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-2.5 py-1 rounded bg-[#1f1912] border border-[#40301a] text-amber-400 font-extrabold uppercase text-[9px] tracking-wider hover:bg-amber-500 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-[#1f1912] border border-[#40301a] text-amber-400 font-extrabold uppercase text-xs tracking-wider hover:bg-amber-500 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
                                 title="Search title in Crossref"
                               >
                                 Search Crossref ↗
@@ -404,7 +404,7 @@ export default function SemanticSearchPage() {
                               href={`https://reactome.org/content/detail/${res.entity_id}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-2.5 py-1 rounded bg-[#132014] border border-[#234026] text-emerald-400 font-extrabold uppercase text-[9px] tracking-wider hover:bg-emerald-500 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-[#132014] border border-[#234026] text-emerald-400 font-extrabold uppercase text-xs tracking-wider hover:bg-emerald-500 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
                               title="Open pathway in Reactome"
                             >
                               Reactome: {res.entity_id} ↗
@@ -418,7 +418,7 @@ export default function SemanticSearchPage() {
                   <div className="bg-[#0b0d10]/40 border border-red-500/10 rounded-2xl p-12 text-center select-none flex flex-col items-center justify-center">
                     <AlertTriangle size={24} className="text-amber-500 mb-4 animate-bounce" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">Insufficient Evidence Found</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       No significant semantic vectors exceeded confidence thresholds. Please expand search parameters or consult public registries.
                     </p>
                   </div>
@@ -426,7 +426,7 @@ export default function SemanticSearchPage() {
                   <div className="bg-[#0b0d10]/40 border border-white/5 rounded-2xl p-12 text-center select-none flex flex-col items-center justify-center">
                     <Search size={24} className="text-slate-600 mb-4 animate-pulse" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">Semantic Query Awaiting Run</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       Enter target research query phrase on the left to compute literature embedding similarity indices.
                     </p>
                   </div>
@@ -500,7 +500,7 @@ export default function SemanticSearchPage() {
                         <span className="section-label">Overlapping Centroid Keywords</span>
                         <div className="flex flex-wrap gap-2">
                           {overlapResult.overlapping_keywords.map(kw => (
-                            <span key={kw} className="px-2.5 py-1 rounded bg-white/5 border border-white/5 text-slate-400 font-bold uppercase text-[10px] tracking-wider">{kw}</span>
+                            <span key={kw} className="px-2.5 py-1 rounded bg-white/5 border border-white/5 text-slate-400 font-bold uppercase text-[13px] tracking-wider">{kw}</span>
                           ))}
                         </div>
                       </div>
@@ -510,7 +510,7 @@ export default function SemanticSearchPage() {
                   <div className="bg-[#0b0d10]/40 border border-red-500/10 rounded-2xl p-12 text-center select-none flex flex-col items-center justify-center">
                     <AlertTriangle size={24} className="text-amber-500 mb-4 animate-bounce" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">Insufficient Evidence Found</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       No significant overlaps could be computed for the entered disease categories.
                     </p>
                   </div>
@@ -518,7 +518,7 @@ export default function SemanticSearchPage() {
                   <div className="bg-[#0b0d10]/40 border border-white/5 rounded-2xl p-12 text-center select-none flex flex-col items-center justify-center">
                     <Sparkles size={24} className="text-slate-600 mb-4 animate-pulse" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">Centroid Overlaps Awaiting Run</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       Enter two distinct disease indications to evaluate semantic centroid vector similarity.
                     </p>
                   </div>
@@ -556,10 +556,10 @@ export default function SemanticSearchPage() {
                     >
                       <div className="flex justify-between items-center border-b border-white/5 pb-4">
                         <div className="flex items-center gap-2.5">
-                          <span className="px-2.5 py-0.5 rounded bg-brand/10 border border-brand/20 text-brand text-[10px] font-extrabold uppercase">{res.relationship_type}</span>
+                          <span className="px-2.5 py-0.5 rounded bg-brand/10 border border-brand/20 text-brand text-[13px] font-extrabold uppercase">{res.relationship_type}</span>
                           <span className="text-xs font-black text-white uppercase tracking-wider">{res.source_name} → {res.target_name}</span>
                         </div>
-                        <span className="text-[10px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded uppercase tracking-widest">
+                        <span className="text-[13px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded uppercase tracking-widest">
                           Confidence: {Math.round(res.confidence_score * 100)}%
                         </span>
                       </div>
@@ -584,29 +584,46 @@ export default function SemanticSearchPage() {
 
                       {res.pmid_references && res.pmid_references.length > 0 && (
                         <div className="border-t border-white/5 pt-4">
-                          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Supporting Publications</span>
+                          <span className="text-[13px] font-black text-slate-500 uppercase tracking-widest block mb-2">Supporting Publications</span>
                           <div className="flex flex-wrap gap-3">
-                            {res.pmid_references.map((pmid) => (
-                              <div key={pmid} className="flex items-center gap-1.5 bg-white/2 p-1.5 rounded-lg border border-white/5">
-                                <a
-                                  href={`https://pubmed.ncbi.nlm.nih.gov/${pmid.replace('PMID-', '')}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="px-2 py-0.5 rounded bg-[#0a1420] border border-[#162a40] text-sky-400 font-extrabold uppercase text-[8px] tracking-wider hover:bg-sky-400 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
-                                >
-                                  PubMed: {pmid} ↗
-                                </a>
-                                <a
-                                  href={`https://search.crossref.org/?q=${encodeURIComponent(pmid)}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="px-2 py-0.5 rounded bg-[#101424] border border-[#202952] text-indigo-400 font-extrabold uppercase text-[8px] tracking-wider hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-1 cursor-pointer"
-                                  title="Search reference in Crossref"
-                                >
-                                  Crossref ↗
-                                </a>
-                              </div>
-                            ))}
+                            {res.pmid_references.map((pmid) => {
+                              const isDoi = pmid.includes('/') || !pmid.toUpperCase().startsWith('PMID');
+                              const cleanId = pmid.replace(/^PMID[-:]\s*/i, '');
+                              return (
+                                <div key={pmid} className="flex items-center gap-1.5 bg-white/2 p-1.5 rounded-lg border border-white/5">
+                                  {isDoi ? (
+                                    <a
+                                      href={cleanId.startsWith('http') ? cleanId : `https://doi.org/${cleanId}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="px-2 py-0.5 rounded bg-[#101424] border border-[#202952] text-indigo-400 font-extrabold uppercase text-xs tracking-wider hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-1 cursor-pointer"
+                                    >
+                                      DOI: {cleanId} ↗
+                                    </a>
+                                  ) : (
+                                    <>
+                                      <a
+                                        href={`https://pubmed.ncbi.nlm.nih.gov/${cleanId}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-2 py-0.5 rounded bg-[#0a1420] border border-[#162a40] text-sky-400 font-extrabold uppercase text-xs tracking-wider hover:bg-sky-400 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
+                                      >
+                                        PubMed: {pmid} ↗
+                                      </a>
+                                      <a
+                                        href={`https://search.crossref.org/?q=${encodeURIComponent(pmid)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-2 py-0.5 rounded bg-[#101424] border border-[#202952] text-indigo-400 font-extrabold uppercase text-xs tracking-wider hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-1 cursor-pointer"
+                                        title="Search reference in Crossref"
+                                      >
+                                        Crossref ↗
+                                      </a>
+                                    </>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       )}
@@ -616,7 +633,7 @@ export default function SemanticSearchPage() {
                   <div className="bg-[#0b0d10]/40 border border-red-500/10 rounded-2xl p-12 text-center select-none flex flex-col items-center justify-center">
                     <AlertTriangle size={24} className="text-amber-500 mb-4 animate-bounce" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">Insufficient Evidence Found</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       No indirect multi-hop vector pathways could be identified for the search parameter.
                     </p>
                   </div>
@@ -624,7 +641,7 @@ export default function SemanticSearchPage() {
                   <div className="bg-[#0b0d10]/40 border border-white/5 rounded-2xl p-12 text-center select-none flex flex-col items-center justify-center">
                     <GitBranch size={24} className="text-slate-600 mb-4 animate-pulse" />
                     <h3 className="text-xs font-black text-white uppercase tracking-wider">Hidden Pathways Awaiting Run</h3>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 font-bold uppercase tracking-wider max-w-xs mt-2 leading-relaxed">
                       Enter research query parameter to explore indirect multi-hop vector therapeutic networks.
                     </p>
                   </div>

@@ -239,10 +239,10 @@ export default function HypothesisPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-6 relative z-10">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-3 py-1 rounded-full bg-brand/10 border border-brand/20 text-brand text-[10px] font-black tracking-widest uppercase">
+            <span className="px-3 py-1 rounded-full bg-brand/10 border border-brand/20 text-brand text-[13px] font-black tracking-widest uppercase">
               Explainable AI (XAI)
             </span>
-            <span className="px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black tracking-widest uppercase">
+            <span className="px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[13px] font-black tracking-widest uppercase">
               Systems Biology Reasoning
             </span>
           </div>
@@ -274,7 +274,7 @@ export default function HypothesisPage() {
               <span className="metric-value">
                 {telemetry.total_hypotheses_assembled}
               </span>
-              <span className="text-[10px] text-slate-500 font-bold uppercase">runs</span>
+              <span className="text-[13px] text-slate-500 font-bold uppercase">runs</span>
             </div>
           </div>
 
@@ -286,7 +286,7 @@ export default function HypothesisPage() {
               <span className="metric-value text-brand">
                 {Math.round(telemetry.average_confidence * 100)}%
               </span>
-              <span className="text-[10px] text-slate-500 font-bold uppercase">mean</span>
+              <span className="text-[13px] text-slate-500 font-bold uppercase">mean</span>
             </div>
           </div>
 
@@ -298,7 +298,7 @@ export default function HypothesisPage() {
               <span className="metric-value text-rose-400">
                 {telemetry.contradictions_resolved}
               </span>
-              <span className="text-[10px] text-slate-500 font-bold uppercase">alerts</span>
+              <span className="text-[13px] text-slate-500 font-bold uppercase">alerts</span>
             </div>
           </div>
 
@@ -310,7 +310,7 @@ export default function HypothesisPage() {
               <span className="metric-value text-emerald-400">
                 {telemetry.active_filters_count}
               </span>
-              <span className="text-[10px] text-slate-500 font-bold uppercase">active</span>
+              <span className="text-[13px] text-slate-500 font-bold uppercase">active</span>
             </div>
           </div>
 
@@ -322,7 +322,7 @@ export default function HypothesisPage() {
               <span className="metric-value text-slate-300">
                 {Math.round(telemetry.uptime_seconds / 3600)}h
               </span>
-              <span className="text-[10px] text-slate-500 font-bold uppercase">running</span>
+              <span className="text-[13px] text-slate-500 font-bold uppercase">running</span>
             </div>
           </div>
         </div>
@@ -430,7 +430,7 @@ export default function HypothesisPage() {
               >
                 <div>
                   <span className="font-extrabold text-slate-300 group-hover:text-white block">Imatinib Repurposing</span>
-                  <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider block mt-1">KIT • Tyrosine kinase • GIST</span>
+                  <span className="text-xs text-slate-500 font-bold uppercase tracking-wider block mt-1">KIT • Tyrosine kinase • GIST</span>
                 </div>
                 <ArrowRight size={14} className="text-slate-500 group-hover:text-brand transition-all" />
               </button>
@@ -441,7 +441,7 @@ export default function HypothesisPage() {
               >
                 <div>
                   <span className="font-extrabold text-slate-300 group-hover:text-white block">Metformin Neuroprotection</span>
-                  <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider block mt-1">PRKAA1 • AMPK signaling • Alzheimer's</span>
+                  <span className="text-xs text-slate-500 font-bold uppercase tracking-wider block mt-1">PRKAA1 • AMPK signaling • Alzheimer's</span>
                 </div>
                 <ArrowRight size={14} className="text-slate-500 group-hover:text-brand transition-all" />
               </button>
@@ -452,7 +452,7 @@ export default function HypothesisPage() {
               >
                 <div>
                   <span className="font-extrabold text-slate-300 group-hover:text-white block">Aspirin Chemoprevention</span>
-                  <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider block mt-1">PTGS2 • COX Pathway • Colorectal Cancer</span>
+                  <span className="text-xs text-slate-500 font-bold uppercase tracking-wider block mt-1">PTGS2 • COX Pathway • Colorectal Cancer</span>
                 </div>
                 <ArrowRight size={14} className="text-slate-500 group-hover:text-brand transition-all" />
               </button>
@@ -526,7 +526,7 @@ export default function HypothesisPage() {
 
                     <div className="space-y-2.5">
                       <div>
-                        <div className="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-1">
+                        <div className="flex justify-between text-[13px] font-bold uppercase text-slate-400 mb-1">
                           <span>Target Similarity</span>
                           <span className="text-emerald-400 font-extrabold">{Math.round(result.scores.target_similarity * 100)}%</span>
                         </div>
@@ -536,7 +536,7 @@ export default function HypothesisPage() {
                       </div>
 
                       <div>
-                        <div className="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-1">
+                        <div className="flex justify-between text-[13px] font-bold uppercase text-slate-400 mb-1">
                           <span>Pathway Overlap</span>
                           <span className="text-amber-400 font-extrabold">{Math.round(result.scores.pathway_overlap * 100)}%</span>
                         </div>
@@ -546,7 +546,7 @@ export default function HypothesisPage() {
                       </div>
 
                       <div>
-                        <div className="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-1">
+                        <div className="flex justify-between text-[13px] font-bold uppercase text-slate-400 mb-1">
                           <span>Literature Co-occurrence</span>
                           <span className="text-indigo-400 font-extrabold">{Math.round(result.scores.literature_cooccurrence * 100)}%</span>
                         </div>
@@ -556,7 +556,7 @@ export default function HypothesisPage() {
                       </div>
 
                       <div>
-                        <div className="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-1">
+                        <div className="flex justify-between text-[13px] font-bold uppercase text-slate-400 mb-1">
                           <span>Signature Reversal</span>
                           <span className="text-cyan-400 font-extrabold">{Math.round(result.scores.reversal_alignment * 100)}%</span>
                         </div>
@@ -596,11 +596,11 @@ export default function HypothesisPage() {
                                 {link.source} <span className="text-emerald-400 font-black mx-1.5">→</span> {link.target}
                               </span>
                               <div className="flex items-center gap-2">
-                                <span className="text-[9px] bg-white/5 border border-white/8 px-2.5 py-1 rounded text-slate-400 uppercase tracking-widest font-black flex items-center gap-1">
+                                <span className="text-xs bg-white/5 border border-white/8 px-2.5 py-1 rounded text-slate-400 uppercase tracking-widest font-black flex items-center gap-1">
                                   <Database size={10} />
                                   {link.database}
                                 </span>
-                                <span className="text-[9px] bg-indigo-500/10 px-2.5 py-1 rounded text-indigo-400 uppercase tracking-wider font-black border border-indigo-500/20">
+                                <span className="text-xs bg-indigo-500/10 px-2.5 py-1 rounded text-indigo-400 uppercase tracking-wider font-black border border-indigo-500/20">
                                   Score: {Math.round(link.confidence * 100)}%
                                 </span>
                               </div>
@@ -623,7 +623,7 @@ export default function HypothesisPage() {
                       <h3 className="text-xs font-black text-white uppercase tracking-wider">
                         Contradiction Flagging
                       </h3>
-                      <span className="px-2.5 py-0.5 rounded bg-red-500/15 text-red-400 text-[10px] font-black uppercase tracking-wider border border-red-500/20">
+                      <span className="px-2.5 py-0.5 rounded bg-red-500/15 text-red-400 text-[13px] font-black uppercase tracking-wider border border-red-500/20">
                         {result.explainability.contradictory_evidences.length} Issues Found
                       </span>
                     </div>
@@ -667,7 +667,7 @@ export default function HypothesisPage() {
                   <div className="overflow-x-auto border border-white/5 rounded-xl bg-slate-950/30">
                     <table className="w-full text-left border-collapse text-xs md:text-sm">
                       <thead>
-                        <tr className="bg-white/2 text-[10px] font-black uppercase text-slate-500 tracking-wider border-b border-white/5 h-12">
+                        <tr className="bg-white/2 text-[13px] font-black uppercase text-slate-500 tracking-wider border-b border-white/5 h-12">
                           <th className="px-4.5 py-3">Reference Title</th>
                           <th className="px-4.5 py-3">Key Sentence Evidence</th>
                           <th className="px-4.5 py-3 text-center">Score</th>
@@ -684,7 +684,7 @@ export default function HypothesisPage() {
                               "{lit.sentence}"
                             </td>
                             <td className="px-4.5 py-3 text-center">
-                              <span className="text-[10px] bg-white/5 border border-white/10 rounded px-2.5 py-1 font-mono text-slate-400">
+                              <span className="text-[13px] bg-white/5 border border-white/10 rounded px-2.5 py-1 font-mono text-slate-400">
                                 {Math.round(lit.relevance_score * 100)}%
                               </span>
                             </td>
@@ -694,7 +694,7 @@ export default function HypothesisPage() {
                                   href={`https://pubmed.ncbi.nlm.nih.gov/${lit.pmid}/`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[10px] font-black text-sky-400 hover:text-sky-300 transition-all uppercase tracking-wider"
+                                  className="inline-flex items-center gap-1 text-[13px] font-black text-sky-400 hover:text-sky-300 transition-all uppercase tracking-wider"
                                 >
                                   PMID: {lit.pmid}
                                   <ExternalLink size={10} />
@@ -703,7 +703,7 @@ export default function HypothesisPage() {
                                   href={`https://search.crossref.org/?q=${encodeURIComponent(lit.title || '')}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-500 hover:text-amber-400 transition-all uppercase tracking-wider"
+                                  className="inline-flex items-center gap-1 text-xs font-bold text-amber-500 hover:text-amber-400 transition-all uppercase tracking-wider"
                                   title="Search paper title in Crossref"
                                 >
                                   Crossref Link ↗

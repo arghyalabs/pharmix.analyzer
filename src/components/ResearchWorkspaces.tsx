@@ -902,10 +902,10 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <p className="text-[10px] text-gray-500 mt-1 line-clamp-2 leading-relaxed">
+              <p className="text-[13px] text-gray-500 mt-1 line-clamp-2 leading-relaxed">
                 {folder.description || "No description provided."}
               </p>
-              <div className="flex items-center justify-between text-[9px] text-gray-400 mt-2 border-t border-[#1e252f] pt-1">
+              <div className="flex items-center justify-between text-xs text-gray-400 mt-2 border-t border-[#1e252f] pt-1">
                 <span>{new Date(folder.created_at).toLocaleDateString()}</span>
                 <span className="font-mono text-brand">ID: #{folder.id}</span>
               </div>
@@ -916,22 +916,22 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
         {/* Folder Stats quick-panel */}
         {activeFolder && (
           <div className="p-4 border-t border-[#1a1f26] bg-[#090b0e] space-y-2">
-            <span className="text-[10px] uppercase font-bold tracking-widest text-[#56687a]">Active Workspace Stats</span>
+            <span className="text-[13px] uppercase font-bold tracking-widest text-[#56687a]">Active Workspace Stats</span>
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="p-2 rounded bg-[#101217] border border-[#1d222b]">
-                <div className="text-[10px] text-gray-400">Compounds</div>
+                <div className="text-[13px] text-gray-400">Compounds</div>
                 <div className="font-mono font-bold text-white text-sm">{folderStats.drugs}</div>
               </div>
               <div className="p-2 rounded bg-[#101217] border border-[#1d222b]">
-                <div className="text-[10px] text-gray-400">Pathways</div>
+                <div className="text-[13px] text-gray-400">Pathways</div>
                 <div className="font-mono font-bold text-brand text-sm">{folderStats.pathways}</div>
               </div>
               <div className="p-2 rounded bg-[#101217] border border-[#1d222b]">
-                <div className="text-[10px] text-gray-400">Diseases</div>
+                <div className="text-[13px] text-gray-400">Diseases</div>
                 <div className="font-mono font-bold text-emerald-400 text-sm">{folderStats.diseases}</div>
               </div>
               <div className="p-2 rounded bg-[#101217] border border-[#1d222b]">
-                <div className="text-[10px] text-gray-400">Literature</div>
+                <div className="text-[13px] text-gray-400">Literature</div>
                 <div className="font-mono font-bold text-violet-400 text-sm">{folderStats.literature}</div>
               </div>
             </div>
@@ -954,7 +954,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
 
           <div className="flex items-center gap-2">
             <Printer id="btn-print" onClick={handlePrintReport} className="w-4 h-4 text-brand cursor-pointer hover:text-white transition-all mr-3" title="Print/Export PDF" />
-            <div className="flex items-center gap-1.5 bg-[#141820] border border-brand/20 px-3 py-1 rounded-full text-[10px] font-semibold text-brand animate-pulse">
+            <div className="flex items-center gap-1.5 bg-[#141820] border border-brand/20 px-3 py-1 rounded-full text-[13px] font-semibold text-brand animate-pulse">
               <span className="w-1.5 h-1.5 bg-brand rounded-full"></span>
               Auth-Ready Local Sandbox Active
             </div>
@@ -990,7 +990,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
           </div>
 
           {statusMessage && (
-            <div className="text-[10px] text-brand bg-brand/5 border border-brand/20 rounded px-2.5 py-0.5 animate-fadeIn">
+            <div className="text-[13px] text-brand bg-brand/5 border border-brand/20 rounded px-2.5 py-0.5 animate-fadeIn">
               {statusMessage}
             </div>
           )}
@@ -1055,7 +1055,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-[#171c24] pb-2">
                       <span className="text-xs font-bold text-white uppercase tracking-wider">Compounds / Drugs</span>
-                      <span className="font-mono text-[10px] text-brand bg-brand/5 px-2 py-0.5 rounded-full border border-brand/20">Count: {folderStats.drugs}</span>
+                      <span className="font-mono text-[13px] text-brand bg-brand/5 px-2 py-0.5 rounded-full border border-brand/20">Count: {folderStats.drugs}</span>
                     </div>
                     <div className="space-y-3.5">
                       {entities.filter(e => e.entity_type === 'drug').map(entity => (
@@ -1066,12 +1066,12 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                          <div className="flex gap-2 text-[9px] font-mono text-gray-400">
+                          <div className="flex gap-2 text-xs font-mono text-gray-400">
                             <span className="bg-[#121620] px-1.5 py-0.5 rounded border border-[#202835]">ChEMBL: {entity.entity_id}</span>
                             <span className="bg-[#121620] px-1.5 py-0.5 rounded border border-[#202835]">Conf: {entity.entity_metadata.confidence || 0.90}</span>
                           </div>
                           {/* Inline annotations */}
-                          <div className="bg-[#090b0e] border border-[#19202a] rounded p-2 text-[10px] italic leading-relaxed">
+                          <div className="bg-[#090b0e] border border-[#19202a] rounded p-2 text-[13px] italic leading-relaxed">
                             {annotations.find(a => a.target_id === entity.name)?.text || "No annotation recorded yet."}
                           </div>
                         </div>
@@ -1083,7 +1083,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-[#171c24] pb-2">
                       <span className="text-xs font-bold text-white uppercase tracking-wider">Pathways</span>
-                      <span className="font-mono text-[10px] text-brand bg-brand/5 px-2 py-0.5 rounded-full border border-brand/20">Count: {folderStats.pathways}</span>
+                      <span className="font-mono text-[13px] text-brand bg-brand/5 px-2 py-0.5 rounded-full border border-brand/20">Count: {folderStats.pathways}</span>
                     </div>
                     <div className="space-y-3.5">
                       {entities.filter(e => e.entity_type === 'pathway').map(entity => (
@@ -1094,7 +1094,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                          <div className="flex gap-2 text-[9px] font-mono text-gray-400">
+                          <div className="flex gap-2 text-xs font-mono text-gray-400">
                             <a
                               href={`https://reactome.org/content/detail/${entity.entity_id}`}
                               target="_blank"
@@ -1102,10 +1102,10 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                               className="bg-[#121620] px-1.5 py-0.5 rounded border border-[#202835] hover:border-[#6fa3ef] hover:text-white transition-colors flex items-center gap-1"
                               title="View pathway on Reactome"
                             >
-                              Reactome: {entity.entity_id} <span className="text-[9px]">↗</span>
+                              Reactome: {entity.entity_id} <span className="text-xs">↗</span>
                             </a>
                           </div>
-                          <div className="bg-[#090b0e] border border-[#19202a] rounded p-2 text-[10px] italic leading-relaxed text-gray-400">
+                          <div className="bg-[#090b0e] border border-[#19202a] rounded p-2 text-[13px] italic leading-relaxed text-gray-400">
                             {annotations.find(a => a.target_id === entity.name)?.text || "No annotation recorded yet."}
                           </div>
                         </div>
@@ -1117,7 +1117,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-[#171c24] pb-2">
                       <span className="text-xs font-bold text-white uppercase tracking-wider">Diseases</span>
-                      <span className="font-mono text-[10px] text-brand bg-brand/5 px-2 py-0.5 rounded-full border border-brand/20">Count: {folderStats.diseases}</span>
+                      <span className="font-mono text-[13px] text-brand bg-brand/5 px-2 py-0.5 rounded-full border border-brand/20">Count: {folderStats.diseases}</span>
                     </div>
                     <div className="space-y-3.5">
                       {entities.filter(e => e.entity_type === 'disease').map(entity => (
@@ -1128,10 +1128,10 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                          <div className="flex gap-2 text-[9px] font-mono text-gray-400">
+                          <div className="flex gap-2 text-xs font-mono text-gray-400">
                             <span className="bg-[#121620] px-1.5 py-0.5 rounded border border-[#202835]">MONDO: {entity.entity_id}</span>
                           </div>
-                          <div className="bg-[#090b0e] border border-[#19202a] rounded p-2 text-[10px] italic leading-relaxed text-gray-400">
+                          <div className="bg-[#090b0e] border border-[#19202a] rounded p-2 text-[13px] italic leading-relaxed text-gray-400">
                             {annotations.find(a => a.target_id === entity.name)?.text || "No annotation recorded yet."}
                           </div>
                         </div>
@@ -1149,7 +1149,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
 
                   <form onSubmit={handleAddAnnotation} className="flex gap-4 items-end">
                     <div className="space-y-1">
-                      <span className="text-[10px] text-gray-400 uppercase tracking-wide">Target Type</span>
+                      <span className="text-[13px] text-gray-400 uppercase tracking-wide">Target Type</span>
                       <select
                         value={newAnnotationTarget}
                         onChange={(e) => setNewAnnotationTarget(e.target.value)}
@@ -1164,7 +1164,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
 
                     {newAnnotationTarget !== 'global' && (
                       <div className="flex-1 space-y-1">
-                        <span className="text-[10px] text-gray-400 uppercase tracking-wide">Target Name</span>
+                        <span className="text-[13px] text-gray-400 uppercase tracking-wide">Target Name</span>
                         <input
                           type="text"
                           placeholder="Type canonical entity name (e.g. Metformin)"
@@ -1176,7 +1176,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                     )}
 
                     <div className="flex-1 space-y-1">
-                      <span className="text-[10px] text-gray-400 uppercase tracking-wide">Annotation Notes</span>
+                      <span className="text-[13px] text-gray-400 uppercase tracking-wide">Annotation Notes</span>
                       <input
                         type="text"
                         placeholder="Write down observations, biochemical mechanisms or clinical trials notes..."
@@ -1230,7 +1230,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                             setNarrativeContent(prev => prev + "\n\n## Scientific Rationale\nAMPK acts as the energy control sentinel, suppressing anabolic mTOR signaling under glucose deprivation. Simultaneous modulation improves longevity parameters.");
                           }
                         }}
-                        className="px-2 py-1 bg-[#090b0e] border border-[#202732] rounded text-[10px] font-semibold text-white focus:outline-none"
+                        className="px-2 py-1 bg-[#090b0e] border border-[#202732] rounded text-[13px] font-semibold text-white focus:outline-none"
                       >
                         <option value="">Insert Template...</option>
                         <option value="rational">Scientific Rationale</option>
@@ -1239,7 +1239,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                       
                       <button
                         onClick={handleSaveNarrative}
-                        className="px-3 py-1 rounded bg-brand text-[10px] font-bold text-white hover:bg-brand/80"
+                        className="px-3 py-1 rounded bg-brand text-[13px] font-bold text-white hover:bg-brand/80"
                       >
                         Save narrative
                       </button>
@@ -1255,7 +1255,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
 
                 {/* Markdown Preview Column */}
                 <div className="border border-[#1a212c] rounded-xl bg-[#07090c] p-6 overflow-y-auto leading-relaxed text-xs text-gray-300 select-text">
-                  <div className="text-[10px] text-brand border-b border-brand/20 pb-2 mb-4 font-mono uppercase tracking-widest">HTML Preview Engine</div>
+                  <div className="text-[13px] text-brand border-b border-brand/20 pb-2 mb-4 font-mono uppercase tracking-widest">HTML Preview Engine</div>
                   
                   {/* Highly stylized mock markdown parser */}
                   <h1 className="text-lg font-bold text-white mb-3">{narrativeTitle}</h1>
@@ -1328,7 +1328,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                       <button
                         key={mode.id}
                         onClick={() => setComparisonMode(mode.id as any)}
-                        className={`px-3 py-1 rounded text-[10px] font-bold transition-all border ${
+                        className={`px-3 py-1 rounded text-[13px] font-bold transition-all border ${
                           comparisonMode === mode.id
                             ? 'bg-brand/10 border-brand text-brand'
                             : 'bg-transparent border-[#1b232e] text-gray-400 hover:text-gray-300'
@@ -1350,7 +1350,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                           <div className="border-b border-[#1b232e] pb-3 flex items-center justify-between">
                             <div>
                               <h4 className="text-xs font-bold text-white">{drugName}</h4>
-                              <span className="text-[10px] text-gray-500 font-mono">Longevity Candidate #{idx+1}</span>
+                              <span className="text-[13px] text-gray-500 font-mono">Longevity Candidate #{idx+1}</span>
                             </div>
                             <span className="text-xs font-bold text-brand bg-brand/5 px-2.5 py-0.5 rounded border border-brand/20 font-mono">
                               Novelty: {props.noveltyScore.split(' ')[0]}
@@ -1359,18 +1359,18 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
 
                           {/* Mode-specific comparative details */}
                           {comparisonMode === 'biology' && (
-                            <div className="space-y-3.5 text-[11px]">
+                            <div className="space-y-3.5 text-sm">
                               <div className="space-y-1">
-                                <span className="text-gray-500 font-bold uppercase tracking-wider text-[9px]">Target Proteins ({props.targets.length})</span>
+                                <span className="text-gray-500 font-bold uppercase tracking-wider text-xs">Target Proteins ({props.targets.length})</span>
                                 <div className="flex flex-wrap gap-1.5">
                                   {props.targets.map((t, i) => (
-                                    <span key={i} className="bg-[#121620] border border-[#202835] px-2 py-0.5 rounded text-white font-mono text-[10px]">{t}</span>
+                                    <span key={i} className="bg-[#121620] border border-[#202835] px-2 py-0.5 rounded text-white font-mono text-[13px]">{t}</span>
                                   ))}
                                 </div>
                               </div>
 
                               <div className="space-y-1">
-                                <span className="text-gray-500 font-bold uppercase tracking-wider text-[9px]">Active Signaling Pathways</span>
+                                <span className="text-gray-500 font-bold uppercase tracking-wider text-xs">Active Signaling Pathways</span>
                                 <div className="space-y-1 text-gray-300">
                                   {props.pathways.map((p, i) => (
                                     <div key={i} className="flex items-center gap-1.5">
@@ -1381,7 +1381,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                                 </div>
                               </div>
 
-                              <div className="border-t border-[#1b232e] pt-2 flex items-center justify-between text-[10px]">
+                              <div className="border-t border-[#1b232e] pt-2 flex items-center justify-between text-[13px]">
                                 <span className="text-gray-500">Jaccard Overlap Index</span>
                                 <span className="font-mono font-bold text-white">{props.jaccardOverlap}</span>
                               </div>
@@ -1389,17 +1389,17 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                           )}
 
                           {comparisonMode === 'expression' && (
-                            <div className="space-y-3.5 text-[11px]">
+                            <div className="space-y-3.5 text-sm">
                               <div className="space-y-1">
-                                <span className="text-gray-500 font-bold uppercase tracking-wider text-[9px]">Consensus Reversal Score (GEO)</span>
+                                <span className="text-gray-500 font-bold uppercase tracking-wider text-xs">Consensus Reversal Score (GEO)</span>
                                 <div className="flex items-end gap-3">
                                   <span className="text-lg font-mono font-bold text-white leading-none">{props.reversal}</span>
-                                  <span className="text-[10px] text-emerald-400">-{props.reversalPct} matching profile</span>
+                                  <span className="text-[13px] text-emerald-400">-{props.reversalPct} matching profile</span>
                                 </div>
                               </div>
 
                               <div className="space-y-1.5">
-                                <span className="text-gray-500 font-bold uppercase tracking-wider text-[9px]">Visual Reversal Gauge</span>
+                                <span className="text-gray-500 font-bold uppercase tracking-wider text-xs">Visual Reversal Gauge</span>
                                 <div className="w-full h-1.5 bg-[#121620] border border-[#202835] rounded-full overflow-hidden">
                                   <div 
                                     className="h-full bg-brand rounded-full transition-all duration-500" 
@@ -1408,14 +1408,14 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                                 </div>
                               </div>
 
-                              <p className="text-[10px] text-gray-400 leading-relaxed italic bg-[#090b0e] border border-[#1c222b] rounded p-2">
+                              <p className="text-[13px] text-gray-400 leading-relaxed italic bg-[#090b0e] border border-[#1c222b] rounded p-2">
                                 Signature shows highly correlated inverse transcription expression matching disease target profiles.
                               </p>
                             </div>
                           )}
 
                           {comparisonMode === 'literature' && (
-                            <div className="space-y-3 text-[11px]">
+                            <div className="space-y-3 text-sm">
                               <div className="border-b border-[#1b232e]/50 pb-2 flex items-center justify-between">
                                 <span className="text-gray-500">PubMed Publications</span>
                                 <span className="font-mono text-white font-bold">{props.citationCount.split(' ')[0]}</span>
@@ -1431,16 +1431,16 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                                 <span className="text-brand font-bold">{props.noveltyScore.split(' ')[1]}</span>
                               </div>
 
-                              <p className="text-[10px] text-gray-400 mt-2 leading-relaxed">
+                              <p className="text-[13px] text-gray-400 mt-2 leading-relaxed">
                                 Curated from the active SQLite Vector search indices matching averaged citation embeddings.
                               </p>
                             </div>
                           )}
 
                           {comparisonMode === 'risk' && (
-                            <div className="space-y-3.5 text-[11px]">
+                            <div className="space-y-3.5 text-sm">
                               <div className="space-y-1">
-                                <span className="text-gray-500 font-bold uppercase tracking-wider text-[9px]">Pathway Toxicity Alerts</span>
+                                <span className="text-gray-500 font-bold uppercase tracking-wider text-xs">Pathway Toxicity Alerts</span>
                                 <div className="space-y-1 text-gray-300">
                                   {props.toxicities.map((t, i) => (
                                     <div key={i} className="flex items-center gap-1.5 text-amber-400 font-semibold">
@@ -1452,7 +1452,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                               </div>
 
                               <div className="space-y-1.5 border-t border-[#1b232e] pt-3">
-                                <span className="text-gray-500 font-bold uppercase tracking-wider text-[9px]">Literature Contradictions</span>
+                                <span className="text-gray-500 font-bold uppercase tracking-wider text-xs">Literature Contradictions</span>
                                 <div className="flex items-start gap-1.5 text-rose-400 font-medium">
                                   <Info className="w-3.5 h-3.5 shrink-0 text-rose-500 mt-0.5" />
                                   <span className="leading-tight">{props.contradictions}</span>
@@ -1475,7 +1475,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
 
                   <form onSubmit={handleCreateComparison} className="flex items-end gap-4">
                     <div className="w-64 space-y-1">
-                      <span className="text-[10px] text-gray-400 uppercase tracking-wide">Collection Name</span>
+                      <span className="text-[13px] text-gray-400 uppercase tracking-wide">Collection Name</span>
                       <input
                         type="text"
                         placeholder="e.g. Longevity Core Targets"
@@ -1486,10 +1486,10 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                     </div>
 
                     <div className="flex-1 space-y-1">
-                      <span className="text-[10px] text-gray-400 uppercase tracking-wide">Select Compounds to Compare</span>
+                      <span className="text-[13px] text-gray-400 uppercase tracking-wide">Select Compounds to Compare</span>
                       <div className="flex flex-wrap gap-2 p-1.5 bg-[#090b0e] border border-[#202732] rounded-lg min-h-[38px]">
                         {availableDrugOptions.length === 0 ? (
-                          <span className="text-[10px] text-gray-500 italic p-1">No saved compounds in project folder.</span>
+                          <span className="text-[13px] text-gray-500 italic p-1">No saved compounds in project folder.</span>
                         ) : (
                           availableDrugOptions.map((drug, i) => {
                             const active = selectedCompDrugs.includes(drug);
@@ -1501,7 +1501,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                                   if (active) setSelectedCompDrugs(selectedCompDrugs.filter(d => d !== drug));
                                   else setSelectedCompDrugs([...selectedCompDrugs, drug]);
                                 }}
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${
+                                className={`px-2 py-0.5 rounded text-[13px] font-bold border transition-colors ${
                                   active 
                                     ? 'bg-brand/20 border-brand text-brand' 
                                     : 'bg-transparent border-[#202732] text-gray-400 hover:text-gray-300'
@@ -1545,7 +1545,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
 
                   <form onSubmit={handleCreateSnapshot} className="flex gap-4 items-end">
                     <div className="w-56 space-y-1">
-                      <span className="text-[10px] text-gray-400 uppercase tracking-wide">Version Tag</span>
+                      <span className="text-[13px] text-gray-400 uppercase tracking-wide">Version Tag</span>
                       <input
                         type="text"
                         placeholder="e.g. v1.1.0-AutophagyVerify"
@@ -1556,7 +1556,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                     </div>
 
                     <div className="flex-1 space-y-1">
-                      <span className="text-[10px] text-gray-400 uppercase tracking-wide">Snapshot Notes</span>
+                      <span className="text-[13px] text-gray-400 uppercase tracking-wide">Snapshot Notes</span>
                       <input
                         type="text"
                         placeholder="Detail observations or parameter changes committed to this snapshot version..."
@@ -1595,11 +1595,11 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                             <div className="space-y-1.5">
                               <div className="flex items-center gap-2.5">
                                 <span className="font-mono font-bold text-xs text-brand bg-brand/10 border border-brand/20 px-2.5 py-0.5 rounded-full">{snap.version_tag}</span>
-                                <span className="text-[10px] text-gray-500">{new Date(snap.created_at).toLocaleString()}</span>
+                                <span className="text-[13px] text-gray-500">{new Date(snap.created_at).toLocaleString()}</span>
                               </div>
                               <p className="text-xs text-gray-300 font-semibold">{snap.notes || "No notes committed."}</p>
                               
-                              <div className="flex gap-4 text-[9px] font-mono text-gray-400">
+                              <div className="flex gap-4 text-xs font-mono text-gray-400">
                                 <span>Saved Assets Count: {snap.state_json.entities_count || 0}</span>
                                 <span>Annotations Log: {snap.state_json.annotations_count || 0}</span>
                               </div>
@@ -1694,7 +1694,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                           <div key={litItem.id} className="p-2.5 border-b border-[#1b232e]/50 last:border-b-0 flex items-start justify-between gap-4 text-xs hover:bg-[#12161f]/30 rounded transition-all">
                             <div className="space-y-1">
                               <p className="text-white font-serif leading-relaxed" dangerouslySetInnerHTML={{ __html: citationText.replace(/\*(.*?)\*/g, 'em class="text-brand">$1</em>').replace(/\*\*(.*?)\*\*/g, 'strong>$1</strong>') }}></p>
-                              <div className="flex items-center gap-2 text-[10px]">
+                              <div className="flex items-center gap-2 text-[13px]">
                                 <span className="px-1.5 py-0.5 rounded bg-[#102015] border border-[#205030] text-emerald-400 font-semibold uppercase tracking-wide">✓ DOI Validated</span>
                                 {litItem.entity_metadata?.doi ? (
                                   <a 
@@ -1731,7 +1731,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                                   navigator.clipboard.writeText(inlineKey);
                                   triggerStatus(`Copied inline key: ${inlineKey}`);
                                 }}
-                                className="px-2 py-1 rounded bg-[#131924] hover:bg-[#1a2333] border border-[#20293a] text-[10px] text-gray-300 font-semibold transition-all hover:text-white"
+                                className="px-2 py-1 rounded bg-[#131924] hover:bg-[#1a2333] border border-[#20293a] text-[13px] text-gray-300 font-semibold transition-all hover:text-white"
                                 title="Copy inline citation key to write in manuscript"
                               >
                                 Copy Key ({inlineKey})
@@ -1837,7 +1837,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                                   updated[secIdx - 1] = temp;
                                   setDossierSections(updated);
                                 }}
-                                className="p-1 rounded text-gray-400 hover:text-white disabled:opacity-30 disabled:hover:text-gray-400 transition-colors text-[10px]"
+                                className="p-1 rounded text-gray-400 hover:text-white disabled:opacity-30 disabled:hover:text-gray-400 transition-colors text-[13px]"
                                 title="Move Section Up"
                               >
                                 ▲
@@ -1852,7 +1852,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                                   updated[secIdx + 1] = temp;
                                   setDossierSections(updated);
                                 }}
-                                className="p-1 rounded text-gray-400 hover:text-white disabled:opacity-30 disabled:hover:text-gray-400 transition-colors text-[10px]"
+                                className="p-1 rounded text-gray-400 hover:text-white disabled:opacity-30 disabled:hover:text-gray-400 transition-colors text-[13px]"
                                 title="Move Section Down"
                               >
                                 ▼
@@ -1876,21 +1876,21 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
 
                     <div className="grid grid-cols-2 gap-3 text-center">
                       <div className="p-3 bg-[#090b0e] border border-[#1a1f26] rounded-lg">
-                        <span className="text-[10px] text-gray-400 block uppercase tracking-wider">Targets Scope</span>
+                        <span className="text-[13px] text-gray-400 block uppercase tracking-wider">Targets Scope</span>
                         <span className="text-xl font-bold text-white">{entities.length}</span>
                       </div>
                       <div className="p-3 bg-[#090b0e] border border-[#1a1f26] rounded-lg">
-                        <span className="text-[10px] text-gray-400 block uppercase tracking-wider">Biology Depth</span>
+                        <span className="text-[13px] text-gray-400 block uppercase tracking-wider">Biology Depth</span>
                         <span className="text-xl font-bold text-white">
                           {entities.filter(e => e.entity_type === 'pathway').length > 0 ? 'High' : 'Medium'}
                         </span>
                       </div>
                       <div className="p-3 bg-[#090b0e] border border-[#1a1f26] rounded-lg">
-                        <span className="text-[10px] text-gray-400 block uppercase tracking-wider">Contradictions</span>
+                        <span className="text-[13px] text-gray-400 block uppercase tracking-wider">Contradictions</span>
                         <span className="text-xl font-bold text-amber-500 font-mono">0</span>
                       </div>
                       <div className="p-3 bg-[#090b0e] border border-[#1a1f26] rounded-lg">
-                        <span className="text-[10px] text-gray-400 block uppercase tracking-wider">Evidence Strength</span>
+                        <span className="text-[13px] text-gray-400 block uppercase tracking-wider">Evidence Strength</span>
                         <span className="text-xl font-bold text-white">
                           {entities.filter(e => e.entity_type === 'literature').length} papers
                         </span>
@@ -2036,23 +2036,23 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                   {/* Live Telemetry Block */}
                   <div className="grid grid-cols-4 gap-4 mt-6 border border-gray-300 p-4 bg-gray-50 rounded-lg text-xs print:mt-4 print:p-2">
                     <div>
-                      <span className="text-gray-500 uppercase tracking-wider block text-[9px] font-bold">Total Saved Assets</span>
+                      <span className="text-gray-500 uppercase tracking-wider block text-xs font-bold">Total Saved Assets</span>
                       <span className="text-base font-bold text-black">{entities.length}</span>
                     </div>
                     <div>
-                      <span className="text-gray-500 uppercase tracking-wider block text-[9px] font-bold">Biology Depth</span>
+                      <span className="text-gray-500 uppercase tracking-wider block text-xs font-bold">Biology Depth</span>
                       <span className="text-base font-bold text-black">
                         {entities.filter(e => e.entity_type === 'pathway').length > 0 ? 'High Depth' : 'Medium Depth'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-500 uppercase tracking-wider block text-[9px] font-bold">Literature Coverage</span>
+                      <span className="text-gray-500 uppercase tracking-wider block text-xs font-bold">Literature Coverage</span>
                       <span className="text-base font-bold text-black">
                         {entities.filter(e => e.entity_type === 'literature').length} references
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-500 uppercase tracking-wider block text-[9px] font-bold">Estimated Reading</span>
+                      <span className="text-gray-500 uppercase tracking-wider block text-xs font-bold">Estimated Reading</span>
                       <span className="text-base font-bold text-black">
                         {Math.max(1, Math.round(narrativeContent.split(/\s+/).filter(Boolean).length / 200))} min read
                       </span>
@@ -2122,7 +2122,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                         <p className="text-sm text-gray-800 italic mt-1 font-serif">
                           "{a.text}"
                         </p>
-                        <div className="text-[10px] text-gray-500 mt-1">
+                        <div className="text-[13px] text-gray-500 mt-1">
                           Recorded by <span className="font-semibold">{a.author}</span> on {new Date(a.created_at).toLocaleDateString()}
                         </div>
                       </div>
@@ -2221,7 +2221,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                                 <td key={idx} className="text-xs">
                                   <div className="flex flex-wrap gap-1 justify-center">
                                     {props.targets.map((t, i) => (
-                                      <span key={i} className="bg-gray-100 px-1 py-0.5 rounded text-black border border-gray-200 font-mono text-[9px]">
+                                      <span key={i} className="bg-gray-100 px-1 py-0.5 rounded text-black border border-gray-200 font-mono text-xs">
                                         {t}
                                       </span>
                                     ))}
@@ -2414,7 +2414,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
 
             <form onSubmit={handleCreateFolder} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <span className="text-gray-400 uppercase tracking-wide text-[10px]">Folder Name</span>
+                <span className="text-gray-400 uppercase tracking-wide text-[13px]">Folder Name</span>
                 <input
                   type="text"
                   placeholder="e.g. mTOR Longevity Cascades"
@@ -2426,7 +2426,7 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
               </div>
 
               <div className="space-y-1">
-                <span className="text-gray-400 uppercase tracking-wide text-[10px]">Description</span>
+                <span className="text-gray-400 uppercase tracking-wide text-[13px]">Description</span>
                 <textarea
                   placeholder="Summarize the targets, indications or research objectives committed to this workspace..."
                   value={newFolderDesc}

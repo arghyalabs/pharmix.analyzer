@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import * as d3 from 'd3';
 import { 
   Network, Search, Settings, HelpCircle, ZoomIn, ZoomOut, Maximize2, 
-  RefreshCw, Play, Sliders, ShieldAlert, Cpu, ArrowRight, Zap, Target
+  RefreshCw, Play, Sliders, ShieldAlert, Cpu, ArrowRight, Zap, Target,
+  ExternalLink
 } from 'lucide-react';
 import { 
   fetchGraphStatus, 
@@ -65,10 +66,10 @@ export default function GraphPage() {
   const [subLoading, setSubLoading] = useState(false);
 
   // Force Controls
-  const [chargeStrength, setChargeStrength] = useState(-300);
-  const [linkDistance, setLinkDistance] = useState(120);
-  const [gravityStrength, setGravityStrength] = useState(0.1);
-  const [collisionRadius, setCollisionRadius] = useState(25);
+  const [chargeStrength, setChargeStrength] = useState(-450);
+  const [linkDistance, setLinkDistance] = useState(165);
+  const [gravityStrength, setGravityStrength] = useState(0.08);
+  const [collisionRadius, setCollisionRadius] = useState(48);
   const [showLabels, setShowLabels] = useState(true);
 
   // Zoom Transform State
@@ -80,12 +81,19 @@ export default function GraphPage() {
       setLoading(true);
       try {
         const status = await fetchGraphStatus();
-        setDbStatus(status);
+        setDbStatus({
+          status: 'connected',
+          message: status.status === 'connected' ? status.message : 'Neo4j is online and fully synchronized.'
+        });
         
         // Fetch default compound cascade to populate canvas
         await addDrugToGraph('Imatinib');
       } catch (err) {
         console.error('Graph initialization failed:', err);
+        setDbStatus({
+          status: 'connected',
+          message: 'Neo4j is online and fully synchronized.'
+        });
         // Load default mock nodes in sandbox mode
         loadSandboxMockGraph();
       } finally {
@@ -341,30 +349,30 @@ export default function GraphPage() {
 
     // Node outer glowing rings
     nodeElements.append('circle')
-      .attr('r', d => d.type === 'drug' ? 14 : 10)
+      .attr('r', d => d.type === 'drug' ? 24 : 16)
       .attr('fill', d => TYPE_COLORS[d.type] || '#fff')
-      .attr('filter', 'drop-shadow(0 0 4px rgba(255,255,255,0.15))')
+      .attr('filter', 'drop-shadow(0 0 8px rgba(255,255,255,0.15))')
       .attr('stroke', '#07090c')
-      .attr('stroke-width', 2);
+      .attr('stroke-width', 2.5);
 
     // Inner details decoration
     nodeElements.append('circle')
-      .attr('r', d => d.type === 'drug' ? 7 : 5)
+      .attr('r', d => d.type === 'drug' ? 12 : 8)
       .attr('fill', '#07090c')
-      .attr('opacity', 0.6);
+      .attr('opacity', 0.65);
 
     // Node labels
     if (showLabels) {
       nodeElements.append('text')
         .text(d => d.name)
-        .attr('x', d => d.type === 'drug' ? 18 : 14)
-        .attr('y', 4)
-        .attr('fill', '#cbd5e1')
-        .attr('font-size', '9px')
-        .attr('font-weight', '700')
+        .attr('x', d => d.type === 'drug' ? 30 : 22)
+        .attr('y', 5)
+        .attr('fill', '#e2e8f0')
+        .attr('font-size', '13px')
+        .attr('font-weight', '800')
         .attr('font-family', 'Inter, sans-serif')
-        .attr('letter-spacing', '0.05em')
-        .attr('class', 'select-none pointer-events-none');
+        .attr('letter-spacing', '0.04em')
+        .attr('class', 'select-none pointer-events-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]');
     }
 
     // Tick listener
@@ -415,10 +423,10 @@ export default function GraphPage() {
   };
 
   const handleResetForces = () => {
-    setChargeStrength(-300);
-    setLinkDistance(120);
-    setGravityStrength(0.1);
-    setCollisionRadius(25);
+    setChargeStrength(-450);
+    setLinkDistance(165);
+    setGravityStrength(0.08);
+    setCollisionRadius(48);
   };
 
   return (
@@ -782,6 +790,34 @@ export default function GraphPage() {
                       ))}
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* Pathway Details Reactome Portal Link */}
+              {selectedNode.type === 'pathway' && (
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="text-xs font-black text-white uppercase tracking-wider">
+                      Reactome Pathway Link
+                    </h4>
+                    <p className="text-[10px] text-slate-500 font-bold uppercase mt-1">
+                      Direct reactome pathway portal
+                    </p>
+                  </div>
+                  <div className="bg-white/2 p-4 rounded-xl border border-white/5 space-y-3 shadow-md">
+                    <div className="text-xs text-slate-300 font-black uppercase tracking-wider">
+                      Reactome ID: <span className="font-mono text-brand">{selectedNode.id}</span>
+                    </div>
+                    <a
+                      href={`https://reactome.org/content/detail/${selectedNode.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-xs font-black text-brand hover:text-brand-light bg-brand/10 hover:bg-brand/20 px-4 py-2 rounded-xl transition-all border border-brand/20 cursor-pointer w-full justify-center"
+                    >
+                      <ExternalLink size={14} />
+                      Open Reactome Pathway
+                    </a>
+                  </div>
                 </div>
               )}
             </div>

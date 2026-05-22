@@ -11,10 +11,10 @@
 
 @layer base {
   html {
-    font-size: 16px;
+    font-size: 18.5px;
   }
   body {
-    @apply bg-[#0f1115] text-[#e2e8f0] antialiased selection:bg-brand selection:text-white text-base;
+    @apply bg-[#0f1115] text-[#e2e8f0] antialiased selection:bg-brand selection:text-white text-base font-medium;
   }
 }
 
