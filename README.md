@@ -95,3 +95,29 @@ The optimized, tree-shaken static assets will be outputted to the `dist/` direct
 ## Security & Exclusions
 
 This repository is strictly configured to protect proprietary code, keys, and dataset matrices. Before committing or pushing, verify that all logs, machine learning weights, caches, and `.env` credentials remain untracked as verified in [SECURITY_REPORT.md](file:///a:/pharmix_analyzer/SECURITY_REPORT.md).
+
+---
+
+## ⚖️ Licensing & Intellectual Property
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+
+Pharmix.Analyzer is open-source software licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. 
+
+### Why AGPL-3.0?
+To preserve the open-source spirit of the biomedical discovery community while preventing large cloud providers or proprietary companies from running a modified, closed-source SaaS instance of Pharmix.Analyzer, we license under the AGPL-3.0. This legally requires anyone offering Pharmix.Analyzer as a network service to make their full source code modifications publicly available.
+
+For custom commercial licensing or private cloud enterprise inquiries, please contact the creator: **Arghya Sengupta**.
+
+---
+
+## 🤝 Contribution Guidelines
+
+We welcome community contributions to advance pharmaceutical discovery! 
+
+To guarantee the project's long-term commercial viability and ensure we can offer tiered commercial options (e.g. Free Tier vs. Pro Tier) in the future, **all external contributors are required to sign a Contributor License Agreement (CLA)**.
+
+1. **Automatic Verification**: When you submit a Pull Request, an automated CLA bot will analyze your commit.
+2. **One-Click Sign**: If you haven't signed the CLA yet, simply click the link in the PR comment and agree to the terms.
+3. **Intellectual Property**: The CLA confirms that you grant copyright ownership of your contribution to the project maintainer, ensuring the project remains clean, legally unified, and ready for future dual-licensing strategies.
+
