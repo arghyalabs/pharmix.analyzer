@@ -13,6 +13,7 @@ const HypothesisPage = lazy(() => import('./pages/HypothesisPage'));
 const WorkspacesPage = lazy(() => import('./pages/WorkspacesPage'));
 const GraphPage = lazy(() => import('./pages/GraphPage'));
 const ExportsPage = lazy(() => import('./pages/ExportsPage'));
+const RadarPage = lazy(() => import('./pages/RadarPage'));
 
 // A sleek glassmorphic loading spinner matching the cinematic dark theme
 const PageLoader = () => (
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="/repurpose" element={<RepurposePage />} />
             <Route path="/transcriptomics" element={<TranscriptomicsPage />} />
             <Route path="/semantic-search" element={<SemanticSearchPage />} />
+            <Route path="/radar" element={<RadarPage />} />
             <Route path="/hypothesis" element={<HypothesisPage />} />
             <Route path="/workspaces" element={<WorkspacesPage />} />
             <Route path="/graph" element={<GraphPage />} />

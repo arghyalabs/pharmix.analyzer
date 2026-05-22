@@ -689,15 +689,26 @@ export default function HypothesisPage() {
                               </span>
                             </td>
                             <td className="px-4.5 py-3 text-right">
-                              <a
-                                href={`https://pubmed.ncbi.nlm.nih.gov/${lit.pmid}/`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[10px] font-black text-brand hover:text-indigo-400 hover:underline transition-all uppercase tracking-wider"
-                              >
-                                PMID: {lit.pmid}
-                                <ExternalLink size={10} />
-                              </a>
+                              <div className="flex flex-col items-end gap-1">
+                                <a
+                                  href={`https://pubmed.ncbi.nlm.nih.gov/${lit.pmid}/`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[10px] font-black text-sky-400 hover:text-sky-300 transition-all uppercase tracking-wider"
+                                >
+                                  PMID: {lit.pmid}
+                                  <ExternalLink size={10} />
+                                </a>
+                                <a
+                                  href={`https://search.crossref.org/?q=${encodeURIComponent(lit.title || '')}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-500 hover:text-amber-400 transition-all uppercase tracking-wider"
+                                  title="Search paper title in Crossref"
+                                >
+                                  Crossref Link ↗
+                                </a>
+                              </div>
                             </td>
                           </tr>
                         ))}

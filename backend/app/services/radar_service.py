@@ -24,6 +24,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Nature Medicine",
                 "year": 2026,
                 "pmid": "PMID: 38740212",
+                "doi": "10.1038/s41591-026-38740-2",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38740212"
             }
         ],
@@ -49,6 +50,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Nature Neuroscience",
                 "year": 2026,
                 "pmid": "PMID: 38719205",
+                "doi": "10.1038/s41593-026-38719-z",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38719205"
             }
         ],
@@ -74,6 +76,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Science Translational Medicine",
                 "year": 2026,
                 "pmid": "PMID: 38692110",
+                "doi": "10.1126/scitranslmed.3869211",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38692110"
             }
         ],
@@ -99,6 +102,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Cell Metabolism",
                 "year": 2026,
                 "pmid": "PMID: 38741109",
+                "doi": "10.1016/j.cmet.2026-38741",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38741109"
             }
         ],
@@ -124,6 +128,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Immunity",
                 "year": 2026,
                 "pmid": "PMID: 38721133",
+                "doi": "10.1016/j.immuni.2026-38721",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38721133"
             }
         ],
@@ -149,6 +154,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Cell",
                 "year": 2026,
                 "pmid": "PMID: 38651201",
+                "doi": "10.1016/j.cell.2026-38651",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38651201"
             }
         ],
@@ -174,6 +180,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Journal of Clinical Investigation",
                 "year": 2026,
                 "pmid": "PMID: 38730991",
+                "doi": "10.1172/JCI38730",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38730991"
             }
         ],
@@ -200,6 +207,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Circulation Research",
                 "year": 2026,
                 "pmid": "PMID: 38708892",
+                "doi": "10.1161/CIRCRESAHA.126.38708",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38708892"
             }
         ],
@@ -226,6 +234,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Gastroenterology",
                 "year": 2026,
                 "pmid": "PMID: 38634125",
+                "doi": "10.1053/j.gastro.2026.38634",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38634125"
             }
         ],
@@ -252,6 +261,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "GeroScience",
                 "year": 2026,
                 "pmid": "PMID: 38749801",
+                "doi": "10.1007/s11357-026-38749",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38749801"
             }
         ],
@@ -278,6 +288,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "The Lancet Respiratory Medicine",
                 "year": 2026,
                 "pmid": "PMID: 38714099",
+                "doi": "10.1016/S2213-2600(26)38714",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38714099"
             }
         ],
@@ -304,6 +315,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "JAMA Ophthalmology",
                 "year": 2026,
                 "pmid": "PMID: 38621255",
+                "doi": "10.1001/jamaophthalmol.2026.38621",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38621255"
             }
         ],
@@ -330,6 +342,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Nature Cell Biology",
                 "year": 2025,
                 "pmid": "PMID: 37911002",
+                "doi": "10.1038/s41556-025-37911",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/37911002"
             },
             {
@@ -338,6 +351,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Journal of Cell Biology",
                 "year": 2026,
                 "pmid": "PMID: 38739901",
+                "doi": "10.1083/jcb.2026-38739",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38739901"
             }
         ],
@@ -363,6 +377,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Cancer Research",
                 "year": 2025,
                 "pmid": "PMID: 38102930",
+                "doi": "10.1158/0008-5472.CAN-25-3810",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38102930"
             },
             {
@@ -371,6 +386,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Cell Metabolism",
                 "year": 2026,
                 "pmid": "PMID: 38710024",
+                "doi": "10.1016/j.cmet.2026-38710",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38710024"
             }
         ],
@@ -396,6 +412,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Trends in Endocrinology & Metabolism",
                 "year": 2026,
                 "pmid": "PMID: 38742299",
+                "doi": "10.1016/j.tem.2026-38742",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38742299"
             }
         ],
@@ -421,6 +438,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Nature Cell Biology",
                 "year": 2026,
                 "pmid": "PMID: 38699100",
+                "doi": "10.1038/s41556-026-38699",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38699100"
             }
         ],
@@ -446,6 +464,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Annual Review of Pathology",
                 "year": 2026,
                 "pmid": "PMID: 38618055",
+                "doi": "10.1146/annurev-pathol-022626-38618",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38618055"
             }
         ],
@@ -471,6 +490,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Molecular Cell",
                 "year": 2026,
                 "pmid": "PMID: 38751443",
+                "doi": "10.1016/j.molcel.2026-38751",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38751443"
             }
         ],
@@ -496,6 +516,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Science",
                 "year": 2026,
                 "pmid": "PMID: 38724490",
+                "doi": "10.1126/science.3872449",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38724490"
             }
         ],
@@ -521,6 +542,7 @@ RADAR_EVENTS_MOCK: List[Dict[str, Any]] = [
                 "journal": "Journal of Experimental Medicine",
                 "year": 2026,
                 "pmid": "PMID: 38641190",
+                "doi": "10.1084/jem.2026-38641",
                 "url": "https://pubmed.ncbi.nlm.nih.gov/38641190"
             }
         ],

@@ -358,6 +358,59 @@ export default function SemanticSearchPage() {
                         <p className="text-xs md:text-sm text-slate-300 leading-relaxed font-semibold mt-3">
                           {res.text}
                         </p>
+                        
+                        <div className="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-white/5">
+                          {/* PubMed Link if it has a PMID- prefix */}
+                          {res.entity_id.startsWith('PMID-') && (
+                            <a
+                              href={`https://pubmed.ncbi.nlm.nih.gov/${res.entity_id.replace('PMID-', '')}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2.5 py-1 rounded bg-[#0a1420] border border-[#162a40] text-sky-400 font-extrabold uppercase text-[9px] tracking-wider hover:bg-sky-400 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
+                              title="View paper on PubMed"
+                            >
+                              PubMed: {res.entity_id} ↗
+                            </a>
+                          )}
+
+                          {/* Direct DOI Badge or Crossref search fallback */}
+                          {searchCategory === 'papers' && (
+                            res.metadata?.doi ? (
+                              <a
+                                href={res.metadata.doi.startsWith('http') ? res.metadata.doi : `https://doi.org/${res.metadata.doi}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-2.5 py-1 rounded bg-[#101424] border border-[#202952] text-indigo-400 font-extrabold uppercase text-[9px] tracking-wider hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-1 cursor-pointer"
+                                title={`Visit DOI: ${res.metadata.doi}`}
+                              >
+                                DOI: {res.metadata.doi} ↗
+                              </a>
+                            ) : (
+                              <a
+                                href={`https://search.crossref.org/?q=${encodeURIComponent(res.metadata?.title || res.text || '')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-2.5 py-1 rounded bg-[#1f1912] border border-[#40301a] text-amber-400 font-extrabold uppercase text-[9px] tracking-wider hover:bg-amber-500 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
+                                title="Search title in Crossref"
+                              >
+                                Search Crossref ↗
+                              </a>
+                            )
+                          )}
+
+                          {/* Reactome link if it is a pathway */}
+                          {(searchCategory === 'pathways' || res.entity_id.startsWith('R-HSA-')) && (
+                            <a
+                              href={`https://reactome.org/content/detail/${res.entity_id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2.5 py-1 rounded bg-[#132014] border border-[#234026] text-emerald-400 font-extrabold uppercase text-[9px] tracking-wider hover:bg-emerald-500 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
+                              title="Open pathway in Reactome"
+                            >
+                              Reactome: {res.entity_id} ↗
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))
@@ -525,9 +578,38 @@ export default function SemanticSearchPage() {
                       </div>
 
                       {/* Summary details */}
-                      <p className="text-xs md:text-sm text-slate-300 leading-relaxed font-semibold">
+                       <p className="text-xs md:text-sm text-slate-300 leading-relaxed font-semibold">
                         {res.scientific_rationale}
                       </p>
+
+                      {res.pmid_references && res.pmid_references.length > 0 && (
+                        <div className="border-t border-white/5 pt-4">
+                          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Supporting Publications</span>
+                          <div className="flex flex-wrap gap-3">
+                            {res.pmid_references.map((pmid) => (
+                              <div key={pmid} className="flex items-center gap-1.5 bg-white/2 p-1.5 rounded-lg border border-white/5">
+                                <a
+                                  href={`https://pubmed.ncbi.nlm.nih.gov/${pmid.replace('PMID-', '')}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-2 py-0.5 rounded bg-[#0a1420] border border-[#162a40] text-sky-400 font-extrabold uppercase text-[8px] tracking-wider hover:bg-sky-400 hover:text-black transition-all flex items-center gap-1 cursor-pointer"
+                                >
+                                  PubMed: {pmid} ↗
+                                </a>
+                                <a
+                                  href={`https://search.crossref.org/?q=${encodeURIComponent(pmid)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-2 py-0.5 rounded bg-[#101424] border border-[#202952] text-indigo-400 font-extrabold uppercase text-[8px] tracking-wider hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-1 cursor-pointer"
+                                  title="Search reference in Crossref"
+                                >
+                                  Crossref ↗
+                                </a>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))
                 ) : hasHiddenDiscovered ? (

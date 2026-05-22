@@ -132,8 +132,9 @@ const parsePaperLinks = (paperId: string, title?: string) => {
     pmid: pubmedId,
     doi,
     pmc,
+    isFallbackDoi: !doi && !!title,
     pubmedUrl: pubmedId ? `https://pubmed.ncbi.nlm.nih.gov/${pubmedId}` : (title ? `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(title)}` : null),
-    doiUrl: doi ? `https://doi.org/${doi}` : null,
+    doiUrl: doi ? (doi.startsWith('http') ? doi : `https://doi.org/${doi}`) : (title ? `https://search.crossref.org/?q=${encodeURIComponent(title)}` : null),
     pmcUrl: pmc ? `https://www.ncbi.nlm.nih.gov/pmc/articles/${pmc}` : null,
   };
 };
@@ -1252,9 +1253,31 @@ export default function RepurposeExplorer() {
                                   <div>
                                     <div className="flex items-center gap-2.5 flex-wrap">
                                       <h4 className="text-sm font-black text-slate-200">{details.name}</h4>
-                                      <span className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded font-mono font-bold">
-                                        {details.database}: {details.id}
-                                      </span>
+                                      {details.database === 'Reactome' || details.id.startsWith('R-HSA-') ? (
+                                        <a
+                                          href={`https://reactome.org/content/detail/${details.id}`}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded font-mono font-bold hover:bg-indigo-500 hover:text-white transition-all flex items-center gap-0.5 cursor-pointer"
+                                          title="View pathway on Reactome"
+                                        >
+                                          Reactome: {details.id} ↗
+                                        </a>
+                                      ) : details.database === 'KEGG' ? (
+                                        <a
+                                          href={`https://www.kegg.jp/entry/${details.id}`}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded font-mono font-bold hover:bg-sky-500 hover:text-white transition-all flex items-center gap-0.5 cursor-pointer"
+                                          title="View pathway on KEGG"
+                                        >
+                                          KEGG: {details.id} ↗
+                                        </a>
+                                      ) : (
+                                        <span className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded font-mono font-bold">
+                                          {details.database}: {details.id}
+                                        </span>
+                                      )}
                                     </div>
                                     <p className="text-xs md:text-sm text-slate-300 mt-2.5 leading-relaxed font-semibold">{path.rationale}</p>
                                     <p className="text-xs text-slate-400 mt-2 leading-relaxed italic">{details.description}</p>
@@ -1394,7 +1417,42 @@ export default function RepurposeExplorer() {
                                       <span className={`px-2.5 py-1 rounded text-[10px] font-black uppercase tracking-wider border ${sev.bg}`}>
                                         {sev.badge}
                                       </span>
-                                      <span className="text-xs text-slate-400 font-mono font-bold select-all">{contra.paper_id}</span>
+                                      <div className="flex items-center gap-2 select-all flex-wrap">
+                                        <span className="text-xs text-slate-400 font-mono font-bold select-all">{contra.paper_id}</span>
+                                        {(() => {
+                                          const links = parsePaperLinks(contra.paper_id, contra.assertion_a);
+                                          return (
+                                            <div className="flex items-center gap-1.5 select-none">
+                                              {links.pubmedUrl && (
+                                                <a 
+                                                  href={links.pubmedUrl} 
+                                                  target="_blank" 
+                                                  rel="noopener noreferrer" 
+                                                  className="text-[9px] bg-slate-900 border border-white/5 hover:border-brand/40 text-brand px-1.5 py-0.5 rounded font-black uppercase tracking-wider transition-colors"
+                                                  title="View paper on PubMed"
+                                                >
+                                                  PubMed ↗
+                                                </a>
+                                              )}
+                                              {links.doiUrl && (
+                                                <a 
+                                                  href={links.doiUrl} 
+                                                  target="_blank" 
+                                                  rel="noopener noreferrer" 
+                                                  className={`text-[9px] bg-slate-900 border border-white/5 px-1.5 py-0.5 rounded font-black uppercase tracking-wider transition-colors ${
+                                                    links.isFallbackDoi 
+                                                      ? 'hover:border-amber-500/40 text-amber-400' 
+                                                      : 'hover:border-purple-500/40 text-purple-400'
+                                                  }`}
+                                                  title={links.isFallbackDoi ? 'Search paper title in Crossref' : 'Resolve DOI'}
+                                                >
+                                                  {links.isFallbackDoi ? 'Crossref ↗' : 'DOI ↗'}
+                                                </a>
+                                              )}
+                                            </div>
+                                          );
+                                        })()}
+                                      </div>
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 border-l-2 border-rose-500/20 pl-4 py-1">
@@ -1462,10 +1520,14 @@ export default function RepurposeExplorer() {
                                         href={links.doiUrl} 
                                         target="_blank" 
                                         rel="noopener noreferrer" 
-                                        className="text-[10px] bg-slate-900 border border-white/5 hover:border-purple-500/40 text-purple-400 px-2.5 py-1 rounded font-black uppercase tracking-wider transition-colors flex items-center gap-1.5"
+                                        className={`text-[10px] bg-slate-900 border border-white/5 px-2.5 py-1 rounded font-black uppercase tracking-wider transition-colors flex items-center gap-1.5 ${
+                                          links.isFallbackDoi 
+                                            ? 'hover:border-amber-500/40 text-amber-400' 
+                                            : 'hover:border-purple-500/40 text-purple-400'
+                                        }`}
                                       >
                                         <Compass size={11} />
-                                        DOI Resolver
+                                        {links.isFallbackDoi ? 'Crossref Lookup' : 'DOI Resolver'}
                                       </a>
                                     )}
                                     {links.pmcUrl && (

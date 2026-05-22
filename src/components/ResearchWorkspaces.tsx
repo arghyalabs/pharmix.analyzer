@@ -1095,7 +1095,15 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                             </button>
                           </div>
                           <div className="flex gap-2 text-[9px] font-mono text-gray-400">
-                            <span className="bg-[#121620] px-1.5 py-0.5 rounded border border-[#202835]">Reactome: {entity.entity_id}</span>
+                            <a
+                              href={`https://reactome.org/content/detail/${entity.entity_id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="bg-[#121620] px-1.5 py-0.5 rounded border border-[#202835] hover:border-[#6fa3ef] hover:text-white transition-colors flex items-center gap-1"
+                              title="View pathway on Reactome"
+                            >
+                              Reactome: {entity.entity_id} <span className="text-[9px]">↗</span>
+                            </a>
                           </div>
                           <div className="bg-[#090b0e] border border-[#19202a] rounded p-2 text-[10px] italic leading-relaxed text-gray-400">
                             {annotations.find(a => a.target_id === entity.name)?.text || "No annotation recorded yet."}
@@ -1688,6 +1696,31 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                               <p className="text-white font-serif leading-relaxed" dangerouslySetInnerHTML={{ __html: citationText.replace(/\*(.*?)\*/g, 'em class="text-brand">$1</em>').replace(/\*\*(.*?)\*\*/g, 'strong>$1</strong>') }}></p>
                               <div className="flex items-center gap-2 text-[10px]">
                                 <span className="px-1.5 py-0.5 rounded bg-[#102015] border border-[#205030] text-emerald-400 font-semibold uppercase tracking-wide">✓ DOI Validated</span>
+                                {litItem.entity_metadata?.doi ? (
+                                  <a 
+                                    href={
+                                      litItem.entity_metadata.doi.startsWith("http") 
+                                        ? litItem.entity_metadata.doi 
+                                        : `https://doi.org/${litItem.entity_metadata.doi}`
+                                    }
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-1.5 py-0.5 rounded bg-[#121a2e] border border-[#23355c] text-indigo-400 font-semibold uppercase tracking-wide hover:border-[#3b5ba6] hover:text-indigo-300 transition-colors flex items-center gap-0.5"
+                                    title={`Visit DOI: ${litItem.entity_metadata.doi}`}
+                                  >
+                                    DOI ↗
+                                  </a>
+                                ) : (
+                                  <a 
+                                    href={`https://search.crossref.org/?q=${encodeURIComponent(litItem.name || litItem.title || '')}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-1.5 py-0.5 rounded bg-[#1f1912] border border-[#40301a] text-amber-400 font-semibold uppercase tracking-wide hover:border-[#664b24] hover:text-amber-300 transition-colors flex items-center gap-0.5"
+                                    title="Search paper title in Crossref"
+                                  >
+                                    Search Crossref ↗
+                                  </a>
+                                )}
                                 <span className="text-gray-500">ID: {litItem.entity_id || `Ref ${litIdx+1}`}</span>
                               </div>
                             </div>
@@ -2049,7 +2082,18 @@ AMPK phosphorylates Raptor at Ser792/Ser722, which serves as a biological switch
                           <tr key={e.id}>
                             <td className="font-bold">{e.name}</td>
                             <td className="capitalize">{e.entity_type}</td>
-                            <td className="font-mono text-xs">{e.entity_id}</td>
+                            <td className="font-mono text-xs">
+                              {e.entity_type === 'pathway' ? (
+                                <a 
+                                  href={`https://reactome.org/content/detail/${e.entity_id}`} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer"
+                                  className="text-[#6fa3ef] hover:underline"
+                                >
+                                  {e.entity_id} ↗
+                                </a>
+                              ) : e.entity_id}
+                            </td>
                             <td>{e.entity_metadata?.source || "Ingested"}</td>
                             <td className="italic text-gray-600 text-xs">{note}</td>
                           </tr>

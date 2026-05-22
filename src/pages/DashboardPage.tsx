@@ -174,9 +174,17 @@ export default function DashboardPage() {
 
             {/* Radar Activity feed */}
             <div className="space-y-6">
-              <h3 className="text-sm font-black text-white uppercase tracking-wider">
-                Literature Surveillance
-              </h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black text-white uppercase tracking-wider">
+                  Literature Surveillance
+                </h3>
+                <button
+                  onClick={() => navigate('/radar')}
+                  className="px-3 py-1 bg-brand/10 hover:bg-brand/20 border border-brand/35 text-brand text-[9px] font-black uppercase tracking-widest rounded-lg transition-all cursor-pointer flex items-center gap-1 shadow"
+                >
+                  View Radar <ArrowRight size={10} />
+                </button>
+              </div>
               <div className="space-y-4 max-h-[440px] overflow-y-auto pr-1 scrollbar-thin">
                 {recentEvents.map((evt) => (
                   <div

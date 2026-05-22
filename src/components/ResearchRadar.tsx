@@ -1017,7 +1017,7 @@ export default function ResearchRadar() {
 
                       <h5 className="text-[11.5px] font-black text-slate-200 leading-snug">{lit.title}</h5>
                       
-                      <div className="mt-2.5 pt-2 border-t border-white/5 grid grid-cols-2 md:grid-cols-4 gap-2 text-[8.5px] font-bold text-slate-500">
+                      <div className="mt-2.5 pt-2 border-t border-white/5 grid grid-cols-2 md:grid-cols-5 gap-2 text-[8.5px] font-bold text-slate-500">
                         <div>
                           <span className="block uppercase text-[7px]">Authors</span>
                           <span className="text-slate-400 block truncate" title={lit.authors}>{lit.authors || 'N/A'}</span>
@@ -1031,8 +1031,32 @@ export default function ResearchRadar() {
                           <span className="text-slate-400 block">{lit.year || 'N/A'}</span>
                         </div>
                         <div>
-                          <span className="block uppercase text-[7px]">PubMed Identifier</span>
+                          <span className="block uppercase text-[7px]">PubMed ID</span>
                           <span className="text-slate-400 block select-all font-mono">{lit.pmid || 'N/A'}</span>
+                        </div>
+                        <div>
+                          <span className="block uppercase text-[7px]">Direct Link</span>
+                          {lit.doi ? (
+                            <a 
+                              href={`https://doi.org/${lit.doi}`} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="text-brand hover:text-brand-light block truncate font-mono flex items-center gap-0.5 transition-colors"
+                              title={`Direct DOI: ${lit.doi}`}
+                            >
+                              DOI Link <ExternalLink size={8} className="inline flex-shrink-0" />
+                            </a>
+                          ) : (
+                            <a 
+                              href={`https://search.crossref.org/?q=${encodeURIComponent(lit.title)}`} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="text-slate-400 hover:text-slate-300 block truncate flex items-center gap-0.5 transition-colors"
+                              title="Search paper on Crossref"
+                            >
+                              Crossref <ExternalLink size={8} className="inline flex-shrink-0" />
+                            </a>
+                          )}
                         </div>
                       </div>
                     </div>

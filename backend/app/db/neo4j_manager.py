@@ -22,7 +22,9 @@ class Neo4jManager:
         Retrieve or initialize the global async Neo4j driver instance.
         """
         if cls._driver is None:
-            uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+            uri = os.getenv("NEO4J_URI", "").strip()
+            if not uri:
+                uri = "bolt://localhost:7687"
             user = os.getenv("NEO4J_USER", "neo4j")
             password = os.getenv("NEO4J_PASSWORD", "password")
             
