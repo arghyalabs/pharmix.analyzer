@@ -452,6 +452,10 @@ export default function MechanismFlow({ data, onNodeClick }: FlowProps) {
 
         {/* Dynamic Focus Isolation control */}
         <div className="flex items-center gap-2.5 shrink-0">
+          <span className="hidden lg:flex items-center gap-1.5 text-[9px] text-slate-500 font-extrabold uppercase tracking-wider bg-white/[0.02] border border-white/5 px-2.5 py-1 rounded-lg">
+            <HelpCircle size={10} className="text-[#6366f1] animate-pulse" />
+            Hover to trace. Enter to isolate
+          </span>
           <button
             onClick={() => setIsIsolationMode(!isIsolationMode)}
             className={`px-3 py-1 text-[9px] font-extrabold uppercase tracking-wider rounded-lg border flex items-center gap-1.5 transition-all cursor-pointer ${
@@ -557,11 +561,6 @@ export default function MechanismFlow({ data, onNodeClick }: FlowProps) {
          )}
       </div>
 
-      {/* Floating interactive advice overlay */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 bg-slate-950/85 backdrop-blur rounded-xl border border-white/5 text-[10px] font-bold text-slate-400 shadow-2xl pointer-events-none flex items-center gap-2 z-30">
-        <HelpCircle size={12} className="text-[#6366f1] animate-pulse"/>
-        Hover cards to highlight signaling routes. Press Enter or spacebar to isolate target sectors!
-      </div>
     </div>
   );
 }

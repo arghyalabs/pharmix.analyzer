@@ -24,7 +24,9 @@ import {
   User, 
   Share2, 
   FileText,
-  ThumbsUp
+  ThumbsUp,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import * as d3 from 'd3';
@@ -517,7 +519,7 @@ export default function RepurposeExplorer() {
                         setMinConfidence(p.val);
                         setPresetPreset(p.id === 'exp' ? 'exploratory' : p.id === 'high' ? 'high' : 'balanced');
                       }}
-                      className={`flex-1 text-sm py-1.5 px-1 rounded-md font-extrabold uppercase transition-all cursor-pointer text-center ${
+                      className={`flex-1 text-[11px] py-1.5 px-1 rounded-md font-bold uppercase tracking-wider transition-all cursor-pointer text-center ${
                         minConfidence === p.val 
                           ? 'bg-brand/20 text-brand border border-brand/20 shadow' 
                           : 'text-slate-500 hover:text-slate-300'
@@ -842,14 +844,18 @@ export default function RepurposeExplorer() {
                   <button
                     key={mode.id}
                     onClick={() => handlePresetSelect(mode.id, mode.weights)}
-                    className={`p-2.5 rounded-lg border text-left cursor-pointer transition-all ${
+                    className={`p-2 py-2.5 rounded-lg border text-left cursor-pointer transition-all ${
                       activePresetMode === mode.id 
                         ? 'bg-brand/10 text-brand border-brand/30 shadow' 
                         : 'bg-white/[0.01] border-white/5 hover:bg-slate-900/40 text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <span className="text-[13px] font-extrabold block truncate">{mode.name.replace(" Metrics", "")}</span>
-                    <span className="text-sm text-slate-500 font-bold block uppercase mt-0.5 mt-0.5 truncate">{mode.id.toUpperCase()} profile</span>
+                    <span className="text-xs font-bold text-slate-200 block truncate" title={mode.name.replace(" Metrics", "")}>
+                      {mode.name.replace(" Metrics", "")}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-medium block uppercase mt-0.5 truncate">
+                      {mode.id.toUpperCase()} profile
+                    </span>
                   </button>
                 ))}
               </div>
@@ -1147,41 +1153,65 @@ export default function RepurposeExplorer() {
                     <div className="hidden md:block absolute top-1/2 left-[8%] right-[8%] h-[0.5px] bg-gradient-to-r from-brand/40 via-purple-500/40 to-pink-500/40 -translate-y-1/2 z-0 animate-pulse" />
                     
                     {/* Step 1: Drug */}
-                    <div className="flex flex-col items-center bg-[#07090c] border border-brand/20 rounded-xl p-4 w-full md:w-[22%] text-center z-10 shadow-lg relative group hover:border-brand/40 transition-colors">
-                      <span className="text-[13px] text-brand font-black uppercase tracking-wider mb-1.5">Drug Compound</span>
-                      <span className="text-sm font-black text-white truncate max-w-full">{evaluationResultA.drug_name}</span>
-                      <span className="text-[13px] text-slate-400 font-semibold mt-1.5">Receptor Ligand</span>
+                    <div className="flex flex-col items-center bg-[#07090c] border border-brand/20 rounded-xl p-4 w-full md:w-[20%] text-center z-10 shadow-lg relative group hover:border-brand/40 transition-colors">
+                      <span className="text-xs text-brand font-bold uppercase tracking-wider mb-1.5">Drug Compound</span>
+                      <span className="text-sm font-black text-white truncate max-w-full" title={evaluationResultA.drug_name}>{evaluationResultA.drug_name}</span>
+                      <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Receptor Ligand</span>
                     </div>
                     
-                    <div className="text-brand font-black text-[13px] md:-mt-2 shrink-0 animate-pulse uppercase tracking-wider">──(binding)──&gt;</div>
+                    {/* Connector 1 */}
+                    <div className="flex flex-col items-center shrink-0 select-none z-10 md:-mt-2">
+                      <span className="text-[9px] md:text-[10px] text-brand font-black uppercase tracking-widest bg-brand/10 px-2 py-0.5 rounded border border-brand/20 animate-pulse">
+                        Binding
+                      </span>
+                      <svg className="w-5 h-5 md:w-8 md:h-4 text-brand mt-1 rotate-90 md:rotate-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                      </svg>
+                    </div>
 
                     {/* Step 2: Target Proteins */}
-                    <div className="flex flex-col items-center bg-[#07090c] border border-purple-500/20 rounded-xl p-4 w-full md:w-[22%] text-center z-10 shadow-lg relative group hover:border-purple-500/45 transition-colors">
-                      <span className="text-[13px] text-purple-400 font-black uppercase tracking-wider mb-1.5">Target Proteins</span>
-                      <span className="text-sm font-black text-white truncate max-w-full">
+                    <div className="flex flex-col items-center bg-[#07090c] border border-purple-500/20 rounded-xl p-4 w-full md:w-[20%] text-center z-10 shadow-lg relative group hover:border-purple-500/45 transition-colors">
+                      <span className="text-xs text-purple-400 font-bold uppercase tracking-wider mb-1.5">Target Proteins</span>
+                      <span className="text-sm font-black text-white truncate max-w-full" title={evaluationResultA.explainability.supporting_targets.slice(0, 2).map(t => t.name).join(' / ')}>
                         {evaluationResultA.explainability.supporting_targets.slice(0, 2).map(t => t.name).join(' / ') || 'N/A'}
                       </span>
-                      <span className="text-[13px] text-slate-400 font-semibold mt-1.5">Primary Receptor</span>
+                      <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Primary Receptor</span>
                     </div>
 
-                    <div className="text-purple-400 font-black text-[13px] md:-mt-2 shrink-0 animate-pulse uppercase tracking-wider">──(modulates)──&gt;</div>
+                    {/* Connector 2 */}
+                    <div className="flex flex-col items-center shrink-0 select-none z-10 md:-mt-2">
+                      <span className="text-[9px] md:text-[10px] text-purple-400 font-black uppercase tracking-widest bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20 animate-pulse">
+                        Modulates
+                      </span>
+                      <svg className="w-5 h-5 md:w-8 md:h-4 text-purple-400 mt-1 rotate-90 md:rotate-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                      </svg>
+                    </div>
 
                     {/* Step 3: Pathways */}
-                    <div className="flex flex-col items-center bg-[#07090c] border border-indigo-500/20 rounded-xl p-4 w-full md:w-[22%] text-center z-10 shadow-lg relative group hover:border-indigo-500/45 transition-colors">
-                      <span className="text-[13px] text-indigo-400 font-black uppercase tracking-wider mb-1.5">Signaling Pathways</span>
-                      <span className="text-sm font-black text-white truncate max-w-full">
+                    <div className="flex flex-col items-center bg-[#07090c] border border-indigo-500/20 rounded-xl p-4 w-full md:w-[20%] text-center z-10 shadow-lg relative group hover:border-indigo-500/45 transition-colors">
+                      <span className="text-xs text-indigo-400 font-bold uppercase tracking-wider mb-1.5">Signaling Pathways</span>
+                      <span className="text-sm font-black text-white truncate max-w-full" title={evaluationResultA.explainability.top_pathways.slice(0, 1).map(p => p.name).join(', ')}>
                         {evaluationResultA.explainability.top_pathways.slice(0, 1).map(p => p.name.replace(' signaling pathway', '')).join(', ') || 'N/A'}
                       </span>
-                      <span className="text-[13px] text-slate-400 font-semibold mt-1.5">Intracellular Signaling</span>
+                      <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Intracellular Signaling</span>
                     </div>
 
-                    <div className="text-pink-400 font-black text-[13px] md:-mt-2 shrink-0 animate-pulse uppercase tracking-wider">──(reverses)──&gt;</div>
+                    {/* Connector 3 */}
+                    <div className="flex flex-col items-center shrink-0 select-none z-10 md:-mt-2">
+                      <span className="text-[9px] md:text-[10px] text-pink-400 font-black uppercase tracking-widest bg-pink-500/10 px-2 py-0.5 rounded border border-pink-500/20 animate-pulse">
+                        Reverses
+                      </span>
+                      <svg className="w-5 h-5 md:w-8 md:h-4 text-pink-400 mt-1 rotate-90 md:rotate-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                      </svg>
+                    </div>
 
                     {/* Step 4: Disease */}
-                    <div className="flex flex-col items-center bg-[#07090c] border border-pink-500/20 rounded-xl p-4 w-full md:w-[22%] text-center z-10 shadow-lg relative group hover:border-pink-500/45 transition-colors">
-                      <span className="text-[13px] text-pink-400 font-black uppercase tracking-wider mb-1.5">Disease Indication</span>
-                      <span className="text-sm font-black text-white truncate max-w-full">{evaluationResultA.disease_name}</span>
-                      <span className="text-[13px] text-slate-400 font-semibold mt-1.5">Therapeutic Endpoint</span>
+                    <div className="flex flex-col items-center bg-[#07090c] border border-pink-500/20 rounded-xl p-4 w-full md:w-[20%] text-center z-10 shadow-lg relative group hover:border-pink-500/45 transition-colors">
+                      <span className="text-xs text-pink-400 font-bold uppercase tracking-wider mb-1.5">Disease Indication</span>
+                      <span className="text-sm font-black text-white truncate max-w-full" title={evaluationResultA.disease_name}>{evaluationResultA.disease_name}</span>
+                      <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Therapeutic Endpoint</span>
                     </div>
                   </div>
                 </div>
@@ -1740,6 +1770,8 @@ interface GraphLink extends d3.SimulationLinkDatum<GraphNode> {
 
 function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelationshipGraphProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const fullscreenSvgRef = useRef<SVGSVGElement | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Parse nodes and links dynamically from evaluation data
   const data = useMemo(() => {
@@ -1753,8 +1785,7 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
       id: evaluation.drug_id, 
       name: evaluation.drug_name, 
       category: 'drug',
-      fx: 40,
-      fy: 200
+      fx: 60
     });
 
     // 1.2 Comparison Drug Node (if present)
@@ -1763,8 +1794,7 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
         id: comparisonEvaluation.drug_id,
         name: comparisonEvaluation.drug_name,
         category: 'comparisonDrug',
-        fx: 40,
-        fy: 100
+        fx: 60
       });
     }
 
@@ -1773,8 +1803,7 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
       id: evaluation.disease_id, 
       name: evaluation.disease_name, 
       category: 'disease',
-      fx: 640,
-      fy: 150
+      fx: 720
     });
 
     // 3. Target Protein Nodes (limit to 5 to preserve visual clarity)
@@ -1785,8 +1814,7 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
         id: tgtId, 
         name: tgt.name, 
         category: 'target',
-        fx: 220,
-        fy: 60 + idx * 60
+        fx: 260
       });
 
       // Link Primary Drug -> Target
@@ -1819,8 +1847,7 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
         id: pathId,
         name: path.name.replace("pathway", "").replace("Pathway", "").trim(),
         category: 'pathway',
-        fx: 440,
-        fy: 80 + idx * 65
+        fx: 490
       });
 
       // Link Targets -> Pathways (all targets connect to first 2 pathways, rest maps down)
@@ -1849,13 +1876,14 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
 
   // Execute D3 Force Simulation
   useEffect(() => {
-    if (!svgRef.current || data.nodes.length === 0) return;
+    const currentSvg = isFullscreen ? fullscreenSvgRef.current : svgRef.current;
+    if (!currentSvg || data.nodes.length === 0) return;
 
-    const svg = d3.select(svgRef.current);
+    const svg = d3.select(currentSvg);
     svg.selectAll('*').remove();
 
-    const width = 700;
-    const height = 300;
+    const activeWidth = isFullscreen ? 900 : 800;
+    const activeHeight = isFullscreen ? 450 : 350;
 
     // Define glowing visual effects definitions
     const defs = svg.append('defs');
@@ -1870,17 +1898,62 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
     glowCyan.append('feGaussianBlur').attr('stdDeviation', '4').attr('result', 'blur');
     glowCyan.append('feMerge').selectAll('feMergeNode').data(['blur', 'SourceGraphic']).enter().append('feMergeNode').attr('in', d => d);
 
-    // Dynamic Force Layout simulation
-    const simulation = d3.forceSimulation<GraphNode>(data.nodes)
-      .force('link', d3.forceLink<GraphNode, GraphLink>(data.links).id(d => d.id).distance(120))
+    // Clone and scale node coordinates dynamically for the active viewport dimensions
+    const nodes = data.nodes.map((n, idx) => {
+      let fx = 60;
+      if (n.category === 'target') {
+        fx = isFullscreen ? 300 : 260;
+      } else if (n.category === 'pathway') {
+        fx = isFullscreen ? 560 : 490;
+      } else if (n.category === 'disease') {
+        fx = isFullscreen ? 820 : 720;
+      } else if (n.category === 'drug' || n.category === 'comparisonDrug') {
+        fx = isFullscreen ? 80 : 60;
+      }
+      
+      // Seed initial vertical positions evenly
+      let y = activeHeight / 2;
+      if (n.category === 'target') {
+        y = 60 + idx * 60;
+      } else if (n.category === 'pathway') {
+        y = 80 + idx * 65;
+      } else if (n.category === 'comparisonDrug') {
+        y = activeHeight / 2 - 60;
+      } else if (n.category === 'drug') {
+        y = activeHeight / 2 + 60;
+      }
+      
+      return {
+        ...n,
+        fx,
+        fy: null, // let forces dynamically solve vertical placement to avoid overlaps!
+        x: fx,
+        y
+      };
+    });
+
+    const links = data.links.map(l => {
+      const sourceId = typeof l.source === 'string' ? l.source : (l.source as any).id;
+      const targetId = typeof l.target === 'string' ? l.target : (l.target as any).id;
+      return {
+        ...l,
+        source: sourceId,
+        target: targetId
+      };
+    });
+
+    // Dynamic Force Layout simulation with strict vertical relaxation and collisions
+    const simulation = d3.forceSimulation<GraphNode>(nodes)
+      .force('link', d3.forceLink<GraphNode, GraphLink>(links).id(d => d.id).distance(120))
       .force('charge', d3.forceManyBody().strength(-150))
-      .force('center', d3.forceCenter(width / 2, height / 2))
+      .force('collide', d3.forceCollide<GraphNode>().radius(d => d.category === 'drug' || d.category === 'disease' || d.category === 'comparisonDrug' ? 45 : 35))
+      .force('center', d3.forceCenter(activeWidth / 2, activeHeight / 2))
       .on('tick', ticked);
 
     // Render visual links (edges)
     const link = svg.append('g')
       .selectAll<SVGLineElement, GraphLink>('line')
-      .data(data.links)
+      .data(links)
       .enter()
       .append('line')
       .attr('stroke', (d: any) => {
@@ -1896,7 +1969,7 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
     // Render node groupings container
     const node = svg.append('g')
       .selectAll<SVGGElement, GraphNode>('g')
-      .data(data.nodes)
+      .data(nodes)
       .enter()
       .append('g')
       .call(d3.drag<SVGGElement, GraphNode>()
@@ -1919,15 +1992,15 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
       .attr('stroke-width', 2)
       .style('filter', (d: any) => d.category === 'drug' ? 'url(#glow-cyan)' : d.category === 'disease' ? 'url(#glow-emerald)' : 'none');
 
-    // Node labels typography
+    // Node labels typography - clean, readable, thick text shadow
     node.append('text')
       .text((d: any) => d.name)
       .attr('dx', (d: any) => d.category === 'drug' || d.category === 'comparisonDrug' ? -18 : 14)
       .attr('dy', 4)
       .attr('text-anchor', (d: any) => d.category === 'drug' || d.category === 'comparisonDrug' ? 'end' : 'start')
       .attr('fill', '#cbd5e1')
-      .attr('font-size', '8px')
-      .attr('font-weight', 'extrabold')
+      .attr('font-size', '10px')
+      .attr('font-weight', 'bold')
       .attr('font-family', 'sans-serif')
       .style('pointer-events', 'none')
       .style('text-shadow', '0 2px 4px rgba(0,0,0,0.9)');
@@ -1935,7 +2008,7 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
     // Animated particles flowing along active connection paths
     const particles = svg.append('g')
       .selectAll<SVGCircleElement, GraphLink>('circle.particle')
-      .data(data.links.filter(l => l.evidence !== 'weak'))
+      .data(links.filter(l => l.evidence !== 'weak'))
       .enter()
       .append('circle')
       .attr('class', 'particle')
@@ -1981,8 +2054,8 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
 
     function dragended(event: any, d: GraphNode) {
       if (!event.active) simulation.alphaTarget(0);
-      // Keep nodes fixed where dragged to lock visual lane alignment
-      d.fx = event.x;
+      // Keep nodes fixed vertically where dragged, but retain lane locks
+      d.fx = d.x;
       d.fy = event.y;
     }
 
@@ -1990,39 +2063,94 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
       simulation.stop();
       timer.stop();
     };
-  }, [data]);
+  }, [data, isFullscreen]);
 
   if (!evaluation) return null;
 
   return (
-    <div className="clean-card bg-slate-950/80 border-white/5 p-5 shadow-2xl relative overflow-hidden select-none">
-      <div className="flex items-center justify-between pb-3 border-b border-white/5 mb-4">
-        <div>
-          <h3 className="text-xs font-black uppercase text-slate-200 flex items-center gap-1.5">
-            <GitBranch className="text-brand" size={14} />
-            Local Pathway Overlap Subgraph
-          </h3>
-          <p className="text-xs text-slate-500 mt-0.5">Force-directed visualization tracing modulated receptor links to indication cascade</p>
+    <>
+      <div className="clean-card bg-slate-950/80 border-white/5 p-5 shadow-2xl relative overflow-hidden select-none">
+        <div className="flex items-center justify-between pb-3 border-b border-white/5 mb-4">
+          <div>
+            <h3 className="text-xs font-black uppercase text-slate-200 flex items-center gap-1.5">
+              <GitBranch className="text-brand" size={14} />
+              Local Pathway Overlap Subgraph
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">Force-directed visualization tracing modulated receptor links to indication cascade</p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {/* Legend */}
+            <div className="hidden lg:flex gap-3 text-[10px] font-extrabold uppercase text-slate-500">
+              <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Modulates</span>
+              <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-cyan-500" /> Overlap support</span>
+              <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" /> Contradiction</span>
+            </div>
+
+            <button 
+              onClick={() => setIsFullscreen(true)}
+              className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[9px] font-extrabold uppercase tracking-wider text-slate-300 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+              title="Expand Pathway Subgraph Fullscreen"
+            >
+              <Maximize2 size={11} /> Fullscreen
+            </button>
+          </div>
         </div>
 
-        {/* Legend */}
-        <div className="flex gap-3 text-sm font-extrabold uppercase text-slate-500">
-          <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Modulates</span>
-          <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-cyan-500" /> Overlap support</span>
-          <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" /> Contradiction</span>
+        {/* SVG Container Viewport with viewBox proportional scaling */}
+        <div className="w-full bg-[#07090c] border border-white/5 rounded-xl h-[350px] flex items-center justify-center relative overflow-hidden">
+          <svg 
+            ref={svgRef} 
+            viewBox="0 0 800 350"
+            className="w-full h-full"
+          />
         </div>
       </div>
 
-      {/* SVG Container Viewport */}
-      <div className="w-full bg-[#07090c] border border-white/5 rounded-xl h-[300px] flex items-center justify-center relative overflow-hidden">
-        <svg 
-          ref={svgRef} 
-          width="700" 
-          height="300" 
-          className="w-full h-full"
-          style={{ maxWidth: '700px' }}
-        />
-      </div>
-    </div>
+      {/* Stunning high-fidelity full-screen visualizer overlay modal */}
+      <AnimatePresence>
+        {isFullscreen && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-slate-950/98 backdrop-blur-md flex flex-col p-6 items-center justify-center"
+          >
+            <div className="w-full max-w-5xl flex items-center justify-between pb-3 border-b border-white/5 mb-4">
+              <div>
+                <h3 className="text-sm font-black uppercase text-slate-200 flex items-center gap-1.5">
+                  <GitBranch className="text-brand" size={16} />
+                  Local Pathway Overlap Subgraph [Fullscreen Mode]
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">Force-directed visualization tracing modulated receptor links to indication cascade</p>
+              </div>
+              <div className="flex items-center gap-4">
+                {/* Legend */}
+                <div className="hidden md:flex gap-3 text-xs font-extrabold uppercase text-slate-500">
+                  <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Modulates</span>
+                  <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-cyan-500" /> Overlap support</span>
+                  <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" /> Contradiction</span>
+                </div>
+                <button 
+                  onClick={() => setIsFullscreen(false)}
+                  className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-slate-300 hover:bg-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Minimize2 size={14} /> Close Fullscreen
+                </button>
+              </div>
+            </div>
+
+            {/* SVG Canvas Container */}
+            <div className="w-full max-w-5xl bg-[#07090c] border border-white/5 rounded-xl h-[450px] flex items-center justify-center relative overflow-hidden">
+              <svg 
+                ref={fullscreenSvgRef} 
+                viewBox="0 0 900 450"
+                className="w-full h-full"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

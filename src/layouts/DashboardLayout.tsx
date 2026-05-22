@@ -82,25 +82,23 @@ export default function DashboardLayout() {
     <div className="flex h-screen bg-[#07090c] text-[#e2e8f0] font-sans overflow-hidden select-none">
       {/* ── Left Sidebar Navigation ── */}
       <motion.aside 
-        animate={{ width: isCollapsed ? 0 : 290 }}
+        animate={{ width: isCollapsed ? 80 : 260 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         className="border-r border-white/5 flex flex-col bg-[#0f1720]/80 backdrop-blur-md z-20 relative h-full flex-shrink-0"
       >
-        {/* Toggle Button to collapse sidebar (visible when expanded) */}
-        {!isCollapsed && (
-          <button
-            onClick={toggleSidebar}
-            className="absolute top-6 -right-4 bg-[#0f1720] hover:bg-slate-800 border border-white/10 text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer shadow-lg z-30 transition-all active:scale-90"
-            title="Hide Sidebar"
-          >
-            <ChevronLeft size={16} />
-          </button>
-        )}
+        {/* Permanent Border Toggle Button */}
+        <button
+          onClick={toggleSidebar}
+          className="absolute top-6 -right-4 bg-[#0f1720] hover:bg-slate-800 border border-white/10 text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer shadow-lg z-30 transition-all active:scale-90"
+          title={isCollapsed ? "Show Sidebar" : "Hide Sidebar"}
+        >
+          {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+        </button>
 
         {/* Brand Header */}
         <div 
           onClick={() => navigate('/')}
-          className={`p-6 border-b border-white/5 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} cursor-pointer hover:bg-white/[0.02] active:scale-[0.98] transition-all`}
+          className={`${isCollapsed ? 'p-4 justify-center' : 'p-6 justify-between'} border-b border-white/5 flex items-center cursor-pointer hover:bg-white/[0.02] active:scale-[0.98] transition-all`}
           title="Back to Landing Portal"
         >
           <div className="flex items-center gap-3">
@@ -154,7 +152,11 @@ export default function DashboardLayout() {
 
         {/* Global Connection Telemetry Indicator */}
         <div 
-          className={`mx-4 mt-6 p-4.5 bg-brand/5 border border-brand/15 rounded-xl flex items-center ${isCollapsed ? 'justify-center' : 'gap-3.5'} select-none shadow-[0_0_15px_rgba(99,102,241,0.05)]`}
+          className={`mt-6 rounded-xl flex items-center justify-center select-none shadow-[0_0_15px_rgba(99,102,241,0.05)] transition-all ${
+            isCollapsed 
+              ? 'mx-auto w-11 h-11 bg-brand/5 border border-brand/15' 
+              : 'mx-4 p-4.5 bg-brand/5 border border-brand/15 gap-3.5'
+          }`}
           title={isCollapsed ? `${dbStatus.status === 'connected' ? 'Neo4j Active' : 'Sandbox Mode'} - ${dbStatus.message}` : undefined}
         >
           <div className="relative flex-shrink-0">
@@ -213,6 +215,7 @@ export default function DashboardLayout() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.15 }}
+                    className="whitespace-nowrap truncate"
                   >
                     {item.label}
                   </motion.span>
@@ -223,7 +226,7 @@ export default function DashboardLayout() {
         </nav>
 
         {/* Command Palette Indicator (Footer) */}
-        <div className="p-4.5 border-t border-white/5">
+        <div className={`${isCollapsed ? 'p-3' : 'p-4.5'} border-t border-white/5`}>
           <button
             onClick={() => setIsPaletteOpen(true)}
             className={`w-full h-13 flex items-center ${isCollapsed ? 'justify-center px-0' : 'justify-between px-4.5'} rounded-xl bg-[#0b0d10] hover:bg-white/5 border border-white/5 text-[13px] font-black text-slate-400 hover:text-white transition-all cursor-pointer uppercase tracking-wider`}
@@ -244,29 +247,6 @@ export default function DashboardLayout() {
 
       {/* ── Main View Content Area ── */}
       <main className="flex-1 flex flex-col min-w-0 bg-[#07090c] overflow-hidden relative">
-        {/* Floating Toggle Button for collapsed sidebar */}
-        {isCollapsed && (
-          <button
-            onClick={toggleSidebar}
-            className="absolute top-5 left-5 bg-[#0f1720]/90 backdrop-blur-md hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer shadow-2xl z-40 transition-all active:scale-90 hover:scale-105"
-            title="Expand Navigation Menu"
-          >
-            <svg 
-              width="20" 
-              height="20" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="currentColor" 
-              strokeWidth="2.5" 
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-            >
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
-        )}
 
         {/* Glow Element */}
         <div className="absolute top-0 right-1/4 w-[500px] h-[500px] rounded-full bg-indigo-500/3 blur-[140px] pointer-events-none z-0" />
