@@ -350,148 +350,524 @@ export default function LandingPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="w-full bg-slate-950/60 border border-white/5 p-8 rounded-3xl backdrop-blur-md shadow-2xl flex items-center justify-center relative overflow-hidden"
+            className="w-full bg-slate-950/75 border border-white/10 p-6 sm:p-8 rounded-3xl backdrop-blur-md shadow-2xl flex flex-col items-center justify-center relative overflow-hidden"
           >
             {/* Breathing membrane backdrop */}
             <motion.div
               className="absolute inset-0 rounded-3xl pointer-events-none"
-              style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(99,102,241,0.06) 0%, rgba(16,185,129,0.03) 40%, transparent 70%)' }}
-              animate={{ scale: [1, 1.08, 1], opacity: [0.5, 0.8, 0.5] }}
+              style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(99,102,241,0.08) 0%, rgba(6,180,200,0.04) 40%, rgba(16,185,129,0.02) 70%, transparent 100%)' }}
+              animate={{ scale: [1, 1.05, 1], opacity: [0.6, 0.9, 0.6] }}
               transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
             />
 
-            <svg className="w-full h-full max-w-[420px] relative z-10" viewBox="0 0 400 400" fill="none">
+            {/* Scientific HUD Border Highlights */}
+            <div className="absolute top-3 left-6 flex items-center gap-1.5 text-[8px] sm:text-[9px] font-black tracking-widest text-slate-500 uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand animate-ping" />
+              <span>Real-Time In-Silico Simulation</span>
+            </div>
+            <div className="absolute top-3 right-6 text-[8px] sm:text-[9px] font-black tracking-widest text-emerald-400 uppercase">
+              <span>SOLVENT ACCESSIBLE</span>
+            </div>
+
+            <svg className="w-full h-auto max-w-[440px] relative z-10" viewBox="0 0 500 500" fill="none">
               <defs>
-                <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="6" result="blur" />
-                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-                <filter id="glow-brand" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="8" result="blur" />
-                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-                <filter id="glow-emerald" x="-50%" y="-50%" width="200%" height="200%">
+                <filter id="sci-glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="5" result="blur" />
                   <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
                 </filter>
-                <radialGradient id="membraneFill" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.04" />
-                  <stop offset="60%" stopColor="#06b6d4" stopOpacity="0.02" />
-                  <stop offset="100%" stopColor="transparent" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id="pathGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#6366f1" />
-                  <stop offset="100%" stopColor="#06b6d4" />
+                <filter id="sci-glow-brand" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="6" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+                <filter id="sci-glow-emerald" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+                <filter id="sci-glow-amber" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+                
+                <linearGradient id="dnaGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.8" />
+                  <stop offset="50%" stopColor="#06b6d4" stopOpacity="0.8" />
+                  <stop offset="100%" stopColor="#10b981" stopOpacity="0.8" />
                 </linearGradient>
-                <linearGradient id="pathGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#10b981" />
-                  <stop offset="100%" stopColor="#f59e0b" />
+                <linearGradient id="pocketGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="rgba(99, 102, 241, 0.15)" />
+                  <stop offset="50%" stopColor="rgba(6, 182, 212, 0.08)" />
+                  <stop offset="100%" stopColor="transparent" />
                 </linearGradient>
               </defs>
 
-              {/* Cellular membrane boundary */}
-              <motion.ellipse cx="200" cy="200" rx="180" ry="175" fill="url(#membraneFill)" stroke="#6366f1" strokeWidth="0.5" strokeOpacity="0.12" strokeDasharray="4 4"
-                animate={{ strokeDashoffset: [0, -40] }}
-                transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-              />
-              <motion.ellipse cx="200" cy="200" rx="155" ry="150" fill="none" stroke="#06b6d4" strokeWidth="0.4" strokeOpacity="0.08" strokeDasharray="3 6"
-                animate={{ strokeDashoffset: [0, 30] }}
-                transition={{ repeat: Infinity, duration: 15, ease: "linear" }}
+              {/* Grid backdrop */}
+              <pattern id="sciGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.015)" strokeWidth="1" />
+              </pattern>
+              <rect width="500" height="500" fill="url(#sciGrid)" />
+
+              {/* ─────────────────────────────────────────────────────────────
+                  PART 1: 3D DNA DOUBLE HELIX (Top Section, y: 30-90)
+                  ───────────────────────────────────────────────────────────── */}
+              <g id="dna-helix" className="opacity-80">
+                {/* Sine Wave Strand A */}
+                <motion.path
+                  d="M 40,60 C 90,95 130,25 180,60 C 230,95 270,25 320,60 C 370,95 410,25 460,60"
+                  stroke="url(#dnaGrad)"
+                  strokeWidth="1.5"
+                  fill="none"
+                  animate={{ strokeDashoffset: [0, -100] }}
+                  transition={{ repeat: Infinity, duration: 12, ease: "linear" }}
+                />
+                {/* Sine Wave Strand B (Out of Phase) */}
+                <motion.path
+                  d="M 40,60 C 90,25 130,95 180,60 C 230,25 270,95 320,60 C 370,25 410,95 460,60"
+                  stroke="url(#dnaGrad)"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 2"
+                  fill="none"
+                  animate={{ strokeDashoffset: [0, 100] }}
+                  transition={{ repeat: Infinity, duration: 12, ease: "linear" }}
+                />
+                
+                {/* Base-Pair Connections (Rungs) with Pulsing Nucleotides */}
+                {[
+                  { x: 65, ya: 48, yb: 72, color: "#6366f1", label1: "A", label2: "T" },
+                  { x: 100, ya: 78, yb: 42, color: "#06b6d4", label1: "G", label2: "C" },
+                  { x: 145, ya: 40, yb: 80, color: "#10b981", label1: "T", label2: "A" },
+                  { x: 200, ya: 75, yb: 45, color: "#f59e0b", label1: "C", label2: "G" },
+                  { x: 250, ya: 45, yb: 75, color: "#6366f1", label1: "A", label2: "T" },
+                  { x: 295, ya: 78, yb: 42, color: "#06b6d4", label1: "G", label2: "C" },
+                  { x: 345, ya: 42, yb: 78, color: "#10b981", label1: "C", label2: "G" },
+                  { x: 395, ya: 75, yb: 45, color: "#f59e0b", label1: "T", label2: "A" },
+                  { x: 435, ya: 48, yb: 72, color: "#6366f1", label1: "A", label2: "T" }
+                ].map((bp, i) => (
+                  <g key={i}>
+                    <line x1={bp.x} y1={bp.ya} x2={bp.x} y2={bp.yb} stroke="rgba(255,255,255,0.15)" strokeWidth="0.8" />
+                    {/* Nucleotide Node A */}
+                    <motion.circle
+                      cx={bp.x}
+                      cy={bp.ya}
+                      r="3.5"
+                      fill={bp.color}
+                      animate={{ scale: [1, 1.3, 1] }}
+                      transition={{ repeat: Infinity, duration: 2.5, delay: i * 0.2 }}
+                    />
+                    {/* Nucleotide Node B */}
+                    <motion.circle
+                      cx={bp.x}
+                      cy={bp.yb}
+                      r="3.5"
+                      fill={bp.color}
+                      animate={{ scale: [1, 1.3, 1] }}
+                      transition={{ repeat: Infinity, duration: 2.5, delay: (i + 1) * 0.2 }}
+                    />
+                    <text x={bp.x} y={bp.ya - 6} fill="rgba(255,255,255,0.4)" fontSize="5.5" fontWeight="900" textAnchor="middle">{bp.label1}</text>
+                    <text x={bp.x} y={bp.yb + 11} fill="rgba(255,255,255,0.4)" fontSize="5.5" fontWeight="900" textAnchor="middle">{bp.label2}</text>
+                  </g>
+                ))}
+              </g>
+
+              {/* ─────────────────────────────────────────────────────────────
+                  PART 2: ACTIVE SITE PROTEIN BINDING POCKET (y: 110-270)
+                  ───────────────────────────────────────────────────────────── */}
+              {/* Pocket Membrane Backing */}
+              <path
+                d="M 100,160 C 130,120 180,120 220,130 C 270,140 280,120 320,140 C 370,160 400,130 420,160 C 390,260 300,285 250,280 C 190,275 120,260 100,160 Z"
+                fill="url(#pocketGrad)"
+                stroke="rgba(99,102,241,0.08)"
+                strokeWidth="1"
               />
 
-              {/* Orbital ring paths */}
-              <motion.ellipse cx="200" cy="200" rx="140" ry="60" fill="none" stroke="#6366f1" strokeWidth="0.6" strokeOpacity="0.15"
-                style={{ transform: 'rotate(-20deg)', transformOrigin: '200px 200px' }}
-              />
-              <motion.ellipse cx="200" cy="200" rx="160" ry="50" fill="none" stroke="#10b981" strokeWidth="0.6" strokeOpacity="0.12"
-                style={{ transform: 'rotate(25deg)', transformOrigin: '200px 200px' }}
+              {/* Active Site Cavity Contour Line */}
+              <path
+                d="M 90,170 C 130,125 180,125 210,135 C 240,145 280,115 330,140 C 380,165 410,135 430,180 C 400,270 310,290 250,285 C 180,280 120,265 90,170"
+                stroke="#6366f1"
+                strokeWidth="1.2"
+                strokeOpacity="0.25"
+                fill="none"
               />
 
-              {/* Pathway mesh links with animated dash flow */}
-              <motion.path d="M 80,180 Q 130,100 200,110 T 330,140" stroke="url(#pathGrad1)" strokeWidth="1.5" strokeOpacity="0.35" fill="none" strokeDasharray="8,4"
-                animate={{ strokeDashoffset: [0, -48] }}
-                transition={{ repeat: Infinity, duration: 5, ease: "linear" }}
-              />
-              <motion.path d="M 80,180 Q 130,260 200,280 T 330,250" stroke="url(#pathGrad2)" strokeWidth="1.5" strokeOpacity="0.3" fill="none" strokeDasharray="6,5"
-                animate={{ strokeDashoffset: [0, 44] }}
-                transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
-              />
-              <motion.path d="M 200,110 L 200,280" stroke="#8b5cf6" strokeWidth="1" strokeOpacity="0.2" strokeDasharray="3,5"
-                animate={{ strokeDashoffset: [0, -32] }}
-                transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
-              />
-              <motion.path d="M 200,110 L 330,140" stroke="#06b6d4" strokeWidth="2" strokeOpacity="0.5" filter="url(#glow-cyan)" fill="none" />
-              <motion.path d="M 200,280 L 330,250" stroke="#10b981" strokeWidth="1.5" strokeOpacity="0.4" filter="url(#glow-emerald)" fill="none" />
+              {/* Amino Acid Pocket Residues (Key interaction nodes) */}
+              {[
+                { x: 120, y: 140, label: "TYR-185", color: "#10b981", desc: "π-π stacking" },
+                { x: 215, y: 125, label: "GLU-96", color: "#06b6d4", desc: "H-donor" },
+                { x: 310, y: 120, label: "ASP-124", color: "#6366f1", desc: "Electrostatic" },
+                { x: 395, y: 155, label: "PHE-208", color: "#10b981", desc: "Hydrophobic" },
+                { x: 130, y: 245, label: "GLY-201", color: "#f59e0b", desc: "Backbone" },
+                { x: 360, y: 255, label: "TRP-101", color: "#6366f1", desc: "Aromatic" }
+              ].map((res, idx) => (
+                <g key={idx}>
+                  {/* Subtle pulsing anchor */}
+                  <motion.circle
+                    cx={res.x}
+                    cy={res.y}
+                    r="4"
+                    fill={res.color}
+                    fillOpacity="0.2"
+                    stroke={res.color}
+                    strokeWidth="1"
+                    animate={{ r: [4, 6, 4], strokeOpacity: [0.4, 0.9, 0.4] }}
+                    transition={{ repeat: Infinity, duration: 3, delay: idx * 0.4 }}
+                  />
+                  <circle cx={res.x} cy={res.y} r="1.5" fill={res.color} />
+                  <text x={res.x} y={res.y - 8} fill="#94a3b8" fontSize="6" fontWeight="800" textAnchor="middle">{res.label}</text>
+                  <text x={res.x} y={res.y + 11} fill="rgba(148,163,184,0.4)" fontSize="4.5" fontWeight="600" textAnchor="middle">{res.desc}</text>
+                </g>
+              ))}
 
-              {/* ── NODES ── */}
-              {/* Central Drug Node - large pulsing */}
-              <motion.circle cx="80" cy="180" r="18" fill="#3b82f6" stroke="#60a5fa" strokeWidth="1.5"
-                animate={{ r: [18, 20, 18], strokeOpacity: [0.6, 1, 0.6] }}
-                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-                filter="url(#glow-brand)"
-              />
-              <text x="80" y="184" fill="#fff" fontSize="7" fontWeight="900" textAnchor="middle" letterSpacing="1">DRUG</text>
-              <text x="80" y="210" fill="#94a3b8" fontSize="7" fontWeight="700" textAnchor="middle">Metformin</text>
+              {/* ── DRUG DOCKING SIMULATION ── */}
+              {/* The Ligand Group: floats, docks, forms bonds, and releases in a periodic 8-second cycle */}
+              <motion.g
+                id="ligand-metformin"
+                animate={{
+                  x: [90, 0, 0, 90],
+                  y: [20, 0, 0, 20],
+                  rotate: [12, 0, 0, -12]
+                }}
+                transition={{
+                  repeat: Infinity,
+                  duration: 9,
+                  ease: "easeInOut"
+                }}
+              >
+                {/* Glowing aura around ligand, strongest during binding phase (middle of the cycle) */}
+                <motion.circle
+                  cx="250"
+                  cy="195"
+                  r="35"
+                  fill="rgba(6,182,212,0.15)"
+                  filter="url(#sci-glow-cyan)"
+                  animate={{
+                    scale: [0.8, 1.2, 1.2, 0.8],
+                    opacity: [0, 1, 1, 0]
+                  }}
+                  transition={{ repeat: Infinity, duration: 9, ease: "easeInOut" }}
+                />
 
-              {/* Target 1 */}
-              <motion.circle cx="200" cy="110" r="13" fill="#8b5cf6" stroke="#a78bfa" strokeWidth="1.5"
-                animate={{ strokeOpacity: [0.5, 1, 0.5] }}
-                transition={{ repeat: Infinity, duration: 2.5, ease: "easeInOut" }}
-              />
-              <text x="200" y="114" fill="#fff" fontSize="6.5" fontWeight="800" textAnchor="middle" letterSpacing="0.5">PRKAA1</text>
-              <text x="200" y="90" fill="#a78bfa" fontSize="6" fontWeight="700" textAnchor="middle">TARGET</text>
+                {/* Ligand Skeletal Structure (Metformin double guanidine chains) */}
+                {/* Bonds */}
+                <line x1="210" y1="195" x2="230" y2="185" stroke="#fff" strokeWidth="2" strokeOpacity="0.8" />
+                <line x1="230" y1="185" x2="250" y2="195" stroke="#fff" strokeWidth="2" strokeOpacity="0.8" />
+                <line x1="250" y1="195" x2="270" y2="185" stroke="#fff" strokeWidth="2" strokeOpacity="0.8" />
+                <line x1="270" y1="185" x2="290" y2="195" stroke="#fff" strokeWidth="2" strokeOpacity="0.8" />
+                {/* Double Bond for Carbonyl-imines */}
+                <line x1="232" y1="181" x2="232" y2="162" stroke="#60a5fa" strokeWidth="1.2" strokeOpacity="0.8" />
+                <line x1="228" y1="181" x2="228" y2="162" stroke="#60a5fa" strokeWidth="1.2" strokeOpacity="0.8" />
+                <line x1="272" y1="181" x2="272" y2="162" stroke="#60a5fa" strokeWidth="1.2" strokeOpacity="0.8" />
+                <line x1="268" y1="181" x2="268" y2="162" stroke="#60a5fa" strokeWidth="1.2" strokeOpacity="0.8" />
+                {/* Offshoots */}
+                <line x1="210" y1="195" x2="195" y2="185" stroke="#fff" strokeWidth="1.5" strokeOpacity="0.7" />
+                <line x1="210" y1="195" x2="195" y2="205" stroke="#fff" strokeWidth="1.5" strokeOpacity="0.7" />
+                <line x1="290" y1="195" x2="305" y2="185" stroke="#fff" strokeWidth="1.5" strokeOpacity="0.7" />
 
-              {/* Target 2 */}
-              <motion.circle cx="200" cy="280" r="13" fill="#8b5cf6" stroke="#a78bfa" strokeWidth="1.5"
-                animate={{ strokeOpacity: [0.5, 1, 0.5] }}
-                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut", delay: 0.5 }}
-              />
-              <text x="200" y="284" fill="#fff" fontSize="6.5" fontWeight="800" textAnchor="middle" letterSpacing="0.5">SIRT1</text>
-              <text x="200" y="302" fill="#a78bfa" fontSize="6" fontWeight="700" textAnchor="middle">TARGET</text>
+                {/* Atoms */}
+                {/* Central Guanidines (Carbons) */}
+                <circle cx="230" cy="185" r="5" fill="#475569" stroke="#94a3b8" strokeWidth="1" />
+                <text x="230" y="187" fill="#fff" fontSize="5" fontWeight="950" textAnchor="middle">C</text>
+                
+                <circle cx="270" cy="185" r="5" fill="#475569" stroke="#94a3b8" strokeWidth="1" />
+                <text x="270" y="187" fill="#fff" fontSize="5" fontWeight="950" textAnchor="middle">C</text>
 
-              {/* Pathway Node */}
-              <motion.circle cx="330" cy="140" r="15" fill="#ec4899" stroke="#f472b6" strokeWidth="1.5"
-                animate={{ r: [15, 16.5, 15], strokeOpacity: [0.4, 0.9, 0.4] }}
-                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-              />
-              <text x="330" y="138" fill="#fff" fontSize="5.5" fontWeight="800" textAnchor="middle" letterSpacing="0.5">AMPK</text>
-              <text x="330" y="146" fill="#fff" fontSize="5" fontWeight="700" textAnchor="middle">PATHWAY</text>
+                {/* Imines (N=C) */}
+                <circle cx="230" cy="160" r="5" fill="#2563eb" stroke="#60a5fa" strokeWidth="1" />
+                <text x="230" y="162" fill="#fff" fontSize="5" fontWeight="950" textAnchor="middle">NH</text>
 
-              {/* Indication 1 */}
-              <motion.circle cx="330" cy="250" r="15" fill="#f59e0b" stroke="#fbbf24" strokeWidth="1.5"
-                animate={{ strokeOpacity: [0.4, 0.8, 0.4] }}
-                transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
-              />
-              <text x="330" y="248" fill="#fff" fontSize="5.5" fontWeight="800" textAnchor="middle">DIABETES</text>
-              <text x="330" y="257" fill="#fff" fontSize="4.5" fontWeight="600" textAnchor="middle">INDICATION</text>
+                <circle cx="270" cy="160" r="5" fill="#2563eb" stroke="#60a5fa" strokeWidth="1" />
+                <text x="270" y="162" fill="#fff" fontSize="5" fontWeight="950" textAnchor="middle">NH</text>
 
-              {/* ── ANIMATED DATA PACKETS ── */}
-              {/* Drug → PRKAA1 */}
-              <motion.circle r="3" fill="#06b6d4" filter="url(#glow-cyan)"
-                animate={{ cx: [80, 140, 200], cy: [180, 130, 110], opacity: [0, 1, 0] }}
-                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+                {/* Central Bridge Nitrogen */}
+                <circle cx="250" cy="195" r="5" fill="#2563eb" stroke="#60a5fa" strokeWidth="1" />
+                <text x="250" y="197" fill="#fff" fontSize="5" fontWeight="950" textAnchor="middle">NH</text>
+
+                {/* End Dimethyl Nitrogens */}
+                <circle cx="210" cy="195" r="5" fill="#2563eb" stroke="#60a5fa" strokeWidth="1" />
+                <text x="210" y="197" fill="#fff" fontSize="5" fontWeight="950" textAnchor="middle">N</text>
+
+                <circle cx="290" cy="195" r="5" fill="#2563eb" stroke="#60a5fa" strokeWidth="1" />
+                <text x="290" y="197" fill="#fff" fontSize="5" fontWeight="950" textAnchor="middle">NH₂</text>
+
+                {/* Methyl branches */}
+                <circle cx="195" cy="185" r="4.5" fill="#475569" stroke="#94a3b8" strokeWidth="1" />
+                <text x="195" y="187" fill="#fff" fontSize="4" fontWeight="950" textAnchor="middle">CH₃</text>
+                <circle cx="195" cy="205" r="4.5" fill="#475569" stroke="#94a3b8" strokeWidth="1" />
+                <text x="195" y="207" fill="#fff" fontSize="4" fontWeight="950" textAnchor="middle">CH₃</text>
+              </motion.g>
+
+              {/* Hydrogen Bonds & Distance Indicators: only fully illuminate during docking phase */}
+              <g id="hydrogen-bonds">
+                {/* Bond to GLU-96 */}
+                <motion.line
+                  x1="215" y1="125" x2="230" y2="185"
+                  stroke="#fbbf24"
+                  strokeWidth="1.2"
+                  strokeDasharray="3 2"
+                  animate={{
+                    opacity: [0, 0.85, 0.85, 0],
+                    strokeDashoffset: [0, -10]
+                  }}
+                  transition={{ repeat: Infinity, duration: 9, ease: "easeInOut" }}
+                />
+                <motion.g
+                  animate={{ opacity: [0, 1, 1, 0] }}
+                  transition={{ repeat: Infinity, duration: 9, ease: "easeInOut" }}
+                >
+                  <rect x="202" y="148" width="22" height="7.5" rx="2" fill="rgba(15,23,42,0.85)" stroke="#fbbf24" strokeWidth="0.4" />
+                  <text x="213" y="154" fill="#fbbf24" fontSize="4.5" fontWeight="900" textAnchor="middle">2.84 Å</text>
+                </motion.g>
+
+                {/* Bond to ASP-124 */}
+                <motion.line
+                  x1="310" y1="120" x2="290" y2="195"
+                  stroke="#fbbf24"
+                  strokeWidth="1.2"
+                  strokeDasharray="3 2"
+                  animate={{
+                    opacity: [0, 0.8, 0.8, 0],
+                    strokeDashoffset: [0, 10]
+                  }}
+                  transition={{ repeat: Infinity, duration: 9, ease: "easeInOut" }}
+                />
+                <motion.g
+                  animate={{ opacity: [0, 1, 1, 0] }}
+                  transition={{ repeat: Infinity, duration: 9, ease: "easeInOut" }}
+                >
+                  <rect x="303" y="152" width="22" height="7.5" rx="2" fill="rgba(15,23,42,0.85)" stroke="#fbbf24" strokeWidth="0.4" />
+                  <text x="314" y="158" fill="#fbbf24" fontSize="4.5" fontWeight="900" textAnchor="middle">3.01 Å</text>
+                </motion.g>
+
+                {/* Bond to GLY-201 */}
+                <motion.line
+                  x1="130" y1="245" x2="195" y2="205"
+                  stroke="#fbbf24"
+                  strokeWidth="1"
+                  strokeDasharray="3 2"
+                  animate={{
+                    opacity: [0, 0.7, 0.7, 0]
+                  }}
+                  transition={{ repeat: Infinity, duration: 9, ease: "easeInOut" }}
+                />
+                <motion.g
+                  animate={{ opacity: [0, 1, 1, 0] }}
+                  transition={{ repeat: Infinity, duration: 9, ease: "easeInOut" }}
+                >
+                  <rect x="150" y="220" width="22" height="7.5" rx="2" fill="rgba(15,23,42,0.85)" stroke="#fbbf24" strokeWidth="0.4" />
+                  <text x="161" y="226" fill="#fbbf24" fontSize="4.5" fontWeight="900" textAnchor="middle">3.12 Å</text>
+                </motion.g>
+              </g>
+
+              {/* ─────────────────────────────────────────────────────────────
+                  PART 3: TRANSMEMBRANE RECEPTOR & DOWNSTREAM CASCADE (y: 290-440)
+                  ───────────────────────────────────────────────────────────── */}
+              {/* Membrane Bilayer representation (snug lipid heads) */}
+              <g id="membrane" className="opacity-40">
+                {/* Upper Membrane Layer */}
+                <path d="M 50,305 L 450,305" stroke="#334155" strokeWidth="1" strokeDasharray="6 3" />
+                {/* Lower Membrane Layer */}
+                <path d="M 50,317 L 450,317" stroke="#334155" strokeWidth="1" strokeDasharray="6 3" />
+                {/* Transmembrane G-Protein Channel */}
+                <rect x="235" y="295" width="30" height="30" rx="3" fill="#1e293b" stroke="#6366f1" strokeWidth="1.2" />
+                <line x1="250" y1="295" x2="250" y2="325" stroke="#6366f1" strokeWidth="1.2" strokeDasharray="3 3" />
+              </g>
+
+              {/* Activated transduction signal from ligand binding event */}
+              <motion.circle
+                cx="250"
+                cy="310"
+                r="6"
+                fill="#06b6d4"
+                filter="url(#sci-glow-cyan)"
+                animate={{
+                  scale: [1, 2.5, 1],
+                  opacity: [0, 0.8, 0]
+                }}
+                transition={{ repeat: Infinity, duration: 9, ease: "easeInOut" }}
               />
-              {/* Drug → SIRT1 */}
-              <motion.circle r="2.5" fill="#10b981" filter="url(#glow-emerald)"
-                animate={{ cx: [80, 140, 200], cy: [180, 240, 280], opacity: [0, 1, 0] }}
-                transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut", delay: 0.8 }}
+
+              {/* Signalling Flow Paths */}
+              {/* Receptor → PRKAA1 (Target 1) */}
+              <motion.path
+                d="M 250,325 Q 180,335 160,370"
+                stroke="#6366f1"
+                strokeWidth="1.5"
+                strokeDasharray="4 2"
+                fill="none"
+                animate={{ strokeDashoffset: [0, -12] }}
+                transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
               />
-              {/* PRKAA1 → Pathway */}
-              <motion.circle r="3" fill="#ec4899" filter="url(#glow-brand)"
-                animate={{ cx: [200, 265, 330], cy: [110, 122, 140], opacity: [0, 1, 0] }}
-                transition={{ repeat: Infinity, duration: 2.5, ease: "easeInOut", delay: 1.5 }}
+              {/* Receptor → SIRT1 (Target 2) */}
+              <motion.path
+                d="M 250,325 L 250,370"
+                stroke="#10b981"
+                strokeWidth="1.5"
+                strokeDasharray="4 2"
+                fill="none"
+                animate={{ strokeDashoffset: [0, 12] }}
+                transition={{ repeat: Infinity, duration: 2.5, ease: "linear" }}
               />
-              {/* SIRT1 → Diabetes */}
-              <motion.circle r="2.5" fill="#fbbf24"
-                animate={{ cx: [200, 265, 330], cy: [280, 268, 250], opacity: [0, 1, 0] }}
-                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut", delay: 2 }}
+              {/* Receptor → mTORC1 (Feedback Target) */}
+              <motion.path
+                d="M 250,325 Q 320,335 340,370"
+                stroke="#06b6d4"
+                strokeWidth="1.5"
+                strokeDasharray="4 2"
+                fill="none"
+                animate={{ strokeDashoffset: [0, -12] }}
+                transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
               />
-              {/* Secondary orbiting particle */}
-              <motion.circle r="2" fill="#6366f1" filter="url(#glow-brand)" opacity="0.7"
-                animate={{ cx: [200, 280, 330, 280, 200], cy: [200, 130, 200, 270, 200] }}
-                transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
+
+              {/* Phosphorylation cascade dynamic packets */}
+              <motion.circle r="3.5" fill="#6366f1" filter="url(#sci-glow-cyan)"
+                animate={{ cx: [250, 180, 160], cy: [325, 335, 370], opacity: [0, 1, 0] }}
+                transition={{ repeat: Infinity, duration: 4.5, delay: 2, ease: "easeInOut" }}
               />
+              <motion.circle r="3.5" fill="#10b981" filter="url(#sci-glow-emerald)"
+                animate={{ cx: [250, 250, 250], cy: [325, 345, 370], opacity: [0, 1, 0] }}
+                transition={{ repeat: Infinity, duration: 4, delay: 2.5, ease: "easeInOut" }}
+              />
+
+              {/* ── KINASE TARGET NODES ── */}
+              {/* PRKAA1 Node */}
+              <g transform="translate(160, 375)">
+                <motion.circle
+                  cx="0"
+                  cy="0"
+                  r="13"
+                  fill="#1e1b4b"
+                  stroke="#6366f1"
+                  strokeWidth="1.5"
+                  animate={{ r: [13, 14.5, 13] }}
+                  transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+                />
+                <text x="0" y="3" fill="#fff" fontSize="5.5" fontWeight="900" textAnchor="middle">AMPKα</text>
+                {/* Pulsing Phosphate Badge */}
+                <motion.g
+                  transform="translate(10, -10)"
+                  animate={{ rotate: 360 }}
+                  transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
+                >
+                  <circle cx="0" cy="0" r="5.5" fill="#eab308" filter="url(#sci-glow-amber)" stroke="#fff" strokeWidth="0.5" />
+                  <text x="0" y="2" fill="#0f172a" fontSize="5" fontWeight="950" textAnchor="middle">P</text>
+                </motion.g>
+              </g>
+
+              {/* SIRT1 Node */}
+              <g transform="translate(250, 375)">
+                <motion.circle
+                  cx="0"
+                  cy="0"
+                  r="13"
+                  fill="#022c22"
+                  stroke="#10b981"
+                  strokeWidth="1.5"
+                  animate={{ r: [13, 14.5, 13] }}
+                  transition={{ repeat: Infinity, duration: 3, ease: "easeInOut", delay: 0.5 }}
+                />
+                <text x="0" y="3" fill="#fff" fontSize="5.5" fontWeight="900" textAnchor="middle">SIRT1</text>
+                {/* Pulsing Phosphate Badge */}
+                <motion.g
+                  transform="translate(10, -10)"
+                  animate={{ rotate: -360 }}
+                  transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
+                >
+                  <circle cx="0" cy="0" r="5.5" fill="#eab308" filter="url(#sci-glow-amber)" stroke="#fff" strokeWidth="0.5" />
+                  <text x="0" y="2" fill="#0f172a" fontSize="5" fontWeight="950" textAnchor="middle">P</text>
+                </motion.g>
+              </g>
+
+              {/* mTORC1 Node */}
+              <g transform="translate(340, 375)">
+                <motion.circle
+                  cx="0"
+                  cy="0"
+                  r="13"
+                  fill="#083344"
+                  stroke="#06b6d4"
+                  strokeWidth="1.5"
+                  animate={{ r: [13, 14.5, 13] }}
+                  transition={{ repeat: Infinity, duration: 3, ease: "easeInOut", delay: 1 }}
+                />
+                <text x="0" y="3" fill="#fff" fontSize="5" fontWeight="900" textAnchor="middle">mTORC1</text>
+                {/* Dephosphorylation Inhibitor marker */}
+                <motion.g
+                  transform="translate(10, -10)"
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ repeat: Infinity, duration: 2.5 }}
+                >
+                  <circle cx="0" cy="0" r="5.5" fill="#ef4444" stroke="#fff" strokeWidth="0.5" />
+                  <text x="0" y="1.5" fill="#fff" fontSize="5.5" fontWeight="950" textAnchor="middle">⊣</text>
+                </motion.g>
+              </g>
+
+              {/* Downstream biological effect indicators */}
+              <path d="M 160,392 C 160,425 210,425 250,425" stroke="rgba(99,102,241,0.25)" strokeWidth="1" strokeDasharray="3 3" fill="none" />
+              <path d="M 250,392 L 250,425" stroke="rgba(16,185,129,0.25)" strokeWidth="1" strokeDasharray="3 3" fill="none" />
+              <path d="M 340,392 C 340,425 290,425 250,425" stroke="rgba(6,182,212,0.25)" strokeWidth="1" strokeDasharray="3 3" fill="none" />
+
+              <g transform="translate(250, 432)">
+                <rect x="-80" y="-8" width="160" height="15" rx="3.5" fill="rgba(15,23,42,0.9)" stroke="rgba(255,255,255,0.06)" strokeWidth="0.8" />
+                <motion.text
+                  x="0"
+                  y="2.5"
+                  fill="#cbd5e1"
+                  fontSize="5.5"
+                  fontWeight="900"
+                  letterSpacing="1"
+                  textAnchor="middle"
+                  animate={{ opacity: [0.5, 1, 0.5] }}
+                  transition={{ repeat: Infinity, duration: 3 }}
+                >
+                  BIOLOGICAL OUTCOME: METABOLIC HOMEOSTASIS
+                </motion.text>
+              </g>
             </svg>
+
+            {/* ─────────────────────────────────────────────────────────────
+                PART 4: SCIENTIFIC TELEMETRY CONSOLE OVERLAY PANEL
+                ───────────────────────────────────────────────────────────── */}
+            <div className="w-full mt-4 bg-slate-900/90 border border-white/5 rounded-2xl p-4 font-mono text-[9px] sm:text-[10px] text-slate-400 space-y-2.5 relative select-none">
+              <div className="flex justify-between items-center border-b border-white/5 pb-2">
+                <span className="text-slate-500 font-bold uppercase tracking-wider">Ligand Docking Scores</span>
+                <span className="bg-brand/10 text-brand px-2 py-0.5 rounded text-[8px] font-black uppercase">Active Cycle</span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 leading-relaxed">
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-semibold">Affinity (ΔG):</span>
+                  <motion.span
+                    className="text-emerald-400 font-black"
+                    animate={{ opacity: [0.7, 1, 0.7] }}
+                    transition={{ repeat: Infinity, duration: 4 }}
+                  >
+                    -9.42 kcal/mol
+                  </motion.span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-semibold">K_d Value:</span>
+                  <span className="text-cyan-400 font-black">1.48e-8 M</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-semibold">RMSD Score:</span>
+                  <span className="text-emerald-400 font-bold">0.72 Å (Pass)</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-semibold">Binding Sites:</span>
+                  <span className="text-slate-300 font-bold">3 H-Bonds</span>
+                </div>
+              </div>
+              
+              <div className="pt-2 border-t border-white/5 flex items-center gap-2">
+                <span className="text-slate-500 font-bold uppercase tracking-widest text-[8px] shrink-0">Sequence Alignment:</span>
+                <div className="w-full bg-slate-950/80 rounded border border-white/5 px-2 py-1 overflow-hidden relative h-[18px]">
+                  <motion.div
+                    className="absolute text-brand font-black tracking-widest text-[8px] whitespace-nowrap"
+                    animate={{ x: [180, -180] }}
+                    transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
+                  >
+                    MET-GLY-SER-HIS-GLU-ASP-TYR-LEU-VAL-ALA-THR-LYS-PRKAA1-ALIGN-99.8%
+                  </motion.div>
+                </div>
+              </div>
+            </div>
           </motion.div>
         </div>
 
