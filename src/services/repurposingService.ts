@@ -6,11 +6,15 @@ export interface RepurposingOpportunity {
   mode: 'live_graph' | 'biomedical_sandbox';
   scores: {
     pathway_similarity: number;
+    pathway_p_value?: number;
     target_overlap: number;
     ppi_similarity: number;
+    ppi_proximity_z_score?: number;
+    ppi_proximity_p_value?: number;
     disease_proximity: number;
     literature_similarity: number;
     mechanism_overlap: number;
+    mechanism_consistency_index?: number;
   };
   weights: Record<string, number>;
   composite_score: number;

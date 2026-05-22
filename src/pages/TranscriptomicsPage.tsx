@@ -14,6 +14,22 @@ import {
   RankedTherapeuticCandidate
 } from '../services/transcriptomicsService';
 
+function formatPValue(p: number | undefined): string {
+  if (p === undefined || p === null) return 'N/A';
+  if (p <= 0) return 'p < 10⁻¹⁰';
+  if (p >= 0.05) return `p = ${p.toFixed(3)}`;
+  if (p < 0.0001) {
+    const exp = Math.floor(Math.log10(p));
+    const base = p / Math.pow(10, exp);
+    const supChars: Record<string, string> = {
+      '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+    };
+    const expStr = exp.toString().split('').map(c => supChars[c] || c).join('');
+    return `p = ${base.toFixed(2)} × 10${expStr}`;
+  }
+  return `p = ${p.toFixed(4)}`;
+}
+
 export default function TranscriptomicsPage() {
   const [activeTab, setActiveTab] = useState<'evaluate' | 'prioritize' | 'upload'>('evaluate');
   const [loading, setLoading] = useState(false);
@@ -411,6 +427,7 @@ export default function TranscriptomicsPage() {
                           size={135}
                           strokeWidth={11}
                           color="indigo" 
+                          pValue={evalResult.reversal_p_value}
                         />
                       </div>
                       <div className="bg-[#0b0d10]/70 border border-white/5 rounded-2xl p-6.5 flex flex-col items-center justify-center text-center shadow-lg relative overflow-hidden">
@@ -452,9 +469,11 @@ export default function TranscriptomicsPage() {
                           <p className="text-base font-black text-white mt-1.5 leading-snug">
                             {evalResult.drug_name} reverses {evalResult.disease_name} transcriptomic expression signatures.
                           </p>
-                          <div className="flex gap-5 mt-3 text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                          <div className="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 bg-slate-950/40 p-3 rounded-lg border border-white/5">
                             <span>Verdict: <strong className="text-brand">{evalResult.scientific_interpretation.verdict}</strong></span>
                             <span>Maturity: <strong className="text-brand">{evalResult.scientific_interpretation.therapeutic_strength} Strength</strong></span>
+                            <span>Consensus p-val: <strong className="text-cyan-400">{formatPValue(evalResult.reversal_p_value)}</strong></span>
+                            <span>BH FDR: <strong className="text-purple-400">{(evalResult.false_discovery_rate !== undefined ? (evalResult.false_discovery_rate * 100).toFixed(1) + '%' : 'N/A')}</strong></span>
                           </div>
                         </div>
 

@@ -198,6 +198,22 @@ const PRESET_MODES = [
   }
 ];
 
+function formatPValue(p: number | undefined): string {
+  if (p === undefined || p === null) return 'N/A';
+  if (p <= 0) return 'p < 10⁻¹⁰';
+  if (p >= 0.05) return `p = ${p.toFixed(3)}`;
+  if (p < 0.0001) {
+    const exp = Math.floor(Math.log10(p));
+    const base = p / Math.pow(10, exp);
+    const supChars: Record<string, string> = {
+      '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+    };
+    const expStr = exp.toString().split('').map(c => supChars[c] || c).join('');
+    return `p = ${base.toFixed(2)} × 10${expStr}`;
+  }
+  return `p = ${p.toFixed(4)}`;
+}
+
 export default function RepurposeExplorer() {
   const [activeTab, setActiveTab] = useState<'scan' | 'eval'>('scan');
   
@@ -637,6 +653,34 @@ export default function RepurposeExplorer() {
                         <p className="text-[11px] text-slate-400 mt-2 leading-relaxed line-clamp-2">
                           Evaluated match linking protein interactions and pathway similarity matrices. Overlaps found in {opp.explainability.top_pathways.length} major signaling routes.
                         </p>
+
+                        {/* Scientific Parameters Grid */}
+                        <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[8.5px] bg-slate-900/60 rounded-lg p-2.5 border border-white/5 font-extrabold select-none">
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-500 uppercase tracking-wider">Fisher p-val</span>
+                            <span className="text-indigo-400 font-black">{formatPValue(opp.scores.pathway_p_value)}</span>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-500 uppercase tracking-wider">MCI Index</span>
+                            <span className="text-emerald-400 font-black">
+                              {opp.scores.mechanism_consistency_index !== undefined 
+                                ? `${(opp.scores.mechanism_consistency_index * 100).toFixed(0)}%` 
+                                : 'N/A'}
+                            </span>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-500 uppercase tracking-wider">PPI Prox</span>
+                            <span className="text-cyan-400 font-black">
+                              {opp.scores.ppi_proximity_z_score !== undefined 
+                                ? `Z = ${opp.scores.ppi_proximity_z_score.toFixed(1)}` 
+                                : 'N/A'}
+                            </span>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-500 uppercase tracking-wider">PPI p-val</span>
+                            <span className="text-cyan-400 font-black">{formatPValue(opp.scores.ppi_proximity_p_value)}</span>
+                          </div>
+                        </div>
                       </div>
 
                       {/* Score metrics dials */}
@@ -890,12 +934,52 @@ export default function RepurposeExplorer() {
 
                     {/* Progress velocity breakdown via BiomedicalMetricDial grids */}
                     <div className="grid grid-cols-3 gap-4 mt-6 border-t border-white/5 pt-5 select-none">
-                      <BiomedicalMetricDial value={evaluationResultA.scores.pathway_similarity} label="Pathway Sim" size={100} strokeWidth={7} color="indigo" />
-                      <BiomedicalMetricDial value={evaluationResultA.scores.target_overlap} label="Target Overlap" size={100} strokeWidth={7} color="rose" />
-                      <BiomedicalMetricDial value={evaluationResultA.scores.ppi_similarity} label="PPI Closeness" size={100} strokeWidth={7} color="cyan" />
-                      <BiomedicalMetricDial value={evaluationResultA.scores.disease_proximity} label="Disease Prox" size={100} strokeWidth={7} color="amber" />
-                      <BiomedicalMetricDial value={evaluationResultA.scores.literature_similarity} label="Lit Vector" size={100} strokeWidth={7} color="indigo" />
-                      <BiomedicalMetricDial value={evaluationResultA.scores.mechanism_overlap} label="Mech Sign" size={100} strokeWidth={7} color="emerald" />
+                      <BiomedicalMetricDial 
+                        value={evaluationResultA.scores.pathway_similarity} 
+                        label="Pathway Sim" 
+                        size={100} 
+                        strokeWidth={7} 
+                        color="indigo" 
+                        pValue={evaluationResultA.scores.pathway_p_value}
+                      />
+                      <BiomedicalMetricDial 
+                        value={evaluationResultA.scores.target_overlap} 
+                        label="Target Overlap" 
+                        size={100} 
+                        strokeWidth={7} 
+                        color="rose" 
+                      />
+                      <BiomedicalMetricDial 
+                        value={evaluationResultA.scores.ppi_similarity} 
+                        label="PPI Closeness" 
+                        size={100} 
+                        strokeWidth={7} 
+                        color="cyan" 
+                        zScore={evaluationResultA.scores.ppi_proximity_z_score}
+                        pValue={evaluationResultA.scores.ppi_proximity_p_value}
+                      />
+                      <BiomedicalMetricDial 
+                        value={evaluationResultA.scores.disease_proximity} 
+                        label="Disease Prox" 
+                        size={100} 
+                        strokeWidth={7} 
+                        color="amber" 
+                      />
+                      <BiomedicalMetricDial 
+                        value={evaluationResultA.scores.literature_similarity} 
+                        label="Lit Vector" 
+                        size={100} 
+                        strokeWidth={7} 
+                        color="indigo" 
+                      />
+                      <BiomedicalMetricDial 
+                        value={evaluationResultA.scores.mechanism_overlap} 
+                        label="Mech Sign" 
+                        size={100} 
+                        strokeWidth={7} 
+                        color="emerald" 
+                        mci={evaluationResultA.scores.mechanism_consistency_index}
+                      />
                     </div>
 
                     {/* Confidence & Evidence Metrics bar */}
@@ -956,12 +1040,52 @@ export default function RepurposeExplorer() {
 
                       {/* Progress velocity breakdown via BiomedicalMetricDial grids */}
                       <div className="grid grid-cols-3 gap-4 mt-6 border-t border-white/5 pt-5 select-none">
-                        <BiomedicalMetricDial value={evaluationResultB.scores.pathway_similarity} label="Pathway Sim" size={100} strokeWidth={7} color="indigo" />
-                        <BiomedicalMetricDial value={evaluationResultB.scores.target_overlap} label="Target Overlap" size={100} strokeWidth={7} color="rose" />
-                        <BiomedicalMetricDial value={evaluationResultB.scores.ppi_similarity} label="PPI Closeness" size={100} strokeWidth={7} color="cyan" />
-                        <BiomedicalMetricDial value={evaluationResultB.scores.disease_proximity} label="Disease Prox" size={100} strokeWidth={7} color="amber" />
-                        <BiomedicalMetricDial value={evaluationResultB.scores.literature_similarity} label="Lit Vector" size={100} strokeWidth={7} color="indigo" />
-                        <BiomedicalMetricDial value={evaluationResultB.scores.mechanism_overlap} label="Mech Sign" size={100} strokeWidth={7} color="emerald" />
+                        <BiomedicalMetricDial 
+                          value={evaluationResultB.scores.pathway_similarity} 
+                          label="Pathway Sim" 
+                          size={100} 
+                          strokeWidth={7} 
+                          color="indigo" 
+                          pValue={evaluationResultB.scores.pathway_p_value}
+                        />
+                        <BiomedicalMetricDial 
+                          value={evaluationResultB.scores.target_overlap} 
+                          label="Target Overlap" 
+                          size={100} 
+                          strokeWidth={7} 
+                          color="rose" 
+                        />
+                        <BiomedicalMetricDial 
+                          value={evaluationResultB.scores.ppi_similarity} 
+                          label="PPI Closeness" 
+                          size={100} 
+                          strokeWidth={7} 
+                          color="cyan" 
+                          zScore={evaluationResultB.scores.ppi_proximity_z_score}
+                          pValue={evaluationResultB.scores.ppi_proximity_p_value}
+                        />
+                        <BiomedicalMetricDial 
+                          value={evaluationResultB.scores.disease_proximity} 
+                          label="Disease Prox" 
+                          size={100} 
+                          strokeWidth={7} 
+                          color="amber" 
+                        />
+                        <BiomedicalMetricDial 
+                          value={evaluationResultB.scores.literature_similarity} 
+                          label="Lit Vector" 
+                          size={100} 
+                          strokeWidth={7} 
+                          color="indigo" 
+                        />
+                        <BiomedicalMetricDial 
+                          value={evaluationResultB.scores.mechanism_overlap} 
+                          label="Mech Sign" 
+                          size={100} 
+                          strokeWidth={7} 
+                          color="emerald" 
+                          mci={evaluationResultB.scores.mechanism_consistency_index}
+                        />
                       </div>
 
                       {/* Confidence & Evidence Metrics bar */}

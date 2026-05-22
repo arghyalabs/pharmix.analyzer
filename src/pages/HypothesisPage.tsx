@@ -15,6 +15,161 @@ import BiomedicalMetricDial from '../components/BiomedicalMetricDial';
 import ContradictionAlert from '../components/ContradictionAlert';
 import ScientificCard from '../components/ScientificCard';
 
+// Scientific Markdown Parsing Utilities for Publication-Grade Explainability
+const renderInlineElements = (text: string): React.ReactNode[] => {
+  // Split by inline code: `
+  const codeParts = text.split('`');
+  return codeParts.flatMap((codePart, codeIdx) => {
+    const isCode = codeIdx % 2 === 1;
+    if (isCode) {
+      return [
+        <code key={`code-${codeIdx}`} className="font-mono text-xs text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20 mx-0.5">
+          {codePart}
+        </code>
+      ];
+    }
+    
+    // Split by bold: **
+    const boldParts = codePart.split('**');
+    return boldParts.map((boldPart, boldIdx) => {
+      const isBold = boldIdx % 2 === 1;
+      if (isBold) {
+        return (
+          <strong key={`bold-${codeIdx}-${boldIdx}`} className="text-white font-extrabold tracking-wide">
+            {boldPart}
+          </strong>
+        );
+      }
+      return boldPart;
+    });
+  });
+};
+
+const renderScientificExplanation = (text: string): React.ReactNode => {
+  if (!text) return null;
+
+  // Split by block math $$
+  const blocks = text.split('$$');
+  
+  return (
+    <div className="space-y-4">
+      {blocks.map((block, blockIdx) => {
+        const isMath = blockIdx % 2 === 1;
+        
+        if (isMath) {
+          // Render Math Equation
+          if (block.includes('Chain Sign') || block.includes('Chain') || block.includes('\\to')) {
+            return (
+              <div key={`math-${blockIdx}`} className="my-6 p-6 rounded-2xl bg-[#090b0e]/80 border border-white/5 flex flex-wrap items-center justify-center gap-3 font-mono text-sm md:text-base text-slate-200 shadow-inner shadow-black/50 backdrop-blur-md relative overflow-hidden group">
+                <div className="absolute inset-0 bg-gradient-to-r from-brand/5 via-indigo-500/5 to-purple-500/5 opacity-30 pointer-events-none" />
+                <div className="flex items-center gap-2 flex-wrap justify-center relative z-10">
+                  <span className="text-indigo-400 font-black tracking-wider bg-indigo-500/10 px-3 py-1 rounded-lg border border-indigo-500/20">Chain Sign</span>
+                  <span className="text-slate-500 font-black">=</span>
+                  <span className="text-slate-400 font-black">(</span>
+                  <span className="text-emerald-400 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">Drug</span>
+                  <span className="text-emerald-400 font-bold mx-0.5">→</span>
+                  <span className="text-slate-300 font-bold bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">Target</span>
+                  <span className="text-slate-400 font-black">)</span>
+                  <span className="text-amber-500 font-black mx-1">×</span>
+                  <span className="text-slate-400 font-black">(</span>
+                  <span className="text-slate-300 font-bold bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">Target</span>
+                  <span className="text-brand font-bold mx-0.5">→</span>
+                  <span className="text-cyan-400 font-bold bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-500/20">Pathway</span>
+                  <span className="text-slate-400 font-black">)</span>
+                  <span className="text-amber-500 font-black mx-1">×</span>
+                  <span className="text-slate-400 font-black">(</span>
+                  <span className="text-cyan-400 font-bold bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-500/20">Pathway</span>
+                  <span className="text-rose-400 font-bold mx-0.5">→</span>
+                  <span className="text-rose-400 font-bold bg-rose-500/10 px-2.5 py-1 rounded-lg border border-rose-500/20">Disease</span>
+                  <span className="text-slate-400 font-black">)</span>
+                </div>
+              </div>
+            );
+          }
+
+          const cleanedMath = block
+            .replace(/\\text\{([^}]+)\}/g, '$1')
+            .replace(/\\to/g, ' → ')
+            .replace(/\\times/g, ' × ')
+            .trim();
+
+          return (
+            <div key={`math-${blockIdx}`} className="my-6 p-6 rounded-2xl bg-[#090b0e]/80 border border-white/5 flex items-center justify-center font-mono text-sm md:text-base text-slate-200 shadow-inner backdrop-blur-md">
+              <span className="text-indigo-300 font-extrabold tracking-wide">{cleanedMath}</span>
+            </div>
+          );
+        }
+
+        // Render standard markdown lines
+        const lines = block.split('\n');
+        return (
+          <div key={`text-block-${blockIdx}`} className="space-y-3">
+            {lines.map((line, lineIdx) => {
+              const trimmed = line.trim();
+              if (!trimmed) return null;
+
+              // Headers
+              if (trimmed.startsWith('### ')) {
+                return (
+                  <h4 key={lineIdx} className="text-xs md:text-sm font-black text-brand uppercase tracking-widest mt-6 mb-2">
+                    {renderInlineElements(trimmed.substring(4))}
+                  </h4>
+                );
+              }
+              if (trimmed.startsWith('## ')) {
+                return (
+                  <h3 key={lineIdx} className="text-sm md:text-base font-black text-white uppercase tracking-wider mt-8 mb-4 border-b border-white/5 pb-2 flex items-center gap-2">
+                    {renderInlineElements(trimmed.substring(3))}
+                  </h3>
+                );
+              }
+              if (trimmed.startsWith('# ')) {
+                return (
+                  <h2 key={lineIdx} className="text-lg md:text-xl font-black text-white tracking-tight mt-6 mb-4 bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent pb-3 border-b border-white/10">
+                    {renderInlineElements(trimmed.substring(2))}
+                  </h2>
+                );
+              }
+
+              // Dividers
+              if (trimmed === '---') {
+                return <hr key={lineIdx} className="border-t border-white/5 my-6" />;
+              }
+
+              // List Items
+              if (trimmed.startsWith('- ')) {
+                const content = trimmed.substring(2);
+                if (content.startsWith('`[ ]`')) {
+                  const mainContent = content.substring(5).trim();
+                  return (
+                    <div key={lineIdx} className="flex items-start gap-2.5 text-slate-300 font-semibold text-sm leading-relaxed my-2 pl-4">
+                      <span className="w-4 h-4 rounded border border-white/20 flex-shrink-0 flex items-center justify-center mt-1 bg-white/2"></span>
+                      <span className="flex-1">{renderInlineElements(mainContent)}</span>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={lineIdx} className="flex items-start gap-2.5 text-slate-300 font-semibold text-sm leading-relaxed my-2 pl-4">
+                    <span className="text-indigo-400 font-bold text-sm mt-0.5 flex-shrink-0">•</span>
+                    <span className="flex-1">{renderInlineElements(content)}</span>
+                  </div>
+                );
+              }
+
+              // Regular Paragraph
+              return (
+                <p key={lineIdx} className="text-sm md:text-base text-slate-300 font-semibold leading-relaxed my-3 font-sans">
+                  {renderInlineElements(line)}
+                </p>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 export default function HypothesisPage() {
   const [drug, setDrug] = useState('');
   const [disease, setDisease] = useState('');
@@ -415,10 +570,8 @@ export default function HypothesisPage() {
 
                 {/* Mechanistic Hypothesis Narrative */}
                 <ScientificCard title="Synthesized Mechanistic Rationale" subtitle="Explainable AI Summary of biological pathways and evidence chains" type="default">
-                  <div className="space-y-4 text-slate-300 text-base leading-relaxed">
-                    <p className="whitespace-pre-line bg-[#07090c]/50 p-6 border border-white/5 rounded-xl font-mono leading-relaxed text-base text-slate-300 font-medium">
-                      {result.explanation}
-                    </p>
+                  <div className="bg-[#07090c]/50 p-6 border border-white/5 rounded-xl text-slate-300 leading-relaxed">
+                    {renderScientificExplanation(result.explanation)}
                   </div>
                 </ScientificCard>
 

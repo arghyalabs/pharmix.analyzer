@@ -8,6 +8,7 @@ export interface SingleEvaluation {
   scores: {
     cosine_reversal_score: number;
     enrichment_reversal_score: number;
+    enrichment_p_value?: number;
     pathway_correction_score: number;
     literature_support_score: number;
     composite_reversal_score: number;
@@ -30,6 +31,8 @@ export interface TranscriptomicReversalResult {
   consensus_reversal_score: number;
   consistency_index: number;
   signatures_evaluated_count: number;
+  false_discovery_rate?: number;
+  reversal_p_value?: number;
   tissue_cell_filters: {
     tissue: string | null;
     cell_line: string | null;

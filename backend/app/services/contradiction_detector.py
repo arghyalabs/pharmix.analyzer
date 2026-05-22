@@ -135,6 +135,68 @@ class ContradictionDetector:
         return contradictions
 
     @classmethod
+    def calculate_disagreement_index(cls, paper_relationships: List[PaperRelationship]) -> Dict[str, float]:
+        """
+        Calculate the Disagreement Index (DI) for each unique target concept in the relationships list.
+        Uses publication tier weighting and extraction confidence.
+        Formula:
+          DI = (4 * S_pos * S_neg) / (S_pos + S_neg)^2
+        where S_pos is the sum of weighted confidence scores of positive assertions,
+        and S_neg is the sum of weighted confidence scores of negative assertions.
+        
+        Returns:
+          Dict[str, float]: Mapping from concept_id to its Disagreement Index [0.0, 1.0].
+        """
+        target_assertions = {}  # concept_id -> {"positive": [], "negative": []}
+        
+        for pr in paper_relationships:
+            rel = pr.relationship
+            target_id = rel.target_id
+            if not target_id:
+                continue
+                
+            polarity = cls.get_verb_polarity(rel.action_verb)
+            if polarity not in ["positive", "negative"]:
+                continue
+                
+            if target_id not in target_assertions:
+                target_assertions[target_id] = {"positive": [], "negative": []}
+                
+            # Assign publication tier weight based on title keywords
+            title_lower = pr.paper_title.lower()
+            tier_weight = 0.5  # Default weight
+            
+            # Clinical Trial / RCT keywords
+            if any(k in title_lower for k in ["clinical trial", "phase", "rct", "randomized", "randomised", "double-blind", "patient"]):
+                tier_weight = 1.0
+            # In Vivo / Animal study keywords
+            elif any(k in title_lower for k in ["in vivo", "mouse", "mice", "rat", "rats", "murine", "animal", "preclinical"]):
+                tier_weight = 0.8
+            # In Vitro / Cell line study keywords
+            elif any(k in title_lower for k in ["in vitro", "cell line", "culture", "assay", "caco-2", "hepg2"]):
+                tier_weight = 0.6
+            # In Silico / Preprint keywords
+            elif any(k in title_lower for k in ["in silico", "computational", "bioinformatics", "docking", "biorxiv", "medrxiv"]):
+                tier_weight = 0.4
+                
+            # Weighted confidence = tier_weight * extraction_confidence
+            weighted_conf = tier_weight * rel.confidence
+            target_assertions[target_id][polarity].append(weighted_conf)
+            
+        disagreement_indices = {}
+        for target_id, assertion_sets in target_assertions.items():
+            s_pos = sum(assertion_sets["positive"])
+            s_neg = sum(assertion_sets["negative"])
+            
+            if s_pos == 0.0 or s_neg == 0.0:
+                disagreement_indices[target_id] = 0.0
+            else:
+                di = (4.0 * s_pos * s_neg) / ((s_pos + s_neg) ** 2)
+                disagreement_indices[target_id] = round(di, 3)
+                
+        return disagreement_indices
+
+    @classmethod
     def calculate_evidence_confidence(cls, paper: ScientificPaper, nlp_confidence: float, uncertainty_rating: str = "Low") -> float:
         """
         Linguistic & study design evidence scoring formula.

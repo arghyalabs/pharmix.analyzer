@@ -3,7 +3,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { 
   Activity, Cpu, Compass, Layers, Search, Share2, BookOpen, Network, FileText, 
-  Terminal, ShieldAlert, CheckCircle, Database
+  Terminal, ShieldAlert, CheckCircle, Database, Home
 } from 'lucide-react';
 import { fetchGraphStatus } from '../services/geminiService';
 import CommandPalette from '../components/CommandPalette';
@@ -49,6 +49,7 @@ export default function DashboardLayout() {
   }, []);
 
   const navItems = [
+    { path: '/', label: 'Portal Home', icon: Home },
     { path: '/dashboard', label: 'Dashboard', icon: Cpu },
     { path: '/analyzer', label: 'Drug Analyzer', icon: Activity },
     { path: '/repurpose', label: 'Repurpose Explorer', icon: Compass },
@@ -65,10 +66,44 @@ export default function DashboardLayout() {
       {/* ── Left Sidebar Navigation ── */}
       <aside className="w-64 border-r border-white/5 flex flex-col bg-[#0f1720]/50 backdrop-blur-md z-20 relative">
         {/* Brand Header */}
-        <div className="p-6 border-b border-white/5 flex items-center justify-between">
+        <div 
+          onClick={() => navigate('/')}
+          className="p-6 border-b border-white/5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.98] transition-all"
+          title="Back to Landing Portal"
+        >
           <div className="flex items-center gap-3">
-            <div className="bg-brand/10 p-2.5 rounded-lg text-brand border border-brand/20 shadow-inner">
-              <Activity size={20} />
+            <div className="bg-brand/10 p-2 rounded-lg text-brand border border-brand/20 shadow-[0_0_15px_rgba(99,102,241,0.15)] transition-transform hover:scale-105 hover:shadow-[0_0_20px_rgba(99,102,241,0.3)]">
+              <svg 
+                width="20" 
+                height="20" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2.5" 
+                strokeLinecap="round" 
+                strokeLinejoin="round"
+                className="animate-pulse"
+              >
+                <path d="M4.5 8.5c0 0 4-5 7.5-5s7.5 5 7.5 5" stroke="url(#layoutLogoGrad1)" strokeWidth="2.5" />
+                <path d="M4.5 15.5c0 0 4 5 7.5 5s7.5-5 7.5-5" stroke="url(#layoutLogoGrad2)" strokeWidth="2.5" />
+                <line x1="7.5" y1="6" x2="7.5" y2="18" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1" strokeDasharray="1.5 1.5" />
+                <line x1="12" y1="3.5" x2="12" y2="20.5" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.5" />
+                <line x1="16.5" y1="6" x2="16.5" y2="18" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1" strokeDasharray="1.5 1.5" />
+                <circle cx="12" cy="3.5" r="2" fill="#10b981" stroke="currentColor" strokeWidth="0.75" />
+                <circle cx="12" cy="20.5" r="2" fill="#f43f5e" stroke="currentColor" strokeWidth="0.75" />
+                <circle cx="7.5" cy="12" r="1.5" fill="#6366f1" stroke="currentColor" strokeWidth="0.5" />
+                <circle cx="16.5" cy="12" r="1.5" fill="#06b6d4" stroke="currentColor" strokeWidth="0.5" />
+                <defs>
+                  <linearGradient id="layoutLogoGrad1" x1="4.5" y1="3.5" x2="19.5" y2="8.5">
+                    <stop offset="0%" stopColor="#6366f1" />
+                    <stop offset="100%" stopColor="#10b981" />
+                  </linearGradient>
+                  <linearGradient id="layoutLogoGrad2" x1="4.5" y1="20.5" x2="19.5" y2="15.5">
+                    <stop offset="0%" stopColor="#f43f5e" />
+                    <stop offset="100%" stopColor="#6366f1" />
+                  </linearGradient>
+                </defs>
+              </svg>
             </div>
             <div>
               <h1 className="font-extrabold text-white tracking-tight text-base uppercase">
