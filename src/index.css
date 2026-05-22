@@ -7,11 +7,21 @@
   --color-target: #10b981; /* Emerald 500 */
   --color-pathway: #f59e0b; /* Amber 500 */
   --color-disease: #f43f5e; /* Rose 500 */
+
+  /* Sidebar Dimension Variables */
+  --sidebar-width-expanded: 260px;
+  --sidebar-width-collapsed: 80px;
+
+  /* Scientific Typography Hierarchy Scales */
+  --font-size-nano: 10px;
+  --font-size-micro: 11px;
+  --font-size-tiny: 12px;
+  --font-size-standard: 15px;
 }
 
 @layer base {
   html {
-    font-size: 15px;
+    font-size: var(--font-size-standard);
   }
   body {
     @apply bg-[#0f1115] text-[#e2e8f0] antialiased selection:bg-brand selection:text-white text-base font-medium;

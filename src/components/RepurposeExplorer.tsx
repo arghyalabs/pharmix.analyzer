@@ -1953,8 +1953,19 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
       .force('link', d3.forceLink<GraphNode, GraphLink>(links).id(d => d.id).distance(120))
       .force('charge', d3.forceManyBody().strength(-150))
       .force('collide', d3.forceCollide<GraphNode>().radius(d => d.category === 'drug' || d.category === 'disease' || d.category === 'comparisonDrug' ? 45 : 35))
-      .force('center', d3.forceCenter(activeWidth / 2, activeHeight / 2))
-      .on('tick', ticked);
+      .force('center', d3.forceCenter(activeWidth / 2, activeHeight / 2));
+
+    // Pre-calculate positions synchronously to prevent main thread blocking during load
+    simulation.stop();
+    for (let i = 0; i < 120; ++i) {
+      simulation.tick();
+    }
+
+    // Position elements initially to pre-settled state
+    ticked();
+
+    // Re-bind tick listener for subsequent user drag interactions
+    simulation.on('tick', ticked);
 
     // Render visual links (edges)
     const link = svg.append('g')
