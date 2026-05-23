@@ -378,7 +378,41 @@ class VectorSearchService:
         """Initializes SQLite store, loads records, and builds FAISS index."""
         if not cls._is_initialized:
             cls._store = SQLiteVectorStore(db_path)
-            cls._rebuild_index()
+            
+            # Load metadata records first (needed in RAM for 1:1 positional indexing)
+            records = cls._store.load_all_records()
+            cls._metadata_cache = records
+
+            # Determine vector dimension
+            dim = 768
+            if records and records[0].get("vector"):
+                dim = len(records[0]["vector"])
+
+            cls._faiss_index = FAISSVectorIndex(dimension=dim)
+            
+            # Attempt to load FAISS index from disk for speed optimization
+            loaded = False
+            if cls._faiss_index.is_available and os.path.exists(cls._faiss_index_path) and records:
+                try:
+                    loaded = cls._faiss_index.load(cls._faiss_index_path)
+                    # Verify total vectors match total metadata cache records to ensure consistency
+                    if loaded and cls._faiss_index.total_vectors == len(records):
+                        logger.info(f"[Vector Search Engine] FAISS index successfully loaded from disk cache ({cls._faiss_index.total_vectors} vectors)")
+                    else:
+                        if loaded:
+                            logger.warning(
+                                f"[Vector Search Engine] FAISS index disk mismatch: total vectors={cls._faiss_index.total_vectors} "
+                                f"vs SQLite records={len(records)}. Rebuilding..."
+                            )
+                        loaded = False
+                except Exception as e:
+                    logger.error(f"[Vector Search Engine] Error loading FAISS index: {str(e)}")
+                    loaded = False
+
+            # Fallback to rebuild if not loaded or vector mismatch
+            if not loaded:
+                cls._rebuild_index()
+
             cls._is_initialized = True
             
             # Pre-seed if the index is empty
@@ -407,6 +441,12 @@ class VectorSearchService:
             if cls._faiss_index.is_available:
                 indexed_count = cls._faiss_index.build_from_records(records)
                 logger.info(f"[Vector Search Engine] FAISS index built: {indexed_count} vectors (dim={dim})")
+                # Save the FAISS index to disk for persistent caching optimization!
+                if indexed_count > 0:
+                    try:
+                        cls._faiss_index.save(cls._faiss_index_path)
+                    except Exception as e:
+                        logger.error(f"[Vector Search Engine Warning] Failed to save FAISS index: {str(e)}")
             else:
                 logger.info(f"[Vector Search Engine] Brute-force fallback active: {len(records)} records in RAM cache")
 
