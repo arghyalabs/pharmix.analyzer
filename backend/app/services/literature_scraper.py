@@ -312,7 +312,7 @@ class LiteratureScraper:
         return mock_data[:limit]
 
     @classmethod
-    async def scrape_all(cls, query: str, limit: int = 5) -> List[ScientificPaper]:
+    async def scrape_all(cls, query: str, limit: int = 5, days: int = 3) -> List[ScientificPaper]:
         """
         Ingest scientific papers concurrently from all three sources.
         Checks for OFFLINE_MODE env configuration.
@@ -323,11 +323,11 @@ class LiteratureScraper:
             logger.info(f"[Offline-First Scraper] Reading query '{query}' from local offline cache.")
             return await cls._fetch_offline_cache(query, limit=limit)
 
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=5) as client:
             tasks = [
                 cls.fetch_pubmed(client, query, limit=limit),
-                cls.fetch_biorxiv_medrxiv(client, query, server="biorxiv", limit=limit),
-                cls.fetch_biorxiv_medrxiv(client, query, server="medrxiv", limit=limit)
+                cls.fetch_biorxiv_medrxiv(client, query, server="biorxiv", days=days, limit=limit),
+                cls.fetch_biorxiv_medrxiv(client, query, server="medrxiv", days=days, limit=limit)
             ]
             
             results = await asyncio.gather(*tasks, return_exceptions=True)

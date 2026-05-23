@@ -191,7 +191,7 @@ async def background_pipeline_worker(task_id: str, query: str, limit: int):
     }
     task_cache.update_task_progress(task_id, 10, "Triggering online scrapers for PubMed and bioRxiv details...", "processing")
     try:
-        scraped_papers = await LiteratureScraper.scrape_all(query, limit=limit)
+        scraped_papers = await LiteratureScraper.scrape_all(query, limit=limit, days=60)
         if not scraped_papers:
             empty_res = {
                 "papers_fetched": 0,

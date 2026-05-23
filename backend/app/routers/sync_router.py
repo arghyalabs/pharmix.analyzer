@@ -75,7 +75,7 @@ async def run_deep_sync(task_id: str, query: str, sources: List[str]):
             )
             from backend.app.services.literature_scraper import LiteratureScraper
             try:
-                scraped_papers = await LiteratureScraper.scrape_all(query, limit=5)
+                scraped_papers = await LiteratureScraper.scrape_all(query, limit=5, days=60)
                 task_cache.update_task_progress(
                     task_id=task_id,
                     progress=40,
