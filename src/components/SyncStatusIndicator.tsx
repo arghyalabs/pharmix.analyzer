@@ -120,16 +120,18 @@ export default function SyncStatusIndicator({ compact = false, className = '' }:
 
           {/* Labels */}
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className={`text-[10px] font-black uppercase tracking-widest ${healthConfig.textColor}`}>
+            <div className="flex flex-col gap-1">
+              <span className={`text-[10px] font-black uppercase tracking-widest leading-none ${healthConfig.textColor}`}>
                 {healthConfig.label}
               </span>
-              <span className={`text-[8px] font-black px-1.5 py-0.5 rounded ${healthConfig.bgColor} ${healthConfig.textColor} border ${healthConfig.borderColor} uppercase tracking-widest`}>
-                {syncStatus.total_online_records} Online
-              </span>
-              <span className="text-[8px] font-black px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 uppercase tracking-widest">
-                {syncStatus.total_offline_records} Cached
-              </span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className={`text-[8px] font-black px-1.5 py-0.5 rounded ${healthConfig.bgColor} ${healthConfig.textColor} border ${healthConfig.borderColor} uppercase tracking-widest leading-none`}>
+                  {syncStatus.total_online_records} Online
+                </span>
+                <span className="text-[8px] font-black px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 uppercase tracking-widest leading-none">
+                  {syncStatus.total_offline_records} Cached
+                </span>
+              </div>
             </div>
           </div>
 
