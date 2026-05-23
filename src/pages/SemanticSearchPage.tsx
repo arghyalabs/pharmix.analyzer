@@ -5,6 +5,7 @@ import {
   HelpCircle, ChevronRight, CheckCircle, Database, BookOpen, Target, Sparkles
 } from 'lucide-react';
 import ScientificCard from '../components/ScientificCard';
+import DataSourceBadge from '../components/DataSourceBadge';
 import { 
   searchPapers, 
   searchTargets, 
@@ -385,9 +386,12 @@ export default function SemanticSearchPage() {
 
                         <div className="flex-1 min-w-0">
                           <div className="flex justify-between items-center">
-                            <span className="text-[13px] font-black text-slate-500 uppercase tracking-widest">
-                              ID: {res.entity_id}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[13px] font-black text-slate-500 uppercase tracking-widest">
+                                ID: {res.entity_id}
+                              </span>
+                              <DataSourceBadge source={(res as any).data_source || ((res.metadata as any)?.source && ['PubMed','bioRxiv','ClinicalTrials.gov','GEO','Europe PMC','CrossRef','Semantic Scholar'].includes((res.metadata as any).source) ? 'online_verified' : 'offline_cached')} compact />
+                            </div>
                             <span className="text-[13px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded uppercase tracking-widest">
                               Sim: {(res.similarity || res.score || 0).toFixed(3)}
                             </span>

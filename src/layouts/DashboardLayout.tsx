@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { fetchGraphStatus } from '../services/geminiService';
 import CommandPalette from '../components/CommandPalette';
+import SyncStatusIndicator from '../components/SyncStatusIndicator';
 
 export default function DashboardLayout() {
   const navigate = useNavigate();
@@ -188,6 +189,20 @@ export default function DashboardLayout() {
                 {dbStatus.message}
               </p>
             </motion.div>
+          )}
+        </div>
+
+        {/* Sync Health Indicator (Phase 3) */}
+        <div className={`mt-3 ${isCollapsed ? 'mx-auto px-2' : 'mx-4'}`}>
+          {isCollapsed ? (
+            <div 
+              className="w-11 h-11 mx-auto flex items-center justify-center bg-brand/5 border border-brand/15 rounded-xl"
+              title="Sync Status — expand sidebar for details"
+            >
+              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            </div>
+          ) : (
+            <SyncStatusIndicator compact={false} />
           )}
         </div>
 

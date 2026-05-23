@@ -33,6 +33,7 @@ from backend.app.routers.hypothesis_router import router as hypothesis_router
 from backend.app.routers.radar_router import router as radar_router
 from backend.app.routers.workspace_router import router as workspace_router
 from backend.app.routers.tasks_router import router as tasks_router
+from backend.app.routers.sync_router import router as sync_router
 
 
 
@@ -127,6 +128,7 @@ app.include_router(hypothesis_router, prefix="/api/hypothesis", tags=["Explainab
 app.include_router(radar_router, prefix="/api/radar", tags=["Research Radar"])
 app.include_router(workspace_router, prefix="/api/workspace", tags=["Collaborative Workspaces"])
 app.include_router(tasks_router, prefix="/api/tasks", tags=["Asynchronous Tasks"])
+app.include_router(sync_router, prefix="/api/v1/sync", tags=["Sync Status"])
 
 
 

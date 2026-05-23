@@ -119,6 +119,26 @@
   animation: fadeInUp 0.3s ease-out forwards;
 }
 
+/* ====== Phase 3: Validation Badge Animations ====== */
+@keyframes badgeShimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.badge-shimmer {
+  background-size: 200% auto;
+  animation: badgeShimmer 3s linear infinite;
+}
+
+@keyframes syncPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+}
+
+.sync-pulse-ring {
+  animation: syncPulse 2s ease-in-out infinite;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

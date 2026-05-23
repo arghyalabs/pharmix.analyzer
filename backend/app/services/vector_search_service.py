@@ -12,6 +12,12 @@ from backend.app.services.normalization_service import BiomedicalNormalizer
 
 logger = logging.getLogger(__name__)
 
+# ── Online-Verified Source Registry ───────────────────────────────────────
+ONLINE_VERIFIED_SOURCES = {
+    'PubMed', 'bioRxiv', 'ClinicalTrials.gov', 'GEO',
+    'Europe PMC', 'CrossRef', 'Semantic Scholar',
+}
+
 # ── FAISS availability probe ──────────────────────────────────────────────
 _HAS_FAISS = False
 _HAS_NUMPY = False
@@ -626,6 +632,10 @@ class VectorSearchService:
             # Composite Score calculation
             composite_score = (0.7 * scaled_sim) + (0.2 * recency_score) + (0.1 * evidence_score)
 
+            # Determine data source provenance badge
+            source_label = meta.get('source', '')
+            data_source = 'online_verified' if source_label in ONLINE_VERIFIED_SOURCES else 'offline_cached'
+
             ranked.append({
                 "entity_id": cand["entity_id"],
                 "entity_type": cand["entity_type"],
@@ -635,6 +645,7 @@ class VectorSearchService:
                 "recency_score": round(recency_score, 4),
                 "evidence_score": round(evidence_score, 4),
                 "composite_score": round(composite_score, 4),
+                "data_source": data_source,
                 "metadata": meta
             })
 
@@ -814,6 +825,14 @@ class VectorSearchService:
                     # Mathematical Intersection chain strength
                     chain_score = t["scaled_similarity"] * scaled_td * d["scaled_similarity"]
                     
+                    # Determine chain data_source from provenance sources
+                    target_source = t["metadata"].get("source", "PubMed")
+                    disease_source = d["metadata"].get("source", "MeSH")
+                    if target_source in ONLINE_VERIFIED_SOURCES or disease_source in ONLINE_VERIFIED_SOURCES:
+                        chain_data_source = 'online_verified'
+                    else:
+                        chain_data_source = 'offline_cached'
+
                     chains.append({
                         "query": query,
                         "intermediate_target": t["entity_id"],
@@ -824,9 +843,10 @@ class VectorSearchService:
                         "disease_description": d["text"],
                         "target_disease_correlation": round(target_disease_sim, 4),
                         "hidden_chain_score": round(chain_score, 4),
+                        "data_source": chain_data_source,
                         "provenance": {
-                            "source_targets": t["metadata"].get("source", "PubMed"),
-                            "source_diseases": d["metadata"].get("source", "MeSH"),
+                            "source_targets": target_source,
+                            "source_diseases": disease_source,
                             "model_used": t["metadata"].get("model_used", "SciBERT")
                         }
                     })

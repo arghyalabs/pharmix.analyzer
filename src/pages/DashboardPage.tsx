@@ -6,6 +6,8 @@ import {
   ArrowRight, ShieldCheck, RefreshCw, Cpu, Award, Zap
 } from 'lucide-react';
 import ScientificCard from '../components/ScientificCard';
+import DataSourceBadge from '../components/DataSourceBadge';
+import SyncStatusIndicator from '../components/SyncStatusIndicator';
 import { fetchTrendingMetrics, fetchRadarEvents, RadarEvent, TrendingMetrics } from '../services/radarService';
 import { fetchVectorDiagnostics, VectorDiagnostics } from '../services/vectorSearchService';
 
@@ -66,14 +68,17 @@ export default function DashboardPage() {
             Central Command & Scientific Surveillance Dashboard
           </p>
         </div>
-        <button
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="self-start md:self-auto h-11 px-5 border border-white/5 rounded-xl bg-[#0b0d10] hover:bg-white/5 text-xs font-black uppercase tracking-widest cursor-pointer text-slate-400 hover:text-white transition-all flex items-center gap-2.5"
-        >
-          <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
-          Refresh Stats
-        </button>
+        <div className="flex items-center gap-3">
+          <SyncStatusIndicator compact className="hidden md:block" />
+          <button
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="self-start md:self-auto h-11 px-5 border border-white/5 rounded-xl bg-[#0b0d10] hover:bg-white/5 text-xs font-black uppercase tracking-widest cursor-pointer text-slate-400 hover:text-white transition-all flex items-center gap-2.5"
+          >
+            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+            Refresh Stats
+          </button>
+        </div>
       </div>
 
       {loading ? (
