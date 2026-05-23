@@ -5,3 +5,5 @@ pydantic
 python-dotenv
 neo4j
 python-multipart
+numpy
+faiss-cpu

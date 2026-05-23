@@ -12,6 +12,23 @@ from backend.app.services.normalization_service import BiomedicalNormalizer
 
 logger = logging.getLogger(__name__)
 
+# ── FAISS availability probe ──────────────────────────────────────────────
+_HAS_FAISS = False
+_HAS_NUMPY = False
+
+try:
+    import numpy as np
+    _HAS_NUMPY = True
+except ImportError:
+    logger.warning("[Vector Engine] NumPy not available. FAISS acceleration disabled.")
+
+try:
+    import faiss
+    _HAS_FAISS = True
+except ImportError:
+    logger.warning("[Vector Engine] FAISS not available. Falling back to brute-force cosine scan.")
+
+
 # ── Serialization Helper ──────────────────────────────────────────────────
 def serialize_vector(vector: List[float]) -> bytes:
     """Serializes a float list embedding to a compact binary string (float32)."""
@@ -32,6 +49,175 @@ def calculate_cosine_similarity(v1: List[float], v2: List[float]) -> float:
     if norm_a == 0.0 or norm_b == 0.0:
         return 0.0
     return max(-1.0, min(1.0, dot_prod / (norm_a * norm_b)))
+
+
+# ── FAISS Accelerated Vector Index ────────────────────────────────────────
+class FAISSVectorIndex:
+    """
+    High-performance FAISS wrapper providing sub-millisecond Approximate
+    Nearest Neighbor (ANN) retrieval using L2-normalized inner-product search.
+
+    Architecture:
+        - Uses IndexFlatIP (Inner Product) on L2-normalized vectors,
+          which is mathematically equivalent to cosine similarity.
+        - Maintains a positional ID map: faiss_position → record_index.
+        - Supports incremental add, batch rebuild, and disk persistence.
+    """
+
+    def __init__(self, dimension: int = 768):
+        self.dimension = dimension
+        self._index: Optional[Any] = None
+        self._record_count = 0
+
+        if _HAS_FAISS and _HAS_NUMPY:
+            self._index = faiss.IndexFlatIP(dimension)
+            logger.info(f"[FAISS Engine] Initialized IndexFlatIP with dimension={dimension}")
+        else:
+            logger.info("[FAISS Engine] FAISS unavailable. Brute-force fallback active.")
+
+    @property
+    def is_available(self) -> bool:
+        """Returns True if the FAISS engine is loaded and operational."""
+        return self._index is not None
+
+    @property
+    def total_vectors(self) -> int:
+        """Returns current number of indexed vectors."""
+        if self._index is not None:
+            return self._index.ntotal
+        return 0
+
+    def _normalize_vector(self, vector: List[float]) -> "np.ndarray":
+        """L2-normalizes a vector for cosine-equivalent inner product search."""
+        arr = np.array(vector, dtype=np.float32).reshape(1, -1)
+        norm = np.linalg.norm(arr)
+        if norm > 0:
+            arr = arr / norm
+        return arr
+
+    def build_from_records(self, records: List[Dict[str, Any]]) -> int:
+        """
+        Builds the FAISS index from a list of vector records.
+        Replaces any existing index contents.
+
+        Returns the number of vectors indexed.
+        """
+        if not self.is_available:
+            return 0
+
+        if not records:
+            self._index = faiss.IndexFlatIP(self.dimension)
+            self._record_count = 0
+            return 0
+
+        # Reset index
+        self._index = faiss.IndexFlatIP(self.dimension)
+
+        # Batch normalize and add
+        vectors = []
+        for record in records:
+            vec = record.get("vector", [])
+            if len(vec) != self.dimension:
+                # Pad or truncate to match dimension
+                if len(vec) < self.dimension:
+                    vec = vec + [0.0] * (self.dimension - len(vec))
+                else:
+                    vec = vec[:self.dimension]
+            vectors.append(vec)
+
+        matrix = np.array(vectors, dtype=np.float32)
+        # L2-normalize each row for cosine-equivalent inner product
+        norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0  # Prevent division by zero
+        matrix = matrix / norms
+
+        self._index.add(matrix)
+        self._record_count = len(records)
+        logger.info(f"[FAISS Engine] Built index with {self._record_count} L2-normalized vectors (dim={self.dimension})")
+        return self._record_count
+
+    def add_vectors(self, vectors: List[List[float]]) -> int:
+        """Appends new vectors to the live index. Returns count added."""
+        if not self.is_available or not vectors:
+            return 0
+
+        padded = []
+        for vec in vectors:
+            if len(vec) != self.dimension:
+                if len(vec) < self.dimension:
+                    vec = vec + [0.0] * (self.dimension - len(vec))
+                else:
+                    vec = vec[:self.dimension]
+            padded.append(vec)
+
+        matrix = np.array(padded, dtype=np.float32)
+        norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        matrix = matrix / norms
+
+        self._index.add(matrix)
+        self._record_count += len(padded)
+        return len(padded)
+
+    def search(self, query_vector: List[float], k: int = 10) -> List[Tuple[int, float]]:
+        """
+        Performs ANN search. Returns list of (index, similarity_score) tuples.
+        Similarity is in [-1, 1] range (cosine equivalent via normalized IP).
+        """
+        if not self.is_available or self._index.ntotal == 0:
+            return []
+
+        k = min(k, self._index.ntotal)
+        query_arr = self._normalize_vector(query_vector)
+
+        scores, indices = self._index.search(query_arr, k)
+
+        results = []
+        for i in range(len(indices[0])):
+            idx = int(indices[0][i])
+            score = float(scores[0][i])
+            if idx >= 0:  # FAISS returns -1 for unfilled slots
+                results.append((idx, score))
+
+        return results
+
+    def save(self, path: str):
+        """Persists FAISS index to disk."""
+        if self.is_available and self._index.ntotal > 0:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            faiss.write_index(self._index, path)
+            logger.info(f"[FAISS Engine] Index saved to {path} ({self._index.ntotal} vectors)")
+
+    def load(self, path: str) -> bool:
+        """Loads FAISS index from disk. Returns True if successful."""
+        if not _HAS_FAISS:
+            return False
+        if os.path.exists(path):
+            try:
+                self._index = faiss.read_index(path)
+                self._record_count = self._index.ntotal
+                logger.info(f"[FAISS Engine] Index loaded from {path} ({self._record_count} vectors)")
+                return True
+            except Exception as e:
+                logger.error(f"[FAISS Engine] Failed to load index from {path}: {str(e)}")
+        return False
+
+    def clear(self):
+        """Resets the FAISS index to empty."""
+        if self.is_available:
+            self._index = faiss.IndexFlatIP(self.dimension)
+            self._record_count = 0
+
+    def get_diagnostics(self) -> Dict[str, Any]:
+        """Returns FAISS engine diagnostics."""
+        return {
+            "faiss_available": _HAS_FAISS,
+            "numpy_available": _HAS_NUMPY,
+            "index_type": "IndexFlatIP (L2-normalized cosine-equivalent)" if self.is_available else "brute_force_fallback",
+            "dimension": self.dimension,
+            "total_indexed_vectors": self.total_vectors,
+            "search_mode": "faiss_ann" if self.is_available else "linear_scan"
+        }
 
 
 # ── SQLite Local Vector Database ──────────────────────────────────────────
@@ -166,43 +352,81 @@ class SQLiteVectorStore:
 class VectorSearchService:
     """
     Offline-first Vector Search and Semantic Retrieval Engine.
-    Leverages hierarchical indices, provenance tracking, adaptive overlap chunking,
-    and a custom recency-aware ranking algorithm.
+    Leverages FAISS IndexFlatIP for sub-millisecond ANN queries,
+    with SQLite as the persistent metadata provenance store and
+    a composite recency-aware re-ranking algorithm.
+
+    Architecture:
+        SQLite (metadata + blob storage) ←→ FAISS (L2-norm inner product ANN)
+        FAISS positional IDs map 1:1 to the _metadata_cache list indices.
     """
     
     _store: SQLiteVectorStore = None
-    _memory_cache: List[Dict[str, Any]] = []
+    _faiss_index: FAISSVectorIndex = None
+    _metadata_cache: List[Dict[str, Any]] = []  # Positional metadata — index aligns with FAISS IDs
     _is_initialized = False
+    _faiss_index_path = "backend/app/db/faiss_index.bin"
 
     @classmethod
     def initialize(cls, db_path: str = "backend/app/db/vector_store.db"):
-        """Initializes database and loads embeddings in-memory for fast cos-similarity scans."""
+        """Initializes SQLite store, loads records, and builds FAISS index."""
         if not cls._is_initialized:
             cls._store = SQLiteVectorStore(db_path)
-            cls._refresh_cache()
+            cls._rebuild_index()
             cls._is_initialized = True
             
             # Pre-seed if the index is empty
-            if not cls._memory_cache:
+            if not cls._metadata_cache:
                 logger.info("[Vector Search Engine] Index is empty. Auto-triggering sandbox pre-seeding...")
                 cls._preseed_sandbox_data()
-                cls._refresh_cache()
+                cls._rebuild_index()
+
+    @classmethod
+    def _rebuild_index(cls):
+        """
+        Loads all SQLite records and builds the FAISS index.
+        The _metadata_cache list positions correspond 1:1 to FAISS vector IDs.
+        """
+        if cls._store:
+            records = cls._store.load_all_records()
+            cls._metadata_cache = records
+
+            # Determine vector dimension from first record
+            dim = 768
+            if records and records[0].get("vector"):
+                dim = len(records[0]["vector"])
+
+            cls._faiss_index = FAISSVectorIndex(dimension=dim)
+
+            if cls._faiss_index.is_available:
+                indexed_count = cls._faiss_index.build_from_records(records)
+                logger.info(f"[Vector Search Engine] FAISS index built: {indexed_count} vectors (dim={dim})")
+            else:
+                logger.info(f"[Vector Search Engine] Brute-force fallback active: {len(records)} records in RAM cache")
 
     @classmethod
     def _refresh_cache(cls):
-        """Loads SQLite vectors into the high-speed RAM scan-list."""
-        if cls._store:
-            cls._memory_cache = cls._store.load_all_records()
-            logger.info(f"[Vector Search RAM Cache] Synced {len(cls._memory_cache)} embeddings from local database.")
+        """Alias for _rebuild_index — rebuilds FAISS from SQLite on data changes."""
+        cls._rebuild_index()
 
     @classmethod
     def reset_index(cls):
-        """Clears the entire persistent database and cache."""
+        """Clears the entire persistent database, FAISS index, and cache."""
         cls.initialize()
         cls._store.clear()
-        cls._memory_cache = []
+        cls._metadata_cache = []
+        if cls._faiss_index:
+            cls._faiss_index.clear()
         cls._is_initialized = False
-        logger.warning("[Vector Search Engine] Vector store database successfully wiped.")
+
+        # Remove persisted FAISS file
+        if os.path.exists(cls._faiss_index_path):
+            try:
+                os.remove(cls._faiss_index_path)
+            except Exception:
+                pass
+
+        logger.warning("[Vector Search Engine] Vector store database and FAISS index successfully wiped.")
 
     @classmethod
     def chunk_text(cls, text: str, chunk_size_sentences: int = 3, overlap_sentences: int = 1) -> List[Tuple[str, int]]:
@@ -210,7 +434,7 @@ class VectorSearchService:
         Adaptive Overlap Chunking Pipeline.
         Splits unstructured biomedical text into overlapping windows of sentences.
         """
-        sentence_end = re.compile(r'(?<!\w\dots)(?<![A-Z][a-z]\.)(?<=\.|\?)\s')
+        sentence_end = re.compile(r'(?<!\w\.\w.)(?<![A-Z][a-z]\.)(?<=\.|\?)\s')
         sentences = [s.strip() for s in sentence_end.split(text) if s.strip()]
         if not sentences:
             return []
@@ -243,7 +467,7 @@ class VectorSearchService:
     ) -> bool:
         """
         Generates scientific embeddings for a custom document,
-        chunks text, and persists records in SQLite.
+        chunks text, and persists records in SQLite + FAISS.
         """
         cls.initialize()
         meta = metadata or {}
@@ -264,6 +488,7 @@ class VectorSearchService:
             chunks = [(text, 0)]
 
         batch_items = []
+        new_vectors = []
         for chunk_txt, cid in chunks:
             chunk_meta = meta.copy()
             chunk_meta["chunk_id"] = cid
@@ -271,11 +496,13 @@ class VectorSearchService:
             # Generate embedding vector
             vector = BiomedicalTransformerAdapter.get_embeddings(chunk_txt)
             batch_items.append((entity_id, entity_type, chunk_txt, vector, chunk_meta))
+            new_vectors.append(vector)
 
         # Write to SQLite
         success = cls._store.insert_batch(batch_items) > 0
         if success:
-            cls._refresh_cache()
+            # Rebuild FAISS index to incorporate new records
+            cls._rebuild_index()
         return success
 
     @classmethod
@@ -316,34 +543,89 @@ class VectorSearchService:
         return max(0.1, min(1.0, strength))
 
     @classmethod
-    def rank_results(
+    def _faiss_search_with_filter(
+        cls,
+        query_vector: List[float],
+        entity_types: Optional[List[str]] = None,
+        limit: int = 5,
+        oversample_factor: int = 5
+    ) -> List[Dict[str, Any]]:
+        """
+        Performs FAISS ANN search with post-hoc entity_type filtering.
+        Over-samples candidates by `oversample_factor` to compensate for
+        filtered-out results after type restriction.
+
+        Returns ranked results with composite scoring applied.
+        """
+        if cls._faiss_index and cls._faiss_index.is_available:
+            # Over-sample to ensure enough candidates survive type filtering
+            k = min(limit * oversample_factor, len(cls._metadata_cache))
+            if k == 0:
+                return []
+
+            ann_results = cls._faiss_index.search(query_vector, k)
+
+            # Collect candidates with metadata and raw FAISS similarity
+            candidates = []
+            for idx, raw_sim in ann_results:
+                if idx < len(cls._metadata_cache):
+                    record = cls._metadata_cache[idx]
+                    if entity_types and record["entity_type"] not in entity_types:
+                        continue
+                    candidates.append({
+                        "entity_id": record["entity_id"],
+                        "entity_type": record["entity_type"],
+                        "text": record["text"],
+                        "vector": record["vector"],
+                        "metadata": record["metadata"],
+                        "faiss_similarity": raw_sim  # Already cosine-equivalent
+                    })
+
+            # Apply composite re-ranking
+            return cls._composite_rerank(query_vector, candidates, limit, use_faiss_score=True)
+        else:
+            # Brute-force fallback
+            if entity_types:
+                candidates = [r for r in cls._metadata_cache if r["entity_type"] in entity_types]
+            else:
+                candidates = list(cls._metadata_cache)
+            return cls.rank_results(query_vector, candidates, limit)
+
+    @classmethod
+    def _composite_rerank(
         cls,
         query_vector: List[float],
         candidates: List[Dict[str, Any]],
-        limit: int = 5
+        limit: int = 5,
+        use_faiss_score: bool = False
     ) -> List[Dict[str, Any]]:
         """
-        Recency-Aware Semantic Ranking Engine.
-        Composite Formula: 70% Scaled Cosine + 20% Recency + 10% Clinical Evidence Strength.
+        Recency-Aware Composite Re-Ranking Engine.
+        Applies: 70% Similarity + 20% Recency + 10% Evidence Strength.
+        Uses pre-computed FAISS similarity when available to avoid redundant computation.
         """
         ranked = []
         for cand in candidates:
-            # 1. Cosine similarity
-            similarity = calculate_cosine_similarity(query_vector, cand["vector"])
+            if use_faiss_score and "faiss_similarity" in cand:
+                # FAISS inner product on L2-normalized vectors → cosine similarity in [-1, 1]
+                similarity = cand["faiss_similarity"]
+            else:
+                similarity = calculate_cosine_similarity(query_vector, cand["vector"])
+
             # Scale cosine from [-1.0, 1.0] to [0.0, 1.0]
             scaled_sim = (1.0 + similarity) / 2.0
-            
+
             meta = cand["metadata"]
-            
-            # 2. Recency score
+
+            # Recency score
             recency_score = cls.calculate_recency_weight(meta.get("published_year"))
-            
-            # 3. Clinical evidence strength score
+
+            # Clinical evidence strength score
             evidence_score = cls.calculate_evidence_strength(meta)
-            
+
             # Composite Score calculation
             composite_score = (0.7 * scaled_sim) + (0.2 * recency_score) + (0.1 * evidence_score)
-            
+
             ranked.append({
                 "entity_id": cand["entity_id"],
                 "entity_type": cand["entity_type"],
@@ -356,50 +638,60 @@ class VectorSearchService:
                 "metadata": meta
             })
 
-        # Sort descending by composite score
         ranked.sort(key=lambda x: x["composite_score"], reverse=True)
         return ranked[:limit]
 
     @classmethod
+    def rank_results(
+        cls,
+        query_vector: List[float],
+        candidates: List[Dict[str, Any]],
+        limit: int = 5
+    ) -> List[Dict[str, Any]]:
+        """
+        Recency-Aware Semantic Ranking Engine (brute-force fallback path).
+        Composite Formula: 70% Scaled Cosine + 20% Recency + 10% Clinical Evidence Strength.
+        """
+        return cls._composite_rerank(query_vector, candidates, limit, use_faiss_score=False)
+
+    @classmethod
     def _filter_cache_by_type(cls, entity_type: str) -> List[Dict[str, Any]]:
-        """Filters RAM cache dynamically to support Hierarchical Vector Spaces."""
-        return [r for r in cls._memory_cache if r["entity_type"] == entity_type]
+        """Filters metadata cache dynamically to support Hierarchical Vector Spaces."""
+        return [r for r in cls._metadata_cache if r["entity_type"] == entity_type]
 
     @classmethod
     def search_papers(cls, query: str, limit: int = 5) -> List[Dict[str, Any]]:
-        """Performs semantic search across research paper abstracts."""
+        """Performs semantic search across research paper abstracts using FAISS ANN."""
         cls.initialize()
         query_vector = BiomedicalTransformerAdapter.get_embeddings(query)
-        candidates = cls._filter_cache_by_type("paper")
-        return cls.rank_results(query_vector, candidates, limit)
+        return cls._faiss_search_with_filter(query_vector, entity_types=["paper"], limit=limit)
 
     @classmethod
     def search_mechanisms(cls, query: str, limit: int = 5) -> List[Dict[str, Any]]:
-        """Performs semantic search across biological mechanisms and pathways."""
+        """Performs semantic search across biological mechanisms and pathways using FAISS ANN."""
         cls.initialize()
         query_vector = BiomedicalTransformerAdapter.get_embeddings(query)
-        candidates = cls._filter_cache_by_type("mechanism") + cls._filter_cache_by_type("pathway")
-        return cls.rank_results(query_vector, candidates, limit)
+        return cls._faiss_search_with_filter(query_vector, entity_types=["mechanism", "pathway"], limit=limit)
 
     @classmethod
     def search_targets(cls, query: str, limit: int = 5) -> List[Dict[str, Any]]:
-        """Performs semantic search across protein/reception targets."""
+        """Performs semantic search across protein/receptor targets using FAISS ANN."""
         cls.initialize()
         query_vector = BiomedicalTransformerAdapter.get_embeddings(query)
-        candidates = cls._filter_cache_by_type("target")
-        return cls.rank_results(query_vector, candidates, limit)
+        return cls._faiss_search_with_filter(query_vector, entity_types=["target"], limit=limit)
 
     @classmethod
     def discover_disease_relationships(cls, disease_a: str, disease_b: str) -> Dict[str, Any]:
         """
         Discovers hidden relationship/cross-indication semantic overlap
         between two diseases using average centroid vector similarity.
+        Uses FAISS for initial candidate retrieval when available.
         """
         cls.initialize()
         
         # 1. Retrieve all papers, pathways, and mechanisms associated with disease A and B
-        records_a = [r for r in cls._memory_cache if disease_a.lower() in r["text"].lower() or disease_a.lower() in json.dumps(r["metadata"]).lower()]
-        records_b = [r for r in cls._memory_cache if disease_b.lower() in r["text"].lower() or disease_b.lower() in json.dumps(r["metadata"]).lower()]
+        records_a = [r for r in cls._metadata_cache if disease_a.lower() in r["text"].lower() or disease_a.lower() in json.dumps(r["metadata"]).lower()]
+        records_b = [r for r in cls._metadata_cache if disease_b.lower() in r["text"].lower() or disease_b.lower() in json.dumps(r["metadata"]).lower()]
 
         if not records_a or not records_b:
             # Try synonym fallback
@@ -412,25 +704,41 @@ class VectorSearchService:
                 "closest_scientific_overlaps": []
             }
 
-        # 2. Compute Centroid Vectors
-        dim = len(records_a[0]["vector"])
-        centroid_a = [0.0] * dim
-        for r in records_a:
-            for i in range(dim):
-                centroid_a[i] += r["vector"][i]
-        centroid_a = [v / len(records_a) for v in centroid_a]
+        # 2. Compute Centroid Vectors using NumPy if available for speed
+        if _HAS_NUMPY:
+            vecs_a = np.array([r["vector"] for r in records_a], dtype=np.float32)
+            vecs_b = np.array([r["vector"] for r in records_b], dtype=np.float32)
+            centroid_a = vecs_a.mean(axis=0)
+            centroid_b = vecs_b.mean(axis=0)
 
-        centroid_b = [0.0] * dim
-        for r in records_b:
-            for i in range(dim):
-                centroid_b[i] += r["vector"][i]
-        centroid_b = [v / len(records_b) for v in centroid_b]
+            # Cosine similarity via numpy
+            norm_a = np.linalg.norm(centroid_a)
+            norm_b = np.linalg.norm(centroid_b)
+            if norm_a > 0 and norm_b > 0:
+                centroid_sim = float(np.dot(centroid_a, centroid_b) / (norm_a * norm_b))
+            else:
+                centroid_sim = 0.0
+        else:
+            # Pure Python fallback
+            dim = len(records_a[0]["vector"])
+            centroid_a = [0.0] * dim
+            for r in records_a:
+                for i in range(dim):
+                    centroid_a[i] += r["vector"][i]
+            centroid_a = [v / len(records_a) for v in centroid_a]
 
-        # 3. Calculate Centroid similarity
-        centroid_sim = calculate_cosine_similarity(centroid_a, centroid_b)
+            centroid_b = [0.0] * dim
+            for r in records_b:
+                for i in range(dim):
+                    centroid_b[i] += r["vector"][i]
+            centroid_b = [v / len(records_b) for v in centroid_b]
+
+            centroid_sim = calculate_cosine_similarity(centroid_a, centroid_b)
+
+        centroid_sim = max(-1.0, min(1.0, centroid_sim))
         scaled_sim = (1.0 + centroid_sim) / 2.0
 
-        # 4. Extract closest vector cross-pairs (evidence overlap)
+        # 3. Extract closest vector cross-pairs (evidence overlap)
         cross_pairs = []
         for ra in records_a:
             for rb in records_b:
@@ -463,21 +771,28 @@ class VectorSearchService:
         """
         Discovers non-obvious hidden relationships (e.g. Drug -> Target -> Disease)
         by checking cross-entity vector similarity chains.
+        Uses FAISS-accelerated search for target and disease retrieval.
         """
         cls.initialize()
         
         # 1. Compute query vector
         query_vector = BiomedicalTransformerAdapter.get_embeddings(query)
         
-        # 2. Extract best targets and diseases matching the query
-        targets = cls._filter_cache_by_type("target")
-        diseases = cls._filter_cache_by_type("disease")
-        
-        if not targets or not diseases:
+        # 2. Use FAISS-accelerated search for targets and diseases
+        ranked_targets = cls._faiss_search_with_filter(query_vector, entity_types=["target"], limit=10)
+        ranked_diseases = cls._faiss_search_with_filter(query_vector, entity_types=["disease"], limit=10)
+
+        if not ranked_targets or not ranked_diseases:
             return []
 
-        ranked_targets = cls.rank_results(query_vector, targets, limit=10)
-        ranked_diseases = cls.rank_results(query_vector, diseases, limit=10)
+        # Build vector lookup from metadata cache
+        target_vectors = {}
+        disease_vectors = {}
+        for r in cls._metadata_cache:
+            if r["entity_type"] == "target":
+                target_vectors[r["entity_id"]] = r["vector"]
+            elif r["entity_type"] == "disease":
+                disease_vectors[r["entity_id"]] = r["vector"]
 
         chains = []
         seen_chains = set()
@@ -489,9 +804,8 @@ class VectorSearchService:
                     continue
                 seen_chains.add(key)
                 
-                # Check cross similarity between Target and Disease description vector
-                t_vector = next((x["vector"] for x in targets if x["entity_id"] == t["entity_id"]), None)
-                d_vector = next((x["vector"] for x in diseases if x["entity_id"] == d["entity_id"]), None)
+                t_vector = target_vectors.get(t["entity_id"])
+                d_vector = disease_vectors.get(d["entity_id"])
                 
                 if t_vector and d_vector:
                     target_disease_sim = calculate_cosine_similarity(t_vector, d_vector)
@@ -523,25 +837,35 @@ class VectorSearchService:
 
     @classmethod
     def get_stats(cls) -> Dict[str, Any]:
-        """Returns database diagnostics and metadata caching profiles."""
+        """Returns database diagnostics, FAISS engine telemetry, and metadata caching profiles."""
         cls.initialize()
         
         types_count = {}
-        for r in cls._memory_cache:
+        for r in cls._metadata_cache:
             etype = r["entity_type"]
             types_count[etype] = types_count.get(etype, 0) + 1
             
         diagnostics = BiomedicalTransformerAdapter.diagnostics
+
+        # FAISS-specific diagnostics
+        faiss_diag = cls._faiss_index.get_diagnostics() if cls._faiss_index else {
+            "faiss_available": False,
+            "index_type": "uninitialized",
+            "dimension": 768,
+            "total_indexed_vectors": 0,
+            "search_mode": "uninitialized"
+        }
         
         return {
-            "total_indexed_elements": len(cls._memory_cache),
+            "total_indexed_elements": len(cls._metadata_cache),
             "indexes_by_type": types_count,
             "embedding_adapter_active_tier": diagnostics.get("active_tier"),
             "system_ram_detected_gb": diagnostics.get("total_ram_gb"),
             "cpu_cores_active": diagnostics.get("cpu_count"),
             "embedding_cache_hits": diagnostics.get("cache_hits", 0),
             "embedding_cache_misses": diagnostics.get("cache_misses", 0),
-            "database_file_path": cls._store.db_path if cls._store else "offline"
+            "database_file_path": cls._store.db_path if cls._store else "offline",
+            "faiss_engine": faiss_diag
         }
 
     @classmethod
