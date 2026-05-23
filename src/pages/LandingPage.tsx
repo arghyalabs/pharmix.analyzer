@@ -295,13 +295,12 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-5xl sm:text-6xl lg:text-7.5xl font-black tracking-tight text-white leading-[1.08] uppercase"
+            className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.1] uppercase"
           >
-            Rigorous Systems <br />
+            Explainable Biomedical <br />
             <span className="bg-gradient-to-r from-brand via-cyan-400 to-emerald-400 bg-clip-text text-transparent drop-shadow-[0_0_35px_rgba(99,102,241,0.25)] animate-pulse">
-              Biology Analysis
-            </span> <br />
-            for Translational Discovery
+              Discovery Operating System
+            </span>
           </motion.h1>
 
           <motion.p
@@ -310,7 +309,7 @@ export default function LandingPage() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-slate-300 text-base sm:text-lg lg:text-xl max-w-2xl leading-relaxed font-semibold"
           >
-            Unlock publication-grade computational workflows. Equip your research with exact Fisher p-values, Guney et al. expected PPI interactome proximity standard scores, Broad GSEA consensus connectivity maps, and causality polarity traces.
+            Drug Repurposing • Transcriptomics • Semantic Biology • Hypothesis Generation • Scientific Graph Intelligence
           </motion.p>
 
           <motion.div
@@ -1514,35 +1513,36 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── SECTION 4: 7-STEP WORKFLOW ─────────────────────────────────────────── */}
+      {/* ── SECTION 4: 8-STEP SCIENTIFIC TIMELINE SHOWCASE ─────────────────────────── */}
       <section id="workflow" className="relative z-10 w-full bg-[#0b0d10]/40 border-y border-white/5 py-28 select-none">
         <div className="max-w-7xl mx-auto px-6">
           
           <div className="text-center pb-20">
             <span className="bg-brand/10 text-brand px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border border-brand/20">
-              Interactive Workflow
+              Interactive Scientific Pipeline
             </span>
             <h2 className="text-4xl sm:text-5xl font-black text-white uppercase tracking-tight mt-6">
-              Integrated Systems Pharmacology Workflow
+              8-Step Automated Discovery Pipeline
             </h2>
-            <p className="text-slate-400 text-base sm:text-lg mt-3 max-w-2xl mx-auto leading-relaxed">
-              Accelerate downstream translation pipelines from compounds to validated evidence dossiers in 7 clear steps.
+            <p className="text-slate-400 text-base sm:text-lg mt-3 max-w-3xl mx-auto leading-relaxed">
+              Explore the end-to-end scientific translation protocol of the Explainable Biomedical Discovery Operating System.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4 max-w-7xl mx-auto relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-4 max-w-7xl mx-auto relative">
             {/* Horizontal flow connector line (desktop only) */}
-            <div className="absolute top-[45px] left-[8%] right-[8%] h-[2px] bg-gradient-to-r from-brand/0 via-brand/20 to-brand/0 hidden lg:block pointer-events-none z-0">
-              <motion.div className="h-full w-12 bg-gradient-to-r from-transparent via-brand to-transparent rounded-full" animate={{ x: [0, 800, 0] }} transition={{ repeat: Infinity, duration: 8, ease: 'linear' }} />
+            <div className="absolute top-[45px] left-[5%] right-[5%] h-[2px] bg-gradient-to-r from-brand/0 via-brand/25 to-brand/0 hidden xl:block pointer-events-none z-0">
+              <motion.div className="h-full w-24 bg-gradient-to-r from-transparent via-cyan-400 to-transparent rounded-full" animate={{ x: [0, 950, 0] }} transition={{ repeat: Infinity, duration: 10, ease: 'linear' }} />
             </div>
             {[
-              { step: '01', title: 'Query Composer', desc: 'Input candidate drugs and parameters.', accent: 'from-brand to-cyan-400' },
-              { step: '02', title: 'Target Check', desc: 'Trace physical ligand binding connections.', accent: 'from-cyan-400 to-emerald-400' },
-              { step: '03', title: 'Reversal Score', desc: 'Partition and map expression signatures.', accent: 'from-emerald-400 to-brand' },
-              { step: '04', title: 'Semantic Mining', desc: 'Discover hidden PubMed abstract concepts.', accent: 'from-brand to-purple-400' },
-              { step: '05', title: 'Composite Metrics', desc: 'Verify Fisher p-values and Guney Z-scores.', accent: 'from-purple-400 to-cyan-400' },
-              { step: '06', title: 'Causality Polarities', desc: 'Audit signed pathways therapeutic consistency.', accent: 'from-cyan-400 to-amber-400' },
-              { step: '07', title: 'Dossier Export', desc: 'Download RIS, BibTeX, and PDF portfolios.', accent: 'from-amber-400 to-brand' }
+              { step: '01', title: 'Literature Ingestion', desc: 'Global automated harvesting of PubMed & bioRxiv papers.', accent: 'from-brand to-cyan-400' },
+              { step: '02', title: 'Entity Normalization', desc: 'Unified mapping of targets, drugs, and indications via UMLS/NCBI.', accent: 'from-cyan-400 to-teal-400' },
+              { step: '03', title: 'Pathway Extraction', desc: 'BioNLP scraping of signed causality relations and molecular edges.', accent: 'from-teal-400 to-emerald-400' },
+              { step: '04', title: 'Transcriptomic Reversal', desc: 'Signature reversal score mappings comparing LINCS with RNA-seq.', accent: 'from-emerald-400 to-amber-400' },
+              { step: '05', title: 'Semantic search', desc: 'SciBERT vector similarity lookup with shared concepts.', accent: 'from-amber-400 to-purple-400' },
+              { step: '06', title: 'Graph Reasoning', desc: 'Causal Neo4j signal propagation and drug target hub analysis.', accent: 'from-purple-400 to-pink-400' },
+              { step: '07', title: 'Hypothesis Gen', desc: 'AI synthesis of publication-ready Nature Reviews summaries.', accent: 'from-pink-400 to-rose-400' },
+              { step: '08', title: 'Publication Export', desc: 'High-res Nature figures and APA/Vancouver formatted PDF reports.', accent: 'from-rose-400 to-brand' }
             ].map((w, idx) => (
               <motion.div
                 key={w.step}
@@ -1550,25 +1550,25 @@ export default function LandingPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-30px' }}
                 transition={{ duration: 0.4, delay: idx * 0.08 }}
-                whileHover={{ y: -4, borderColor: 'rgba(99,102,241,0.35)' }}
-                className="bg-slate-950/85 border border-white/5 p-6 rounded-2xl flex flex-col justify-between shadow-md relative z-10 group overflow-hidden"
+                whileHover={{ y: -6, borderColor: 'rgba(99,102,241,0.45)' }}
+                className="bg-slate-950/85 border border-white/5 p-5 rounded-2xl flex flex-col justify-between shadow-md relative z-10 group overflow-hidden min-h-[220px]"
               >
                 {/* Top gradient accent */}
                 <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${w.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
                 <motion.div 
-                  className="text-slate-700 text-3xl font-black group-hover:text-brand transition-colors"
+                  className="text-slate-700 text-2xl font-black group-hover:text-brand transition-colors"
                   animate={{ opacity: [0.4, 0.7, 0.4] }}
                   transition={{ repeat: Infinity, duration: 3, delay: idx * 0.4 }}
                 >
                   {w.step}
                 </motion.div>
-                <div className="mt-6">
-                  <h4 className="text-sm font-black text-slate-200 uppercase tracking-wider group-hover:text-white transition-colors">{w.title}</h4>
-                  <p className="text-xs sm:text-sm text-slate-400 font-semibold mt-2.5 leading-relaxed">{w.desc}</p>
+                <div className="mt-4 flex-grow">
+                  <h4 className="text-xs font-black text-slate-200 uppercase tracking-wider group-hover:text-white transition-colors leading-tight">{w.title}</h4>
+                  <p className="text-[11px] text-slate-400 font-semibold mt-2 leading-relaxed">{w.desc}</p>
                 </div>
                 {/* Connector dot */}
                 <motion.div
-                  className="w-3 h-3 rounded-full bg-brand/30 border border-brand/40 absolute -top-1.5 left-1/2 -translate-x-1/2 hidden lg:block"
+                  className="w-2.5 h-2.5 rounded-full bg-brand/30 border border-brand/40 absolute -top-1.2 left-1/2 -translate-x-1/2 hidden xl:block"
                   animate={{ scale: [1, 1.4, 1], borderColor: ['rgba(99,102,241,0.4)', 'rgba(99,102,241,0.8)', 'rgba(99,102,241,0.4)'] }}
                   transition={{ repeat: Infinity, duration: 2, delay: idx * 0.3 }}
                 />
