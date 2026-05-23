@@ -20,6 +20,7 @@ class DocumentIndexPayload(BaseModel):
 class SemanticQueryPayload(BaseModel):
     query: str = Field(..., description="Natural language search query")
     limit: int = Field(default=5, ge=1, le=50, description="Maximum search results to return")
+    online_ingest: bool = Field(default=False, description="Enable real-time Google Scholar scraping and background SciBERT vector indexing.")
 
 
 class DiseaseRelationshipPayload(BaseModel):
@@ -58,8 +59,18 @@ async def search_papers_endpoint(payload: SemanticQueryPayload):
     """
     Retrieves and ranks scientific papers by computing cosine similarity
     against query embeddings. Employs Recency-Aware ranking heuristics.
+    Supports real-time online Google Scholar ingestion if online_ingest is enabled.
     """
     try:
+        if payload.online_ingest:
+            logger.info(f"Scholar online ingestion active for semantic query: '{payload.query}'")
+            from backend.app.services.literature_scraper import LiteratureScraper
+            from backend.app.routers.literature_router import index_scraped_papers_in_vector_store
+            
+            scraped_papers = await LiteratureScraper.scrape_all(payload.query, limit=10)
+            if scraped_papers:
+                await index_scraped_papers_in_vector_store(scraped_papers)
+
         results = VectorSearchService.search_papers(payload.query, payload.limit)
         return results
     except Exception as e:
@@ -71,8 +82,18 @@ async def search_papers_endpoint(payload: SemanticQueryPayload):
 async def search_mechanisms_endpoint(payload: SemanticQueryPayload):
     """
     Retrieves and ranks active biological pathways and mechanisms aligned semantically to a query.
+    Supports real-time online Google Scholar ingestion if online_ingest is enabled.
     """
     try:
+        if payload.online_ingest:
+            logger.info(f"Scholar online ingestion active for semantic mechanisms query: '{payload.query}'")
+            from backend.app.services.literature_scraper import LiteratureScraper
+            from backend.app.routers.literature_router import index_scraped_papers_in_vector_store
+            
+            scraped_papers = await LiteratureScraper.scrape_all(payload.query, limit=10)
+            if scraped_papers:
+                await index_scraped_papers_in_vector_store(scraped_papers)
+
         results = VectorSearchService.search_mechanisms(payload.query, payload.limit)
         return results
     except Exception as e:
@@ -84,8 +105,18 @@ async def search_mechanisms_endpoint(payload: SemanticQueryPayload):
 async def search_targets_endpoint(payload: SemanticQueryPayload):
     """
     Ranks receptor/protein targets based on semantic literature descriptions.
+    Supports real-time online Google Scholar ingestion if online_ingest is enabled.
     """
     try:
+        if payload.online_ingest:
+            logger.info(f"Scholar online ingestion active for semantic targets query: '{payload.query}'")
+            from backend.app.services.literature_scraper import LiteratureScraper
+            from backend.app.routers.literature_router import index_scraped_papers_in_vector_store
+            
+            scraped_papers = await LiteratureScraper.scrape_all(payload.query, limit=10)
+            if scraped_papers:
+                await index_scraped_papers_in_vector_store(scraped_papers)
+
         results = VectorSearchService.search_targets(payload.query, payload.limit)
         return results
     except Exception as e:

@@ -43,12 +43,12 @@ export interface VectorDiagnostics {
 /**
  * Perform a semantic search on PubMed paper abstracts.
  */
-export async function searchPapers(query: string, limit = 5): Promise<SemanticSearchResult[]> {
+export async function searchPapers(query: string, limit = 5, onlineIngest = false): Promise<SemanticSearchResult[]> {
   const apiBase = import.meta.env.VITE_API_BASE_URL || "";
   const response = await fetch(`${apiBase}/api/vector/search-papers`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, limit }),
+    body: JSON.stringify({ query, limit, online_ingest: onlineIngest }),
   });
 
   if (!response.ok) {
@@ -61,12 +61,12 @@ export async function searchPapers(query: string, limit = 5): Promise<SemanticSe
 /**
  * Perform a semantic search on active metabolic pathways/mechanisms.
  */
-export async function searchMechanisms(query: string, limit = 5): Promise<SemanticSearchResult[]> {
+export async function searchMechanisms(query: string, limit = 5, onlineIngest = false): Promise<SemanticSearchResult[]> {
   const apiBase = import.meta.env.VITE_API_BASE_URL || "";
   const response = await fetch(`${apiBase}/api/vector/search-mechanisms`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, limit }),
+    body: JSON.stringify({ query, limit, online_ingest: onlineIngest }),
   });
 
   if (!response.ok) {
@@ -79,12 +79,12 @@ export async function searchMechanisms(query: string, limit = 5): Promise<Semant
 /**
  * Perform a semantic search on target protein descriptors.
  */
-export async function searchTargets(query: string, limit = 5): Promise<SemanticSearchResult[]> {
+export async function searchTargets(query: string, limit = 5, onlineIngest = false): Promise<SemanticSearchResult[]> {
   const apiBase = import.meta.env.VITE_API_BASE_URL || "";
   const response = await fetch(`${apiBase}/api/vector/search-targets`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, limit }),
+    body: JSON.stringify({ query, limit, online_ingest: onlineIngest }),
   });
 
   if (!response.ok) {

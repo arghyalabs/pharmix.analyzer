@@ -258,10 +258,10 @@ export default function RepurposeExplorer() {
   // Dynamic Confidence & Telemetry Calculations
   const calculatedCompletenessA = useMemo(() => {
     if (!evaluationResultA) return 0;
-    const pathCount = evaluationResultA.explainability.top_pathways.length;
-    const targetCount = evaluationResultA.explainability.supporting_targets.length;
-    const trialCount = evaluationResultA.explainability.supporting_trials.length;
-    const litCount = evaluationResultA.explainability.literature_examples.length;
+    const pathCount = evaluationResultA.explainability?.top_pathways?.length || 0;
+    const targetCount = evaluationResultA.explainability?.supporting_targets?.length || 0;
+    const trialCount = evaluationResultA.explainability?.supporting_trials?.length || 0;
+    const litCount = evaluationResultA.explainability?.literature_examples?.length || 0;
     
     const pScore = Math.min(pathCount / 4, 1.0) * 0.30;
     const tScore = Math.min(targetCount / 4, 1.0) * 0.30;
@@ -273,11 +273,11 @@ export default function RepurposeExplorer() {
 
   const calculatedContradictionPenaltyA = useMemo(() => {
     if (!evaluationResultA) return 0;
-    const contraCount = evaluationResultA.explainability.contradictory_evidence.length;
+    const contraCount = evaluationResultA.explainability?.contradictory_evidence?.length || 0;
     if (contraCount === 0) return 0;
     
     let penaltySum = 0;
-    evaluationResultA.explainability.contradictory_evidence.forEach(c => {
+    evaluationResultA.explainability?.contradictory_evidence?.forEach(c => {
       penaltySum += c.confidence || 0.15;
     });
     
@@ -287,10 +287,10 @@ export default function RepurposeExplorer() {
 
   const calculatedCompletenessB = useMemo(() => {
     if (!evaluationResultB) return 0;
-    const pathCount = evaluationResultB.explainability.top_pathways.length;
-    const targetCount = evaluationResultB.explainability.supporting_targets.length;
-    const trialCount = evaluationResultB.explainability.supporting_trials.length;
-    const litCount = evaluationResultB.explainability.literature_examples.length;
+    const pathCount = evaluationResultB.explainability?.top_pathways?.length || 0;
+    const targetCount = evaluationResultB.explainability?.supporting_targets?.length || 0;
+    const trialCount = evaluationResultB.explainability?.supporting_trials?.length || 0;
+    const litCount = evaluationResultB.explainability?.literature_examples?.length || 0;
     
     const pScore = Math.min(pathCount / 4, 1.0) * 0.30;
     const tScore = Math.min(targetCount / 4, 1.0) * 0.30;
@@ -302,11 +302,11 @@ export default function RepurposeExplorer() {
 
   const calculatedContradictionPenaltyB = useMemo(() => {
     if (!evaluationResultB) return 0;
-    const contraCount = evaluationResultB.explainability.contradictory_evidence.length;
+    const contraCount = evaluationResultB.explainability?.contradictory_evidence?.length || 0;
     if (contraCount === 0) return 0;
     
     let penaltySum = 0;
-    evaluationResultB.explainability.contradictory_evidence.forEach(c => {
+    evaluationResultB.explainability?.contradictory_evidence?.forEach(c => {
       penaltySum += c.confidence || 0.15;
     });
     
@@ -398,10 +398,10 @@ export default function RepurposeExplorer() {
 
   // Compute live novelty score for suggestions
   const calculateNoveltyScore = (opp: RepurposingOpportunity) => {
-    const papersWeight = Math.min(opp.explainability.literature_examples.length, 10) / 10.0;
+    const papersWeight = Math.min(opp.explainability?.literature_examples?.length || 0, 10) / 10.0;
     const base = 1.0 - (
-      0.35 * opp.scores.literature_similarity +
-      0.35 * opp.scores.disease_proximity +
+      0.35 * (opp.scores?.literature_similarity || 0) +
+      0.35 * (opp.scores?.disease_proximity || 0) +
       0.30 * papersWeight
     );
     return Math.max(0.15, Math.min(0.98, base));
@@ -660,19 +660,19 @@ export default function RepurposeExplorer() {
 
                         {/* Brief descriptive bullet */}
                         <p className="text-sm text-slate-400 mt-2 leading-relaxed line-clamp-2">
-                          Evaluated match linking protein interactions and pathway similarity matrices. Overlaps found in {opp.explainability.top_pathways.length} major signaling routes.
+                          Evaluated match linking protein interactions and pathway similarity matrices. Overlaps found in {opp.explainability?.top_pathways?.length || 0} major signaling routes.
                         </p>
 
                         {/* Scientific Parameters Grid */}
                         <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm bg-slate-900/60 rounded-lg p-2.5 border border-white/5 font-extrabold select-none">
                           <div className="flex justify-between items-center">
                             <span className="text-slate-500 uppercase tracking-wider">Fisher p-val</span>
-                            <span className="text-indigo-400 font-black">{formatPValue(opp.scores.pathway_p_value)}</span>
+                            <span className="text-indigo-400 font-black">{formatPValue(opp.scores?.pathway_p_value)}</span>
                           </div>
                           <div className="flex justify-between items-center">
                             <span className="text-slate-500 uppercase tracking-wider">MCI Index</span>
                             <span className="text-emerald-400 font-black">
-                              {opp.scores.mechanism_consistency_index !== undefined 
+                              {opp.scores?.mechanism_consistency_index !== undefined 
                                 ? `${(opp.scores.mechanism_consistency_index * 100).toFixed(0)}%` 
                                 : 'N/A'}
                             </span>
@@ -680,14 +680,14 @@ export default function RepurposeExplorer() {
                           <div className="flex justify-between items-center">
                             <span className="text-slate-500 uppercase tracking-wider">PPI Prox</span>
                             <span className="text-cyan-400 font-black">
-                              {opp.scores.ppi_proximity_z_score !== undefined 
+                              {opp.scores?.ppi_proximity_z_score !== undefined 
                                 ? `Z = ${opp.scores.ppi_proximity_z_score.toFixed(1)}` 
                                 : 'N/A'}
                             </span>
                           </div>
                           <div className="flex justify-between items-center">
                             <span className="text-slate-500 uppercase tracking-wider">PPI p-val</span>
-                            <span className="text-cyan-400 font-black">{formatPValue(opp.scores.ppi_proximity_p_value)}</span>
+                            <span className="text-cyan-400 font-black">{formatPValue(opp.scores?.ppi_proximity_p_value)}</span>
                           </div>
                         </div>
                       </div>
@@ -714,7 +714,7 @@ export default function RepurposeExplorer() {
                         {/* Targets overlaps badge */}
                         <div className="flex items-center gap-1.5 text-sm font-extrabold uppercase text-slate-400">
                           <span className="bg-white/[0.02] border border-white/5 px-2 py-0.8 rounded">
-                            {opp.explainability.supporting_targets.length} Target{opp.explainability.supporting_targets.length !== 1 ? 's' : ''}
+                            {(opp.explainability?.supporting_targets?.length || 0)} Target{(opp.explainability?.supporting_targets?.length || 0) !== 1 ? 's' : ''}
                           </span>
                         </div>
 
@@ -1178,8 +1178,8 @@ export default function RepurposeExplorer() {
                     {/* Step 2: Target Proteins */}
                     <div className="flex flex-col items-center bg-[#07090c] border border-purple-500/20 rounded-xl p-4 w-full md:w-[20%] text-center z-10 shadow-lg relative group hover:border-purple-500/45 transition-colors">
                       <span className="text-xs text-purple-400 font-bold uppercase tracking-wider mb-1.5">Target Proteins</span>
-                      <span className="text-sm font-black text-white truncate max-w-full" title={evaluationResultA.explainability.supporting_targets.slice(0, 2).map(t => t.name).join(' / ')}>
-                        {evaluationResultA.explainability.supporting_targets.slice(0, 2).map(t => t.name).join(' / ') || 'N/A'}
+                      <span className="text-sm font-black text-white truncate max-w-full" title={evaluationResultA.explainability?.supporting_targets?.slice(0, 2).map(t => t.name).join(' / ')}>
+                        {evaluationResultA.explainability?.supporting_targets?.slice(0, 2).map(t => t.name).join(' / ') || 'N/A'}
                       </span>
                       <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Primary Receptor</span>
                     </div>
@@ -1197,8 +1197,8 @@ export default function RepurposeExplorer() {
                     {/* Step 3: Pathways */}
                     <div className="flex flex-col items-center bg-[#07090c] border border-indigo-500/20 rounded-xl p-4 w-full md:w-[20%] text-center z-10 shadow-lg relative group hover:border-indigo-500/45 transition-colors">
                       <span className="text-xs text-indigo-400 font-bold uppercase tracking-wider mb-1.5">Signaling Pathways</span>
-                      <span className="text-sm font-black text-white truncate max-w-full" title={evaluationResultA.explainability.top_pathways.slice(0, 1).map(p => p.name).join(', ')}>
-                        {evaluationResultA.explainability.top_pathways.slice(0, 1).map(p => p.name.replace(' signaling pathway', '')).join(', ') || 'N/A'}
+                      <span className="text-sm font-black text-white truncate max-w-full" title={evaluationResultA.explainability?.top_pathways?.slice(0, 1).map(p => p.name).join(', ')}>
+                        {evaluationResultA.explainability?.top_pathways?.slice(0, 1).map(p => (p.name || '').replace(' signaling pathway', '')).join(', ') || 'N/A'}
                       </span>
                       <span className="text-[10px] text-slate-400 font-semibold mt-1.5">Intracellular Signaling</span>
                     </div>
@@ -1242,11 +1242,11 @@ export default function RepurposeExplorer() {
                     ].map((tab) => {
                       const Icon = tab.icon;
                       const count = 
-                        tab.id === 'pathways' ? evaluationResultA.explainability.top_pathways.length :
-                        tab.id === 'targets' ? evaluationResultA.explainability.supporting_targets.length :
-                        tab.id === 'trials' ? evaluationResultA.explainability.supporting_trials.length :
-                        tab.id === 'contradictions' ? evaluationResultA.explainability.contradictory_evidence.length :
-                        evaluationResultA.explainability.literature_examples.length;
+                        tab.id === 'pathways' ? (evaluationResultA.explainability?.top_pathways?.length || 0) :
+                        tab.id === 'targets' ? (evaluationResultA.explainability?.supporting_targets?.length || 0) :
+                        tab.id === 'trials' ? (evaluationResultA.explainability?.supporting_trials?.length || 0) :
+                        tab.id === 'contradictions' ? (evaluationResultA.explainability?.contradictory_evidence?.length || 0) :
+                        (evaluationResultA.explainability?.literature_examples?.length || 0);
                         
                       return (
                         <button
@@ -1280,7 +1280,7 @@ export default function RepurposeExplorer() {
                           animate={{ opacity: 1 }}
                           className="space-y-4 select-text"
                         >
-                          {evaluationResultA.explainability.top_pathways.map((path, idx) => {
+                          {(evaluationResultA.explainability?.top_pathways || []).map((path, idx) => {
                             const details = getPathwayDetails(path.name);
                             return (
                               <div key={idx} className="bg-[#090b0e] border border-white/5 rounded-xl p-5 flex flex-col md:flex-row justify-between gap-5 transition-colors hover:border-white/10 hover:shadow-lg">
@@ -1346,7 +1346,7 @@ export default function RepurposeExplorer() {
                           animate={{ opacity: 1 }}
                           className="space-y-4 select-text"
                         >
-                          {evaluationResultA.explainability.supporting_targets.map((tgt, idx) => (
+                          {(evaluationResultA.explainability?.supporting_targets || []).map((tgt, idx) => (
                             <div key={idx} className="bg-[#090b0e] border border-white/5 rounded-xl p-4.5 flex items-start gap-3.5 transition-colors hover:border-white/10">
                               <Award className="text-purple-400 mt-1 shrink-0" size={18} />
                               <div>
@@ -1366,7 +1366,7 @@ export default function RepurposeExplorer() {
                           animate={{ opacity: 1 }}
                           className="space-y-4"
                         >
-                          {evaluationResultA.explainability.supporting_trials.length === 0 ? (
+                          {(evaluationResultA.explainability?.supporting_trials || []).length === 0 ? (
                             <div className="text-slate-400 text-xs md:text-sm text-center py-8 select-none">No active clinical trials indexed in graph schemas for this pair.</div>
                           ) : (
                             <div className="overflow-x-auto">
@@ -1382,7 +1382,7 @@ export default function RepurposeExplorer() {
                                   </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/5 font-medium">
-                                  {evaluationResultA.explainability.supporting_trials.map((trial, idx) => {
+                                  {(evaluationResultA.explainability?.supporting_trials || []).map((trial, idx) => {
                                     const parsedNum = parseInt(trial.id.replace(/\D/g, '')) || 0;
                                     const cohortSize = trial.phase.toLowerCase().includes('iii') 
                                       ? 500 + (parsedNum % 2500) 
@@ -1434,7 +1434,7 @@ export default function RepurposeExplorer() {
                           animate={{ opacity: 1 }}
                           className="space-y-4"
                         >
-                          {evaluationResultA.explainability.contradictory_evidence.length === 0 ? (
+                          {(evaluationResultA.explainability?.contradictory_evidence || []).length === 0 ? (
                             <div className="text-emerald-400 bg-emerald-500/5 border border-emerald-500/10 rounded-xl p-5 text-xs md:text-sm font-black text-center select-none flex items-center justify-center gap-2">
                               <Check className="text-emerald-400" size={16} />
                               Zero-Dispute Guarantee: No scientific contradictions or conflicts indexed for this target pathway.
@@ -1445,7 +1445,7 @@ export default function RepurposeExplorer() {
                                 <span className="font-black uppercase tracking-wider block mb-1.5">Contradiction Penalty Layer active</span>
                                 Cumulative contradictions have applied a <span className="font-black text-rose-300">{(calculatedContradictionPenaltyA * 100).toFixed(0)}% penalty</span> to the final composite score based on the literature evidence below.
                               </div>
-                              {evaluationResultA.explainability.contradictory_evidence.map((contra, idx) => {
+                              {(evaluationResultA.explainability?.contradictory_evidence || []).map((contra, idx) => {
                                 const sev = getContradictionSeverity(contra.assertion_a);
                                 return (
                                   <div key={idx} className="bg-rose-500/5 border border-rose-500/15 rounded-xl p-5 flex flex-col justify-between hover:border-rose-500/30 transition-colors">
@@ -1529,7 +1529,7 @@ export default function RepurposeExplorer() {
                           animate={{ opacity: 1 }}
                           className="space-y-4 select-text"
                         >
-                          {evaluationResultA.explainability.literature_examples.map((paper, idx) => {
+                          {(evaluationResultA.explainability?.literature_examples || []).map((paper, idx) => {
                             const links = parsePaperLinks(paper.paper_id, paper.title);
                             return (
                               <div key={idx} className="bg-[#090b0e] border border-white/5 rounded-xl p-5 transition-colors hover:border-white/10">
@@ -1706,7 +1706,7 @@ export default function RepurposeExplorer() {
                     <div>
                       <span className="text-xs text-brand font-black uppercase tracking-wider block mb-1.5">1. Proposed Therapeutic Mechanism</span>
                       <p className="text-slate-300 leading-relaxed font-semibold">
-                        Compound <span className="text-white font-extrabold">{evaluationResultA.drug_name}</span> acts as a multi-target modulator that induces transcriptomic reversing effects against the signature pathway profile of <span className="text-white font-extrabold">{evaluationResultA.disease_name}</span>. This modulation propagates downstream across primary pathways, specifically targeting {evaluationResultA.explainability.top_pathways.slice(0, 2).map(p => p.name).join(' and ')}, resulting in direct inhibition of disease-associated cellular signaling loops.
+                        Compound <span className="text-white font-extrabold">{evaluationResultA.drug_name}</span> acts as a multi-target modulator that induces transcriptomic reversing effects against the signature pathway profile of <span className="text-white font-extrabold">{evaluationResultA.disease_name}</span>. This modulation propagates downstream across primary pathways, specifically targeting {(evaluationResultA.explainability?.top_pathways || []).slice(0, 2).map(p => p.name).join(' and ')}, resulting in direct inhibition of disease-associated cellular signaling loops.
                       </p>
                     </div>
 
@@ -1786,10 +1786,15 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
     const nodes: GraphNode[] = [];
     const links: GraphLink[] = [];
 
+    // Safe fallbacks to prevent D3 key/link resolution crashes
+    const drugId = evaluation.drug_id || "node_drug_primary";
+    const diseaseId = evaluation.disease_id || "node_disease_primary";
+    const compDrugId = comparisonEvaluation?.drug_id || "node_drug_comparison";
+
     // 1. Primary Drug Node
     nodes.push({ 
-      id: evaluation.drug_id, 
-      name: evaluation.drug_name, 
+      id: drugId, 
+      name: evaluation.drug_name || "Primary Drug", 
       category: 'drug',
       fx: 60
     });
@@ -1797,8 +1802,8 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
     // 1.2 Comparison Drug Node (if present)
     if (comparisonEvaluation) {
       nodes.push({
-        id: comparisonEvaluation.drug_id,
-        name: comparisonEvaluation.drug_name,
+        id: compDrugId,
+        name: comparisonEvaluation.drug_name || "Comparison Drug",
         category: 'comparisonDrug',
         fx: 60
       });
@@ -1806,38 +1811,38 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
 
     // 2. Primary Disease Node
     nodes.push({ 
-      id: evaluation.disease_id, 
-      name: evaluation.disease_name, 
+      id: diseaseId, 
+      name: evaluation.disease_name || "Indication", 
       category: 'disease',
       fx: 720
     });
 
     // 3. Target Protein Nodes (limit to 5 to preserve visual clarity)
-    const targets = evaluation.explainability.supporting_targets.slice(0, 5);
+    const targets = evaluation.explainability?.supporting_targets?.slice(0, 5) || [];
     targets.forEach((tgt, idx) => {
       const tgtId = `node_tgt_${idx}`;
       nodes.push({ 
         id: tgtId, 
-        name: tgt.name, 
+        name: tgt.name || "Target", 
         category: 'target',
         fx: 260
       });
 
       // Link Primary Drug -> Target
       links.push({
-        source: evaluation.drug_id,
+        source: drugId,
         target: tgtId,
-        evidence: evaluation.scores.target_overlap > 0.70 ? 'strong' : 'weak'
+        evidence: (evaluation.scores?.target_overlap || 0) > 0.70 ? 'strong' : 'weak'
       });
 
       // Link Comparison Drug -> Target (if present and overlapping in description or simply linked)
       if (comparisonEvaluation) {
-        const hasOverlap = comparisonEvaluation.explainability.supporting_targets.some(
-          ct => ct.name.toLowerCase() === tgt.name.toLowerCase()
+        const hasOverlap = comparisonEvaluation.explainability?.supporting_targets?.some(
+          ct => ct.name && tgt.name && ct.name.toLowerCase() === tgt.name.toLowerCase()
         );
         if (hasOverlap) {
           links.push({
-            source: comparisonEvaluation.drug_id,
+            source: compDrugId,
             target: tgtId,
             evidence: 'transcriptomic' // visual cyan pulse for support
           });
@@ -1846,12 +1851,12 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
     });
 
     // 4. Pathway Nodes (limit to 4)
-    const pathways = evaluation.explainability.top_pathways.slice(0, 4);
+    const pathways = evaluation.explainability?.top_pathways?.slice(0, 4) || [];
     pathways.forEach((path, idx) => {
       const pathId = `node_path_${idx}`;
       nodes.push({
         id: pathId,
-        name: path.name.replace("pathway", "").replace("Pathway", "").trim(),
+        name: (path.name || "Pathway").replace("pathway", "").replace("Pathway", "").trim(),
         category: 'pathway',
         fx: 490
       });
@@ -1869,10 +1874,10 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
       });
 
       // Link Pathway -> Disease
-      const hasContradiction = evaluation.explainability.contradictory_evidence.length > 0;
+      const hasContradiction = (evaluation.explainability?.contradictory_evidence?.length || 0) > 0;
       links.push({
         source: pathId,
-        target: evaluation.disease_id,
+        target: diseaseId,
         evidence: hasContradiction ? 'contradictory' : 'strong'
       });
     });

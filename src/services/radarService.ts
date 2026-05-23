@@ -89,3 +89,27 @@ export async function fetchTrendingMetrics(): Promise<TrendingMetrics> {
   }
   return response.json() as Promise<TrendingMetrics>;
 }
+
+export interface ScientificPaper {
+  id: string;
+  title: string;
+  authors: string[];
+  journal: string;
+  abstract: string;
+  url: string;
+  published_date: string;
+  source: string;
+}
+
+/**
+ * Search scientific literature online in real-time (Google Scholar style).
+ */
+export async function searchLiteratureOnline(query: string, limit = 10): Promise<ScientificPaper[]> {
+  const apiBase = import.meta.env.VITE_API_BASE_URL || "";
+  const response = await fetch(`${apiBase}/api/literature/search?query=${encodeURIComponent(query)}&limit=${limit}`);
+  if (!response.ok) {
+    const errorMsg = await response.text();
+    throw new Error(`Failed online literature search: ${errorMsg}`);
+  }
+  return response.json() as Promise<ScientificPaper[]>;
+}

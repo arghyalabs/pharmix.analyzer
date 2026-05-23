@@ -33,6 +33,12 @@ import {
   SupportingLiterature
 } from '../services/radarService';
 
+import {
+  searchPapers,
+  searchTargets,
+  searchMechanisms
+} from '../services/vectorSearchService';
+
 export default function ResearchRadar() {
   // State management
   const [events, setEvents] = useState<RadarEvent[]>([]);
@@ -50,6 +56,56 @@ export default function ResearchRadar() {
   // Interactive Exploration States
   const [selectedEvent, setSelectedEvent] = useState<RadarEvent | null>(null);
   const [selectedTimelineEventId, setSelectedTimelineEventId] = useState<string | null>(null);
+
+  // Online Scholar Search states
+  const [onlinePapers, setOnlinePapers] = useState<any[]>([]);
+  const [onlineTargets, setOnlineTargets] = useState<any[]>([]);
+  const [onlinePathways, setOnlinePathways] = useState<any[]>([]);
+  const [loadingScholar, setLoadingScholar] = useState<boolean>(false);
+  const [scholarError, setScholarError] = useState<string | null>(null);
+  const [hasSearchedScholar, setHasSearchedScholar] = useState<boolean>(false);
+
+  // Featured drug repurposing papers in the sidebar
+  const [repurposingPapers, setRepurposingPapers] = useState<any[]>([]);
+  const [loadingRepurposingPapers, setLoadingRepurposingPapers] = useState<boolean>(false);
+
+  // Dynamic Featured repurposing publications mount
+  useEffect(() => {
+    async function loadFeatured() {
+      setLoadingRepurposingPapers(true);
+      try {
+        const results = await searchPapers("new drug repurposing", 3, true);
+        setRepurposingPapers(results);
+      } catch (err) {
+        console.error("Failed to fetch trending repurposing publications:", err);
+      } finally {
+        setLoadingRepurposingPapers(false);
+      }
+    }
+    loadFeatured();
+  }, []);
+
+  const runOnlineScholarSearch = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!litSearch.trim()) return;
+    setLoadingScholar(true);
+    setScholarError(null);
+    setHasSearchedScholar(true);
+    try {
+      const [papersResult, targetsResult, pathwaysResult] = await Promise.all([
+        searchPapers(litSearch, 10, true),
+        searchTargets(litSearch, 5, false),
+        searchMechanisms(litSearch, 5, false)
+      ]);
+      setOnlinePapers(papersResult);
+      setOnlineTargets(targetsResult);
+      setOnlinePathways(pathwaysResult);
+    } catch (err: any) {
+      setScholarError(err.message || 'Failed to execute Google Scholar online search.');
+    } finally {
+      setLoadingScholar(false);
+    }
+  };
 
   // Load Initial Data
   useEffect(() => {
@@ -471,6 +527,69 @@ export default function ResearchRadar() {
             </div>
           )}
 
+          {/* Featured Drug Repurposing Publications Card */}
+          <div className="clean-card bg-slate-950/80 border-white/5 p-5 shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-[120px] h-[120px] bg-brand/5 rounded-full blur-[60px] pointer-events-none" />
+            <h3 className="text-xs font-black uppercase text-slate-200 flex items-center gap-2 mb-4">
+              <Sparkles size={14} className="text-brand animate-pulse" />
+              Trending Repurposing Leads
+            </h3>
+            
+            {loadingRepurposingPapers ? (
+              <div className="flex flex-col items-center justify-center py-8 text-slate-500 text-xs">
+                <Network className="animate-spin text-brand mb-2" size={20} />
+                Scanning PubMed feeds...
+              </div>
+            ) : repurposingPapers.length === 0 ? (
+              <div className="text-slate-500 text-xs py-4 text-center">No trending publications cached yet.</div>
+            ) : (
+              <div className="space-y-3">
+                {repurposingPapers.map((paper, idx) => {
+                  const paperTitle = paper.metadata?.title || paper.text || "Scientific Publication";
+                  const authors = paper.metadata?.authors || "Lead Researchers";
+                  const journal = paper.metadata?.journal || "PubMed Central";
+                  const year = paper.metadata?.published_year || paper.metadata?.year || "2026";
+                  const pmid = paper.metadata?.pmid || "";
+                  const doi = paper.metadata?.doi || "";
+
+                  return (
+                    <div key={idx} className="border-b border-white/5 last:border-b-0 pb-3 last:pb-0 select-text">
+                      <h4 className="text-xs font-black text-slate-100 line-clamp-2 hover:text-brand transition-colors mb-1.5" title={paperTitle}>
+                        {paperTitle}
+                      </h4>
+                      <div className="flex items-center justify-between text-[10px] text-slate-500 font-extrabold uppercase">
+                        <span className="truncate max-w-[100px]">{authors}</span>
+                        <span>{year}</span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between text-[10px]">
+                        <span className="text-indigo-400 font-bold">{journal}</span>
+                        {doi ? (
+                          <a 
+                            href={`https://doi.org/${doi}`} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-brand hover:underline font-black flex items-center gap-0.5"
+                          >
+                            DOI ↗
+                          </a>
+                        ) : pmid ? (
+                          <a 
+                            href={`https://pubmed.ncbi.nlm.nih.gov/${pmid}`} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-brand hover:underline font-black flex items-center gap-0.5"
+                          >
+                            PMID ↗
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
         </div>
 
         {/* ── COLUMN 2: CENTRAL FEED/TIMELINE VIEWPORT (3/4 width) ───────────────── */}
@@ -798,7 +917,7 @@ export default function ResearchRadar() {
                 transition={{ duration: 0.25 }}
                 className="space-y-6"
               >
-                <div className="clean-card bg-slate-950/80 border-white/5 p-6 shadow-2xl relative overflow-hidden select-none">
+                <div className="clean-card bg-slate-950/80 border-white/5 p-6 shadow-2xl relative overflow-hidden">
                   <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.02),transparent_70%)] pointer-events-none" />
                   
                   <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/5 mb-6 gap-4">
@@ -807,99 +926,279 @@ export default function ResearchRadar() {
                         <BookOpen className="text-brand animate-pulse" size={16} />
                         Global Literature Surveillance Engine
                       </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Aggregated PubMed biomedical publications library indexed by the Pharmix NLP Scraper</p>
+                      <p className="text-xs text-slate-500 mt-0.5">Google Scholar-style real-time engine querying PubMed, bioRxiv, and medRxiv</p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    
+                    <form onSubmit={runOnlineScholarSearch} className="flex items-center gap-3">
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={14} />
                         <input 
                           type="text"
-                          placeholder="Search literature library..."
+                          placeholder="Search PubMed / bioRxiv globally..."
                           value={litSearch}
                           onChange={(e) => setLitSearch(e.target.value)}
-                          className="bg-[#0c0e12] border border-white/5 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand/40 placeholder-slate-600 transition-colors w-48 font-bold animate-none"
+                          className="bg-[#0c0e12] border border-white/5 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand/40 placeholder-slate-600 transition-colors w-64 font-bold animate-none"
                         />
                       </div>
-                      <span className="text-xs bg-slate-900 border border-white/5 px-2.5 py-1 rounded text-slate-400 uppercase font-black">
-                        {filteredLiterature.length} Papers Mapped
-                      </span>
-                    </div>
+                      <button
+                        type="submit"
+                        disabled={loadingScholar}
+                        className="bg-brand hover:bg-brand-light text-slate-900 border border-brand/20 py-1.5 px-4 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 shadow"
+                      >
+                        {loadingScholar ? (
+                          <>
+                            <Network size={12} className="animate-spin" />
+                            Indexing Scholar...
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles size={12} />
+                            Search Online
+                          </>
+                        )}
+                      </button>
+                    </form>
                   </div>
 
-                  {filteredLiterature.length === 0 ? (
-                    <div className="text-center text-xs text-slate-500 py-16">No publications matched your surveillance search.</div>
-                  ) : (
-                    <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 scrollbar-thin">
-                      {filteredLiterature.map(({ lit, event }, idx) => (
-                        <div key={idx} className="bg-slate-900/30 border border-white/5 hover:border-white/10 rounded-xl p-5 hover:bg-slate-900/50 transition-all select-text">
-                          <div className="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">
-                                Paper #{idx + 1}
-                              </span>
-                              <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-white/5 text-slate-400 border border-white/5 uppercase tracking-wider">
-                                Event Category: {event.category}
-                              </span>
-                            </div>
-                            
-                            <div className="flex items-center gap-3">
-                              {lit.pmid && (
-                                <span className="text-xs text-slate-400 font-extrabold">
-                                  PMID: <span className="text-slate-200 select-all font-mono">{lit.pmid}</span>
-                                </span>
-                              )}
-                              {lit.doi ? (
-                                <a 
-                                  href={`https://doi.org/${lit.doi}`} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer"
-                                  className="text-xs text-brand hover:text-brand-light font-black uppercase tracking-wider flex items-center gap-0.5 transition-colors"
-                                >
-                                  DOI Direct Link <ExternalLink size={10} />
-                                </a>
-                              ) : (
-                                lit.url && (
-                                  <a 
-                                    href={lit.url} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="text-xs text-sky-400 hover:text-sky-300 font-black uppercase tracking-wider flex items-center gap-0.5 transition-colors"
-                                  >
-                                    PubMed Link <ExternalLink size={10} />
-                                  </a>
-                                )
-                              )}
-                            </div>
-                          </div>
+                  {scholarError && (
+                    <div className="bg-rose-950/20 border border-rose-500/10 rounded-xl p-4 text-xs text-rose-400 font-semibold mb-6">
+                      <ShieldAlert size={14} className="inline mr-1.5 text-rose-500" />
+                      {scholarError}
+                    </div>
+                  )}
 
-                          <h4 className="text-sm font-black text-white leading-snug">{lit.title}</h4>
-                          
-                          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mt-3.5 pt-3.5 border-t border-white/5 text-xs text-slate-400">
-                            <div>
-                              <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Authors</span>
-                              <span className="text-slate-300 font-extrabold block truncate" title={lit.authors}>{lit.authors || 'N/A'}</span>
-                            </div>
-                            <div>
-                              <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Journal</span>
-                              <span className="text-slate-300 font-extrabold block truncate" title={lit.journal}>{lit.journal || 'N/A'}</span>
-                            </div>
-                            <div>
-                              <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Year</span>
-                              <span className="text-slate-300 font-extrabold block">{lit.year || 'N/A'}</span>
-                            </div>
-                            <div>
-                              <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Mapped Discovery Context</span>
-                              <button 
-                                onClick={() => setSelectedEvent(event)}
-                                className="text-brand hover:underline font-extrabold text-left block truncate w-full"
-                                title={`Click to review context: ${event.title}`}
-                              >
-                                {event.title}
-                              </button>
-                            </div>
-                          </div>
+                  {loadingScholar ? (
+                    <div className="flex flex-col items-center justify-center py-24 text-slate-500 text-xs">
+                      <Network className="animate-spin text-brand mb-4" size={36} />
+                      <span className="font-extrabold uppercase text-slate-200 tracking-wider">Scraping Biomedical Databases...</span>
+                      <span className="text-center mt-2.5 max-w-md text-slate-400 leading-relaxed">
+                        Querying global databases for "{litSearch}". Our BioNLP scraper will index matching abstracts, extract biological targets (proteins), pathways, and molecular causal mechanisms into local SQLite vector cache on-the-fly.
+                      </span>
+                    </div>
+                  ) : hasSearchedScholar ? (
+                    
+                    /* Two column workspace: Left Column (60% width) for online papers, Right Column (40% width) for target/pathway insights */
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start select-text">
+                      
+                      {/* Left: Publications Feed */}
+                      <div className="lg:col-span-7 space-y-4">
+                        <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-2">
+                          <span className="text-[11px] text-slate-400 font-black uppercase tracking-wider">Scholar Publications Feed ({onlinePapers.length} articles)</span>
+                          <span className="text-[10px] bg-brand/10 text-brand px-2 py-0.5 rounded border border-brand/20 font-black tracking-widest uppercase">Auto-Indexed</span>
                         </div>
-                      ))}
+
+                        {onlinePapers.length === 0 ? (
+                          <div className="text-slate-500 text-xs py-12 text-center bg-slate-900/10 border border-white/5 rounded-xl">
+                            No articles found on global scholar for "{litSearch}".
+                          </div>
+                        ) : (
+                          <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 scrollbar-thin">
+                            {onlinePapers.map((paper, idx) => {
+                              const title = paper.metadata?.title || paper.text || "Scientific Publication";
+                              const authors = paper.metadata?.authors || "Lead Researchers";
+                              const journal = paper.metadata?.journal || "PubMed Central";
+                              const year = paper.metadata?.published_year || paper.metadata?.year || 2026;
+                              const url = paper.metadata?.url || "";
+                              const similarity = paper.similarity || 0;
+
+                              return (
+                                <div key={idx} className="bg-slate-900/30 border border-white/5 hover:border-white/10 rounded-xl p-5 hover:bg-slate-900/50 transition-all">
+                                  <div className="flex items-center justify-between mb-2">
+                                    <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">
+                                      Scholar Publication #{idx + 1}
+                                    </span>
+                                    <span className="text-xs font-black text-slate-500 uppercase tracking-wider">
+                                      Similarity Score: <span className="text-brand">{(similarity * 100).toFixed(0)}%</span>
+                                    </span>
+                                  </div>
+                                  <h4 className="text-sm font-black text-white leading-snug">{title}</h4>
+                                  <p className="text-xs text-slate-400 mt-2 line-clamp-3 leading-relaxed font-semibold italic">{paper.text}</p>
+                                  
+                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3 pt-3 border-t border-white/5 text-[11px] text-slate-400">
+                                    <div>
+                                      <span className="block uppercase text-[10px] text-slate-500 font-bold mb-0.5">Authors</span>
+                                      <span className="text-slate-300 font-extrabold block truncate" title={authors}>{authors}</span>
+                                    </div>
+                                    <div>
+                                      <span className="block uppercase text-[10px] text-slate-500 font-bold mb-0.5">Journal</span>
+                                      <span className="text-slate-300 font-extrabold block truncate" title={journal}>{journal}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                      <div>
+                                        <span className="block uppercase text-[10px] text-slate-500 font-bold mb-0.5">Year</span>
+                                        <span className="text-slate-300 font-extrabold block">{year}</span>
+                                      </div>
+                                      {url && (
+                                        <a 
+                                          href={url} 
+                                          target="_blank" 
+                                          rel="noopener noreferrer" 
+                                          className="text-brand hover:underline font-black flex items-center gap-0.5 text-xs self-end mb-0.5"
+                                        >
+                                          Read ↗
+                                        </a>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Right: Extracted Biological Insights (Targets & Pathways) */}
+                      <div className="lg:col-span-5 space-y-6">
+                        {/* Targets card */}
+                        <div className="bg-[#090b0e] border border-white/5 rounded-2xl p-5 shadow">
+                          <h4 className="text-xs font-black uppercase text-slate-200 flex items-center gap-2 mb-4">
+                            <Target size={14} className="text-purple-400" />
+                            Extracted Target Proteins
+                          </h4>
+                          {onlineTargets.length === 0 ? (
+                            <div className="text-slate-500 text-xs py-6 text-center italic">No target proteins extracted. Try searching biological concepts.</div>
+                          ) : (
+                            <div className="space-y-3.5">
+                              {onlineTargets.map((tgt, idx) => {
+                                const canonicalName = tgt.metadata?.canonical_name || tgt.text.split(".")[0] || "Target Protein";
+                                const confidence = tgt.metadata?.confidence || tgt.similarity || 0.85;
+                                return (
+                                  <div key={idx} className="border-b border-white/5 last:border-b-0 pb-3 last:pb-0">
+                                    <div className="flex items-center justify-between mb-1.5">
+                                      <span className="text-xs font-extrabold text-slate-100">{canonicalName}</span>
+                                      <span className="text-[10px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-2 py-0.5 rounded uppercase font-extrabold">
+                                        Conf: {(confidence * 100).toFixed(0)}%
+                                      </span>
+                                    </div>
+                                    <p className="text-[11px] text-slate-400 leading-relaxed font-semibold">{tgt.text}</p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Pathways card */}
+                        <div className="bg-[#090b0e] border border-white/5 rounded-2xl p-5 shadow">
+                          <h4 className="text-xs font-black uppercase text-slate-200 flex items-center gap-2 mb-4">
+                            <GitBranch size={14} className="text-indigo-400" />
+                            Active Intracellular Pathways
+                          </h4>
+                          {onlinePathways.length === 0 ? (
+                            <div className="text-slate-500 text-xs py-6 text-center italic">No pathway concepts extracted.</div>
+                          ) : (
+                            <div className="space-y-3.5">
+                              {onlinePathways.map((path, idx) => {
+                                const canonicalName = path.metadata?.canonical_name || path.text.split(".")[0] || "Pathway";
+                                const confidence = path.metadata?.confidence || path.similarity || 0.80;
+                                return (
+                                  <div key={idx} className="border-b border-white/5 last:border-b-0 pb-3 last:pb-0">
+                                    <div className="flex items-center justify-between mb-1.5">
+                                      <span className="text-xs font-extrabold text-slate-100">{canonicalName}</span>
+                                      <span className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded uppercase font-extrabold">
+                                        Score: {(confidence * 100).toFixed(0)}%
+                                      </span>
+                                    </div>
+                                    <p className="text-[11px] text-slate-400 leading-relaxed font-semibold">{path.text}</p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                      </div>
+
+                    </div>
+                  ) : (
+                    
+                    /* Original Fallback: Indexed literature surveillance overview list */
+                    <div className="space-y-4">
+                      <div className="bg-slate-900/20 border border-white/5 p-4.5 rounded-xl text-xs md:text-sm text-slate-400 leading-relaxed select-none">
+                        <span className="font-extrabold uppercase text-slate-200 block mb-1">Scholar Surveillance Mode</span>
+                        Type any keyword in the search box (e.g. <span className="text-brand font-black select-all cursor-pointer" onClick={() => setLitSearch("induced pluripotent stem cells")}>"induced pluripotent stem cells"</span>) and hit **Search Online** to fetch live-scraped PubMed results and BioNLP extracted pathways/targets. Currently displaying the local offline library cache.
+                      </div>
+
+                      <div className="flex items-center justify-between border-b border-white/5 pb-2 mb-2 select-none">
+                        <span className="text-[11px] text-slate-400 font-black uppercase tracking-wider">Local Surveillance Library ({filteredLiterature.length} Papers)</span>
+                      </div>
+
+                      {filteredLiterature.length === 0 ? (
+                        <div className="text-center text-xs text-slate-500 py-16">No publications matched your surveillance search.</div>
+                      ) : (
+                        <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 scrollbar-thin select-text">
+                          {filteredLiterature.map(({ lit, event }, idx) => (
+                            <div key={idx} className="bg-slate-900/30 border border-white/5 hover:border-white/10 rounded-xl p-5 hover:bg-slate-900/50 transition-all">
+                              <div className="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">
+                                    Paper #{idx + 1}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-white/5 text-slate-400 border border-white/5 uppercase tracking-wider">
+                                    Event Category: {event.category}
+                                  </span>
+                                </div>
+                                
+                                <div className="flex items-center gap-3">
+                                  {lit.pmid && (
+                                    <span className="text-xs text-slate-400 font-extrabold">
+                                      PMID: <span className="text-slate-200 select-all font-mono">{lit.pmid}</span>
+                                    </span>
+                                  )}
+                                  {lit.doi ? (
+                                    <a 
+                                      href={`https://doi.org/${lit.doi}`} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="text-xs text-brand hover:text-brand-light font-black uppercase tracking-wider flex items-center gap-0.5 transition-colors"
+                                    >
+                                      DOI Direct Link <ExternalLink size={10} />
+                                    </a>
+                                  ) : (
+                                    lit.url && (
+                                      <a 
+                                        href={lit.url} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="text-xs text-sky-400 hover:text-sky-300 font-black uppercase tracking-wider flex items-center gap-0.5 transition-colors"
+                                      >
+                                        PubMed Link <ExternalLink size={10} />
+                                      </a>
+                                    )
+                                  )}
+                                </div>
+                              </div>
+
+                              <h4 className="text-sm font-black text-white leading-snug">{lit.title}</h4>
+                              
+                              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mt-3.5 pt-3.5 border-t border-white/5 text-xs text-slate-400">
+                                <div>
+                                  <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Authors</span>
+                                  <span className="text-slate-300 font-extrabold block truncate" title={lit.authors}>{lit.authors || 'N/A'}</span>
+                                </div>
+                                <div>
+                                  <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Journal</span>
+                                  <span className="text-slate-300 font-extrabold block truncate" title={lit.journal}>{lit.journal || 'N/A'}</span>
+                                </div>
+                                <div>
+                                  <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Year</span>
+                                  <span className="text-slate-300 font-extrabold block">{lit.year || 'N/A'}</span>
+                                </div>
+                                <div>
+                                  <span className="block uppercase text-xs text-slate-500 font-bold mb-0.5">Mapped Discovery Context</span>
+                                  <button 
+                                    onClick={() => setSelectedEvent(event)}
+                                    className="text-brand hover:underline font-extrabold text-left block truncate w-full"
+                                    title={`Click to review context: ${event.title}`}
+                                  >
+                                    {event.title}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

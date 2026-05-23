@@ -57,6 +57,7 @@ export default function SemanticSearchPage() {
   const [searchCategory, setSearchCategory] = useState<'papers' | 'targets' | 'pathways'>('papers');
   const [searchResults, setSearchResults] = useState<SemanticSearchResult[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
+  const [onlineIngest, setOnlineIngest] = useState(false);
 
   // Centroid overlap states
   const [overlapA, setOverlapA] = useState('Diabetes Mellitus');
@@ -92,11 +93,11 @@ export default function SemanticSearchPage() {
     try {
       let res: SemanticSearchResult[] = [];
       if (searchCategory === 'papers') {
-        res = await searchPapers(searchQuery);
+        res = await searchPapers(searchQuery, 5, onlineIngest);
       } else if (searchCategory === 'targets') {
-        res = await searchTargets(searchQuery);
+        res = await searchTargets(searchQuery, 5, onlineIngest);
       } else {
-        res = await searchMechanisms(searchQuery);
+        res = await searchMechanisms(searchQuery, 5, onlineIngest);
       }
       setSearchResults(res);
       setHasSearched(true);
@@ -104,6 +105,7 @@ export default function SemanticSearchPage() {
       setError(err instanceof Error ? err.message : 'Semantic search failed.');
     } finally {
       setLoading(false);
+      loadDiagnostics();
     }
   };
 
@@ -226,6 +228,27 @@ export default function SemanticSearchPage() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
+                
+                {/* Real-time Online Google Scholar Ingestion Toggle */}
+                <div className="flex flex-col gap-2.5 p-3.5 bg-[#0b0d10] border border-white/5 rounded-xl">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] text-slate-400 font-extrabold uppercase tracking-wider">Online Scholar Ingest</span>
+                    <button
+                      type="button"
+                      onClick={() => setOnlineIngest(!onlineIngest)}
+                      className={`w-9 h-5 rounded-full p-0.5 transition-colors cursor-pointer ${onlineIngest ? 'bg-brand' : 'bg-slate-900 border border-white/5'}`}
+                    >
+                      <div className={`w-3.8 h-3.8 rounded-full bg-white transition-transform ${onlineIngest ? 'translate-x-4' : 'translate-x-0'}`} />
+                    </button>
+                  </div>
+                  <p className="text-[9.5px] text-slate-500 font-bold leading-normal uppercase">
+                    {onlineIngest 
+                      ? "[Active] Scrapes PubMed/bioRxiv in real-time, extracts targets & pathways, and indexes them in SQLite."
+                      : "Searches the offline-first SQLite SciBERT vector cache only."
+                    }
+                  </p>
+                </div>
+
                 <button
                   type="submit"
                   disabled={loading}
@@ -331,7 +354,21 @@ export default function SemanticSearchPage() {
                 className="space-y-4"
               >
                 {loading ? (
-                  <LoadingSkeleton />
+                  onlineIngest ? (
+                    <div className="space-y-5">
+                      <div className="p-8 bg-[#0b0d10]/40 border border-brand/20 rounded-2xl text-center select-none flex flex-col items-center justify-center relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-brand via-cyan-500 to-brand animate-pulse" />
+                        <RefreshCw className="animate-spin text-brand mb-4" size={32} />
+                        <h3 className="text-sm font-black text-white uppercase tracking-widest animate-pulse">Running Scholar Ingestion Pipeline...</h3>
+                        <p className="text-[11px] text-slate-500 font-extrabold uppercase mt-2.5 max-w-md leading-relaxed">
+                          Scraping PubMed & preprint registries online &bull; Running BioNLP Entity extractor &bull; Vectorizing Targets, Pathways, and causal Mechanisms into SQLite store.
+                        </p>
+                      </div>
+                      <LoadingSkeleton />
+                    </div>
+                  ) : (
+                    <LoadingSkeleton />
+                  )
                 ) : searchResults.length > 0 ? (
                   searchResults.map((res, idx) => (
                     <div

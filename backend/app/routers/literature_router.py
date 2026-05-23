@@ -314,3 +314,133 @@ async def get_task_status(task_id: str):
     if task_id not in ACTIVE_TASKS:
         raise HTTPException(status_code=404, detail="Task ID not found")
     return ACTIVE_TASKS[task_id]
+
+
+async def index_scraped_papers_in_vector_store(papers: List[Any]):
+    try:
+        from backend.app.services.vector_search_service import VectorSearchService
+        from backend.app.services.nlp_intelligence_service import NLPIntelligenceService
+        
+        indexed_papers_count = 0
+        indexed_targets_count = 0
+        indexed_pathways_count = 0
+        indexed_mechanisms_count = 0
+
+        for paper in papers:
+            # We want to format the author list nicely
+            authors_str = ", ".join(paper.authors) if isinstance(paper.authors, list) else str(paper.authors)
+            published_year = int(paper.published_date.split("-")[0]) if "-" in paper.published_date else 2026
+
+            # 1. Index the paper itself
+            paper_success = await VectorSearchService.index_document(
+                entity_id=paper.id.replace(":", "-"),
+                entity_type="paper",
+                text=paper.abstract,
+                metadata={
+                    "title": paper.title,
+                    "authors": authors_str,
+                    "journal": paper.journal,
+                    "url": paper.url,
+                    "published_year": published_year,
+                    "source": paper.source,
+                    "published_date": paper.published_date,
+                    "evidence_strength": 0.90,
+                    "replicated": True
+                }
+            )
+            if paper_success:
+                indexed_papers_count += 1
+
+            # 2. Extract and index biological concepts (Targets and Pathways)
+            try:
+                extracted_entities = await NLPIntelligenceService.extract_entities(paper.abstract)
+                for entity in extracted_entities:
+                    if entity.entity_type == "protein":
+                        # Index Target
+                        tgt_success = await VectorSearchService.index_document(
+                            entity_id=entity.primary_id,
+                            entity_type="target",
+                            text=f"{entity.canonical_name}. Identified target and receptor protein associated with {paper.title}. Aliases: {entity.term}.",
+                            metadata={
+                                "source": entity.source,
+                                "canonical_name": entity.canonical_name,
+                                "paper_context": paper.title,
+                                "confidence": entity.confidence
+                            }
+                        )
+                        if tgt_success:
+                            indexed_targets_count += 1
+                    elif entity.entity_type == "pathway":
+                        # Index Pathway
+                        path_success = await VectorSearchService.index_document(
+                            entity_id=entity.primary_id,
+                            entity_type="pathway",
+                            text=f"{entity.canonical_name}. Signaling pathway and molecular cascade active in {paper.title}.",
+                            metadata={
+                                "source": entity.source,
+                                "canonical_name": entity.canonical_name,
+                                "paper_context": paper.title,
+                                "confidence": entity.confidence
+                            }
+                        )
+                        if path_success:
+                            indexed_pathways_count += 1
+            except Exception as e:
+                logger.warning(f"[Auto-Indexer] Entity extraction/indexing failed for paper {paper.id}: {str(e)}")
+
+            # 3. Extract and index causal molecular mechanisms
+            try:
+                if 'extracted_entities' in locals() and extracted_entities:
+                    relationships = NLPIntelligenceService.extract_relationships(paper.abstract, extracted_entities)
+                    for rel in relationships:
+                        mechanism_desc = f"{rel.source_name} {rel.action_verb} {rel.target_name}. Context sentence: {rel.sentence}"
+                        mech_success = await VectorSearchService.index_document(
+                            entity_id=f"MECH-{rel.source_id}-{rel.target_id}",
+                            entity_type="mechanism",
+                            text=mechanism_desc,
+                            metadata={
+                                "source": "NLPExtractor",
+                                "relationship_type": rel.relationship_type,
+                                "source_id": rel.source_id,
+                                "target_id": rel.target_id,
+                                "action_verb": rel.action_verb,
+                                "confidence": rel.confidence,
+                                "paper_id": paper.id
+                            }
+                        )
+                        if mech_success:
+                            indexed_mechanisms_count += 1
+            except Exception as e:
+                logger.warning(f"[Auto-Indexer] Relationship/mechanism indexing failed for paper {paper.id}: {str(e)}")
+
+        logger.info(
+            f"[Auto-Indexer] Dynamically indexed {indexed_papers_count} papers, "
+            f"{indexed_targets_count} targets, {indexed_pathways_count} pathways, "
+            f"and {indexed_mechanisms_count} mechanisms into SQLite vector database."
+        )
+    except Exception as ex:
+        logger.error(f"[Auto-Indexer Error] Failed to index papers in background: {str(ex)}")
+
+
+@router.get("/search", summary="Online Literature Search (Google Scholar Style)", response_model=List[Dict[str, Any]])
+async def search_literature_online(
+    query: str = Query(..., description="Query keyword to search online in PubMed, bioRxiv, and medRxiv"),
+    limit: int = Query(10, ge=1, le=20, description="Max papers to fetch"),
+    background_tasks: BackgroundTasks = None
+):
+    """
+    Search PubMed, bioRxiv, and medRxiv online in real-time (Google Scholar style).
+    Dynamically indexes fetched papers into local SQLite vector storage in the background.
+    """
+    try:
+        logger.info(f"Scholar online literature search triggered for query: '{query}'")
+        scraped_papers = await LiteratureScraper.scrape_all(query, limit=limit)
+        
+        # Index in background vector store dynamically
+        if background_tasks and scraped_papers:
+            background_tasks.add_task(index_scraped_papers_in_vector_store, scraped_papers)
+            
+        return [paper.dict() for paper in scraped_papers]
+    except Exception as e:
+        logger.error(f"[Literature Search API Error] Scholar search failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
