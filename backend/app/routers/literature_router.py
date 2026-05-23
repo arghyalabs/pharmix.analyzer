@@ -18,6 +18,7 @@ from backend.app.services.contradiction_detector import (
     PaperRelationship
 )
 from backend.app.services.literature_graph_service import LiteratureGraphService
+from backend.app.db.local_task_cache import task_cache
 
 logger = logging.getLogger(__name__)
 
@@ -188,29 +189,33 @@ async def background_pipeline_worker(task_id: str, query: str, limit: int):
         "progress": "Scraping papers from PubMed, bioRxiv, and medRxiv...",
         "result": None
     }
+    task_cache.update_task_progress(task_id, 10, "Triggering online scrapers for PubMed and bioRxiv details...", "processing")
     try:
         scraped_papers = await LiteratureScraper.scrape_all(query, limit=limit)
         if not scraped_papers:
+            empty_res = {
+                "papers_fetched": 0,
+                "entities_extracted": 0,
+                "relationships_extracted": 0,
+                "contradictions_detected": 0,
+                "graph_persistence": {"status": "empty", "message": "No matching papers found"},
+                "embeddings_meta": {
+                    "adapter_status": "inactive",
+                    "dimension": 768,
+                    "embeddings_generated": 0
+                }
+            }
             ACTIVE_TASKS[task_id] = {
                 "status": "completed",
                 "query": query,
                 "progress": "No papers found.",
-                "result": {
-                    "papers_fetched": 0,
-                    "entities_extracted": 0,
-                    "relationships_extracted": 0,
-                    "contradictions_detected": 0,
-                    "graph_persistence": {"status": "empty", "message": "No matching papers found"},
-                    "embeddings_meta": {
-                        "adapter_status": "inactive",
-                        "dimension": 768,
-                        "embeddings_generated": 0
-                    }
-                }
+                "result": empty_res
             }
+            task_cache.complete_task(task_id, empty_res, "Scraper search completed. No relevant papers found.")
             return
 
         ACTIVE_TASKS[task_id]["progress"] = f"Scraped {len(scraped_papers)} papers. Extracting entities & relationships..."
+        task_cache.update_task_progress(task_id, 35, f"Scraped {len(scraped_papers)} publications. Starting BioNLP parsing...", "processing")
 
         entities_by_paper: Dict[str, List[ExtractedEntity]] = {}
         relationships_by_paper: Dict[str, List[ExtractedRelationship]] = {}
@@ -248,9 +253,13 @@ async def background_pipeline_worker(task_id: str, query: str, limit: int):
             total_relationships += len(extracted_rels)
 
         ACTIVE_TASKS[task_id]["progress"] = "Detecting logical/clinical contradictions..."
+        task_cache.update_task_progress(task_id, 65, f"Extracted {total_entities} entities and {total_relationships} relationships. Cross-checking contradictions...", "processing")
+        
         contradictions = ContradictionDetector.detect_contradictions(paper_relationships_list)
 
         ACTIVE_TASKS[task_id]["progress"] = "Persisting knowledge network into Neo4j graph..."
+        task_cache.update_task_progress(task_id, 80, f"Identified {len(contradictions)} logical contradictions. Merging pathways into Neo4j graph databases...", "processing")
+        
         ingest_result = await LiteratureGraphService.persist_insight_network(
             papers=scraped_papers,
             entities_by_paper=entities_by_paper,
@@ -258,23 +267,25 @@ async def background_pipeline_worker(task_id: str, query: str, limit: int):
             contradictions=contradictions
         )
 
+        final_res = {
+            "papers_fetched": len(scraped_papers),
+            "entities_extracted": total_entities,
+            "relationships_extracted": total_relationships,
+            "contradictions_detected": len(contradictions),
+            "graph_persistence": ingest_result,
+            "embeddings_meta": {
+                "adapter_status": adapter_mode,
+                "dimension": 768,
+                "embeddings_generated": embeddings_count
+            }
+        }
         ACTIVE_TASKS[task_id] = {
             "status": "completed",
             "query": query,
             "progress": "Pipeline processing complete.",
-            "result": {
-                "papers_fetched": len(scraped_papers),
-                "entities_extracted": total_entities,
-                "relationships_extracted": total_relationships,
-                "contradictions_detected": len(contradictions),
-                "graph_persistence": ingest_result,
-                "embeddings_meta": {
-                    "adapter_status": adapter_mode,
-                    "dimension": 768,
-                    "embeddings_generated": embeddings_count
-                }
-            }
+            "result": final_res
         }
+        task_cache.complete_task(task_id, final_res, "BioNLP pipeline processing and graph database commits successful.")
     except Exception as e:
         logger.error(f"Error in background task {task_id}: {str(e)}")
         ACTIVE_TASKS[task_id] = {
@@ -283,6 +294,7 @@ async def background_pipeline_worker(task_id: str, query: str, limit: int):
             "progress": f"Task failed: {str(e)}",
             "result": None
         }
+        task_cache.fail_task(task_id, str(e))
 
 
 @router.post("/analyze/queue", response_model=LiteratureQueueResponse)
@@ -298,11 +310,14 @@ async def analyze_literature_async(request: LiteratureAnalyzeRequest, background
         "progress": "Waiting in queue...",
         "result": None
     }
+    # Persist the task in the SQLite task cache
+    task_cache.create_task(task_id, request.query, "literature")
+    
     background_tasks.add_task(background_pipeline_worker, task_id, request.query, request.limit)
     return LiteratureQueueResponse(
         task_id=task_id,
         status="queued",
-        message="Literature analysis task successfully queued. Poll status at /api/literature/tasks/{task_id}"
+        message="Literature analysis task successfully enqueued. Poll status at /api/literature/tasks/{task_id} or /api/tasks/{task_id}"
     )
 
 

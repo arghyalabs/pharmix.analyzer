@@ -35,7 +35,10 @@ import {
   Maximize2,
   Minimize2
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { enqueueLiteratureTask } from '../services/taskService';
+import TaskProgressOverlay from './TaskProgressOverlay';
+import { motion, AnimatePresence } from 'framer-motion';
+
 import * as d3 from 'd3';
 
 import { 
@@ -255,6 +258,31 @@ export default function RepurposeExplorer() {
   const [persistenceReasoning, setPersistenceReasoning] = useState('');
   const [persistenceLoading, setPersistenceLoading] = useState(false);
   const [persistenceStatus, setPersistenceStatus] = useState<{ status: string; message: string } | null>(null);
+
+  // Background Ingestion task states
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const [showTaskProgress, setShowTaskProgress] = useState(false);
+
+  const handleSyncOnline = async (queryTerm: string) => {
+    if (!queryTerm.trim()) return;
+    setEvalLoading(true);
+    setEvalError(null);
+    try {
+      const res = await enqueueLiteratureTask(queryTerm, 8);
+      setActiveTaskId(res.task_id);
+      setShowTaskProgress(true);
+    } catch (err: any) {
+      setEvalError(err.message || 'Failed to start online literature sync task.');
+      setEvalLoading(false);
+    }
+  };
+
+  const handleTaskComplete = async (result: any) => {
+    setShowTaskProgress(false);
+    setActiveTaskId(null);
+    // Reload candidate evaluation to pull from newly cached SQLite/Neo4j data!
+    await handleEvaluate();
+  };
 
   // Dynamic Confidence & Telemetry Calculations
   const calculatedCompletenessA = useMemo(() => {
@@ -816,23 +844,35 @@ export default function RepurposeExplorer() {
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={evalLoading}
-                  className="w-full bg-brand hover:bg-brand-light text-slate-900 border border-brand/20 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow"
-                >
-                  {evalLoading ? (
-                    <>
-                      <RefreshCw className="animate-spin" size={13} />
-                      Analyzing Overlaps...
-                    </>
-                  ) : (
-                    <>
-                      <Activity size={13} />
-                      Evaluate Candidate
-                    </>
-                  )}
-                </button>
+                <div className="flex gap-2.5">
+                  <button
+                    type="submit"
+                    disabled={evalLoading}
+                    className="flex-1 bg-brand hover:bg-brand-light text-slate-900 border border-brand/20 py-2.5 rounded-lg text-xs font-black uppercase tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow"
+                  >
+                    {evalLoading ? (
+                      <>
+                        <RefreshCw className="animate-spin" size={13} />
+                        Evaluating...
+                      </>
+                    ) : (
+                      <>
+                        <Activity size={13} />
+                        Evaluate
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSyncOnline(`${evalDrugA} and ${evalDisease}`)}
+                    disabled={evalLoading}
+                    className="flex-1 bg-[#0b0d10] hover:bg-slate-900 text-slate-300 border border-white/10 hover:border-brand/40 py-2.5 rounded-lg text-xs font-black uppercase tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow"
+                  >
+                    <RefreshCw size={13} className={evalLoading ? 'animate-spin' : ''} />
+                    Sync Ingest
+                  </button>
+                </div>
               </form>
             </div>
 
@@ -1970,6 +2010,18 @@ export default function RepurposeExplorer() {
         </div>
       )}
 
+      <AnimatePresence>
+        {showTaskProgress && activeTaskId && (
+          <TaskProgressOverlay 
+            taskId={activeTaskId}
+            onComplete={handleTaskComplete}
+            onClose={() => {
+              setShowTaskProgress(false);
+              setActiveTaskId(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
