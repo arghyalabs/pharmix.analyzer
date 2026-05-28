@@ -263,53 +263,7 @@ class LiteratureScraper:
             except Exception:
                 pass
 
-        # Generates beautiful high-fidelity offline mock preprints if local cache doesn't exist
-        mock_data = []
-        if "metformin" in q_clean:
-            mock_data = [
-                ScientificPaper(
-                    id="PMID:29038411",
-                    title="Metformin directly activates AMPK to treat Type-2 Diabetes and obesity",
-                    authors=["John J. Miller", "Sarah S. Davis"],
-                    journal="Nature Clinical Investigation",
-                    abstract="We demonstrate that Metformin directly activates AMPK in murine models, which in turn up-regulates the glycolysis pathway to treat Type-2 Diabetes.",
-                    url="https://pubmed.ncbi.nlm.nih.gov/29038411/",
-                    published_date="2026-03-01",
-                    source="PubMed"
-                ),
-                ScientificPaper(
-                    id="DOI:10.1101/2026.04.metformin",
-                    title="Preprint: AMPK inhibition by Metformin in stressful cell systems",
-                    authors=["Jane A. Doe"],
-                    journal="bioRxiv Preprint",
-                    abstract="Our recent in vitro observations suggest that Metformin potentially inhibits AMPK under extreme high-glucose stress.",
-                    url="https://doi.org/10.1101/2026.04.metformin",
-                    published_date="2026-04-12",
-                    source="bioRxiv"
-                )
-            ]
-        else:
-            mock_data = [
-                ScientificPaper(
-                    id="PMID:88123049",
-                    title=f"Exploring pathways involved in {query.capitalize()} outcomes",
-                    authors=["Scientist A", "Scientist B"],
-                    journal="Biomedical Literature Journal",
-                    abstract=f"This study reviews clinical responses where {query} treats associated symptoms.",
-                    url="https://pubmed.ncbi.nlm.nih.gov/88123049/",
-                    published_date="2026-05-01",
-                    source="PubMed"
-                )
-            ]
-            
-        # Save to local cache file
-        try:
-            with open(cache_file, "w", encoding="utf-8") as f:
-                json.dump([p.dict() for p in mock_data], f, indent=2)
-        except Exception:
-            pass
-
-        return mock_data[:limit]
+        return []
 
     @classmethod
     async def scrape_all(cls, query: str, limit: int = 5, days: int = 3) -> List[ScientificPaper]:

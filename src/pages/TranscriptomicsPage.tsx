@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Upload, Layers, Activity, Search, RefreshCw, AlertTriangle, ShieldCheck, 
@@ -30,21 +30,53 @@ function formatPValue(p: number | undefined): string {
   return `p = ${p.toFixed(4)}`;
 }
 
-export default function TranscriptomicsPage() {
+interface TranscriptomicsPageProps {
+  predefinedDrug?: string;
+  predefinedDisease?: string;
+}
+
+export default function TranscriptomicsPage({ predefinedDrug, predefinedDisease }: TranscriptomicsPageProps = {}) {
   const [activeTab, setActiveTab] = useState<'evaluate' | 'prioritize' | 'upload'>('evaluate');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Reversal Evaluator states
-  const [evalDrug, setEvalDrug] = useState('Metformin');
-  const [evalDisease, setEvalDisease] = useState('Colorectal Cancer');
+  const [evalDrug, setEvalDrug] = useState(predefinedDrug || '');
+  const [evalDisease, setEvalDisease] = useState(predefinedDisease || '');
   const [evalTissue, setEvalTissue] = useState('');
   const [evalCellLine, setEvalCellLine] = useState('');
   const [evalResult, setEvalResult] = useState<TranscriptomicReversalResult | null>(null);
   const [omicsTab, setOmicsTab] = useState<'proteomics' | 'metabolomics' | 'singlecell'>('proteomics');
 
+  useEffect(() => {
+    if (predefinedDrug || predefinedDisease) {
+      if (predefinedDrug) setEvalDrug(predefinedDrug);
+      if (predefinedDisease) setEvalDisease(predefinedDisease);
+      
+      const runEval = async () => {
+        setLoading(true);
+        setError(null);
+        setEvalResult(null);
+        try {
+          const res = await evaluateTranscriptomicReversal({
+            drug_query: predefinedDrug || evalDrug,
+            disease_query: predefinedDisease || evalDisease,
+            tissue: evalTissue || undefined,
+            cell_line: evalCellLine || undefined
+          });
+          setEvalResult(res);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Consensus reversal evaluation failed.');
+        } finally {
+          setLoading(false);
+        }
+      };
+      runEval();
+    }
+  }, [predefinedDrug, predefinedDisease]);
+
   // Prioritization Scanner states
-  const [scanDisease, setScanDisease] = useState('Colorectal Cancer');
+  const [scanDisease, setScanDisease] = useState('');
   const [scanMinScore, setScanMinScore] = useState(0.50);
   const [scanTissue, setScanTissue] = useState('');
   const [scanCellLine, setScanCellLine] = useState('');

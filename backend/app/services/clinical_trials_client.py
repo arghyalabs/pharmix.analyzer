@@ -80,45 +80,4 @@ class ClinicalTrialsClient:
         except Exception as e:
             logger.error(f"[ClinicalTrials API Error] Failed online fetch for query '{query_term}': {str(e)}")
 
-        # Fallback to high-fidelity, scientifically plausible mock trials
-        logger.info(f"[ClinicalTrials Cache Fallback] Building fallback trial dossier for {drug_name} modulated in {disease_name}.")
-        return cls._generate_mock_trials(drug_name, disease_name, limit)
-
-    @classmethod
-    def _generate_mock_trials(cls, drug: str, disease: str, limit: int) -> List[Dict[str, Any]]:
-        """Generates realistic mock trials matching the query parameters."""
-        drug_clean = drug.capitalize()
-        disease_clean = disease.capitalize()
-        
-        # Plausible study designs based on drug type
-        mock_studies = [
-            {
-                "nct_id": "NCT06240212",
-                "title": f"A Randomized, Double-Blind Phase II Trial evaluating efficacy and molecular signaling markers of {drug_clean} in cohorts presenting {disease_clean}",
-                "phase": "Phase 2",
-                "status": "Active, Not Recruiting",
-                "cohort_size": 180,
-                "conditions": [disease_clean],
-                "url": "https://clinicaltrials.gov/study/NCT06240212"
-            },
-            {
-                "nct_id": "NCT05912304",
-                "title": f"Multi-Center Study mapping clinical safety, CYP interactions, and phosphorylation reversal indices of {drug_clean} in {disease_clean} cohorts",
-                "phase": "Phase 1, Phase 2",
-                "status": "Recruiting",
-                "cohort_size": 75,
-                "conditions": [disease_clean],
-                "url": "https://clinicaltrials.gov/study/NCT05912304"
-            },
-            {
-                "nct_id": "NCT04112344",
-                "title": f"Retrospective Registry assessment evaluating long-term survival curves and autophagy markers under {drug_clean} therapy",
-                "phase": "Not Applicable",
-                "status": "Completed",
-                "cohort_size": 1420,
-                "conditions": [disease_clean, "Aging-associated pathologies"],
-                "url": "https://clinicaltrials.gov/study/NCT04112344"
-            }
-        ]
-        
-        return mock_studies[:limit]
+        return []

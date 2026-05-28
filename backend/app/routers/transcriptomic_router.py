@@ -47,6 +47,11 @@ async def evaluate_transcriptomic_reversal(req: EvaluateTranscriptomicRequest) -
             cell_line_filter=req.cell_line
         )
         return result
+    except ValueError as val_err:
+        return {
+            "status": "No high-confidence mechanistic evidence found.",
+            "success": False
+        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to evaluate transcriptomic reversal consensus: {str(e)}")
 
@@ -69,6 +74,8 @@ async def get_ranked_therapeutics(
             cell_line_filter=cell_line
         )
         return ranked_candidates
+    except ValueError as val_err:
+        raise HTTPException(status_code=400, detail=str(val_err))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch ranked transcriptomic therapeutics: {str(e)}")
 

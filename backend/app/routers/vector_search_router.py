@@ -71,7 +71,7 @@ async def search_papers_endpoint(payload: SemanticQueryPayload):
             if scraped_papers:
                 await index_scraped_papers_in_vector_store(scraped_papers)
 
-        results = VectorSearchService.search_papers(payload.query, payload.limit)
+        results = await VectorSearchService.search_papers(payload.query, payload.limit)
         return results
     except Exception as e:
         logger.error(f"[Vector API Error] Paper search failure: {str(e)}")
@@ -94,7 +94,7 @@ async def search_mechanisms_endpoint(payload: SemanticQueryPayload):
             if scraped_papers:
                 await index_scraped_papers_in_vector_store(scraped_papers)
 
-        results = VectorSearchService.search_mechanisms(payload.query, payload.limit)
+        results = await VectorSearchService.search_mechanisms(payload.query, payload.limit)
         return results
     except Exception as e:
         logger.error(f"[Vector API Error] Mechanism search failure: {str(e)}")
@@ -117,7 +117,7 @@ async def search_targets_endpoint(payload: SemanticQueryPayload):
             if scraped_papers:
                 await index_scraped_papers_in_vector_store(scraped_papers)
 
-        results = VectorSearchService.search_targets(payload.query, payload.limit)
+        results = await VectorSearchService.search_targets(payload.query, payload.limit)
         return results
     except Exception as e:
         logger.error(f"[Vector API Error] Target search failure: {str(e)}")
@@ -131,7 +131,7 @@ async def discover_relationships_endpoint(payload: DiseaseRelationshipPayload):
     vector similarity on their literature and pathway metadata.
     """
     try:
-        results = VectorSearchService.discover_disease_relationships(payload.disease_a, payload.disease_b)
+        results = await VectorSearchService.discover_disease_relationships(payload.disease_a, payload.disease_b)
         return results
     except Exception as e:
         logger.error(f"[Vector API Error] Disease relationship discovery failure: {str(e)}")

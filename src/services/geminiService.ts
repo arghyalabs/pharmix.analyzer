@@ -115,7 +115,11 @@ export async function fetchGraphCascade(drugName: string): Promise<GraphCascadeI
   const apiBase = import.meta.env.VITE_API_BASE_URL || "";
   const response = await fetch(`${apiBase}/api/graph/cascade/${encodeURIComponent(drugName)}`);
   if (!response.ok) throw new Error("Could not fetch Neo4j graph cascade");
-  return response.json() as Promise<GraphCascadeItem[]>;
+  const data = await response.json();
+  if (data && data.success === false) {
+    throw new Error(data.status || "No high-confidence scientific evidence found.");
+  }
+  return data as GraphCascadeItem[];
 }
 
 export async function fetchShortestPath(start: string, end: string): Promise<ShortestPathResult> {
@@ -124,21 +128,33 @@ export async function fetchShortestPath(start: string, end: string): Promise<Sho
     `${apiBase}/api/graph/shortest-path?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
   );
   if (!response.ok) throw new Error("Could not fetch shortest path");
-  return response.json() as Promise<ShortestPathResult>;
+  const data = await response.json();
+  if (data && data.success === false) {
+    throw new Error(data.status || "No high-confidence scientific evidence found.");
+  }
+  return data as ShortestPathResult;
 }
 
 export async function fetchTargetSimilarity(proteinName: string): Promise<TargetSimilarityResult[]> {
   const apiBase = import.meta.env.VITE_API_BASE_URL || "";
   const response = await fetch(`${apiBase}/api/graph/target-similarity/${encodeURIComponent(proteinName)}`);
   if (!response.ok) throw new Error("Could not fetch target similarity");
-  return response.json() as Promise<TargetSimilarityResult[]>;
+  const data = await response.json();
+  if (data && data.success === false) {
+    throw new Error(data.status || "No high-confidence scientific evidence found.");
+  }
+  return data as TargetSimilarityResult[];
 }
 
 export async function fetchDiseaseProximity(diseaseName: string): Promise<DiseaseProximityResult[]> {
   const apiBase = import.meta.env.VITE_API_BASE_URL || "";
   const response = await fetch(`${apiBase}/api/graph/disease-proximity/${encodeURIComponent(diseaseName)}`);
   if (!response.ok) throw new Error("Could not fetch disease proximity");
-  return response.json() as Promise<DiseaseProximityResult[]>;
+  const data = await response.json();
+  if (data && data.success === false) {
+    throw new Error(data.status || "No high-confidence scientific evidence found.");
+  }
+  return data as DiseaseProximityResult[];
 }
 
 export async function submitRepurposingCandidate(

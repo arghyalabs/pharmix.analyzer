@@ -45,7 +45,12 @@ function LoadingSkeleton() {
   );
 }
 
-export default function SemanticSearchPage() {
+interface SemanticSearchPageProps {
+  predefinedDrug?: string;
+  predefinedDisease?: string;
+}
+
+export default function SemanticSearchPage({ predefinedDrug, predefinedDisease }: SemanticSearchPageProps = {}) {
   const [activeTab, setActiveTab] = useState<'search' | 'overlap' | 'hidden'>('search');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,22 +59,52 @@ export default function SemanticSearchPage() {
   const [diagnostics, setDiagnostics] = useState<VectorDiagnostics | null>(null);
 
   // Semantic Search states
-  const [searchQuery, setSearchQuery] = useState('AMPK modulator');
+  const [searchQuery, setSearchQuery] = useState(
+    predefinedDrug && predefinedDisease 
+      ? `${predefinedDrug} ${predefinedDisease}` 
+      : predefinedDrug || predefinedDisease || ''
+  );
   const [searchCategory, setSearchCategory] = useState<'papers' | 'targets' | 'pathways'>('papers');
   const [searchResults, setSearchResults] = useState<SemanticSearchResult[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [onlineIngest, setOnlineIngest] = useState(false);
+
+  useEffect(() => {
+    if (predefinedDrug || predefinedDisease) {
+      const q = predefinedDrug && predefinedDisease 
+        ? `${predefinedDrug} ${predefinedDisease}` 
+        : predefinedDrug || predefinedDisease || '';
+      setSearchQuery(q);
+      
+      const runSearch = async () => {
+        setLoading(true);
+        setError(null);
+        setSearchResults([]);
+        setHasSearched(false);
+        try {
+          const res = await searchPapers(q, 5, onlineIngest);
+          setSearchResults(res);
+          setHasSearched(true);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Semantic search execution failed.');
+        } finally {
+          setLoading(false);
+        }
+      };
+      runSearch();
+    }
+  }, [predefinedDrug, predefinedDisease]);
   const [expandedMatch, setExpandedMatch] = useState<Record<number, boolean>>({});
   const [focusPaper, setFocusPaper] = useState<SemanticSearchResult | null>(null);
 
   // Centroid overlap states
-  const [overlapA, setOverlapA] = useState('Diabetes Mellitus');
-  const [overlapB, setOverlapB] = useState('Colorectal Cancer');
+  const [overlapA, setOverlapA] = useState('');
+  const [overlapB, setOverlapB] = useState('');
   const [overlapResult, setOverlapResult] = useState<DiseaseRelationshipResult | null>(null);
   const [hasOverlapEvaluated, setHasOverlapEvaluated] = useState(false);
 
   // Hidden relationships states
-  const [hiddenQuery, setHiddenQuery] = useState('AMPK regulation');
+  const [hiddenQuery, setHiddenQuery] = useState('');
   const [hiddenResults, setHiddenResults] = useState<HiddenRelationshipResult[]>([]);
   const [hasHiddenDiscovered, setHasHiddenDiscovered] = useState(false);
 

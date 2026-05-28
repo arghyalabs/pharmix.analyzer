@@ -9,6 +9,14 @@ export interface WorkspaceFolder {
   description: string;
   created_at: string;
   owner: string;
+  disease?: string;
+  drug?: string;
+  target_protein?: string;
+  pathway?: string;
+  research_goal?: string;
+  research_mode?: string;
+  active_stage?: number;
+  graph_state_json?: string;
 }
 
 export interface SavedEntity {
@@ -107,16 +115,79 @@ export async function getFolders(): Promise<WorkspaceFolder[]> {
   return defRequest<WorkspaceFolder[]>("/api/workspace/folders");
 }
 
-export async function createFolder(name: string, description: string): Promise<WorkspaceFolder> {
+export async function getFolder(folderId: number): Promise<WorkspaceFolder> {
+  return defRequest<WorkspaceFolder>(`/api/workspace/folders/${folderId}`);
+}
+
+export async function createFolder(
+  name: string,
+  description: string,
+  disease?: string,
+  drug?: string,
+  target_protein?: string,
+  pathway?: string,
+  research_goal?: string,
+  research_mode?: string
+): Promise<WorkspaceFolder> {
   return defRequest<WorkspaceFolder>("/api/workspace/folders", {
     method: "POST",
-    body: JSON.stringify({ name, description }),
+    body: JSON.stringify({
+      name,
+      description,
+      disease,
+      drug,
+      target_protein,
+      pathway,
+      research_goal,
+      research_mode
+    }),
   });
 }
 
 export async function deleteFolder(folderId: number): Promise<{ status: string; message: string }> {
   return defRequest<{ status: string; message: string }>(`/api/workspace/folders/${folderId}`, {
     method: "DELETE",
+  });
+}
+
+export async function updateProjectStage(
+  folderId: number,
+  activeStage: number,
+  graphStateJson?: string
+): Promise<{ status: string; message: string }> {
+  return defRequest<{ status: string; message: string }>(`/api/workspace/folders/${folderId}/stage`, {
+    method: "POST",
+    body: JSON.stringify({ active_stage: activeStage, graph_state_json: graphStateJson }),
+  });
+}
+
+export async function saveProjectState(
+  folderId: number,
+  stageIndex: number,
+  stateJson: Record<string, any>
+): Promise<Record<string, any>> {
+  return defRequest<Record<string, any>>(`/api/workspace/folders/${folderId}/states/${stageIndex}`, {
+    method: "POST",
+    body: JSON.stringify({ state_json: stateJson }),
+  });
+}
+
+export async function getProjectState(
+  folderId: number,
+  stageIndex: number
+): Promise<Record<string, any>> {
+  return defRequest<Record<string, any>>(`/api/workspace/folders/${folderId}/states/${stageIndex}`);
+}
+
+export async function autoDiscoverProject(
+  folderId: number
+): Promise<{
+  suggested_proteins: Array<{ primary_id: string; canonical_name: string; confidence: number; rationale: string }>;
+  suggested_pathways: Array<{ primary_id: string; canonical_name: string; confidence: number; description: string }>;
+  hidden_overlaps: Array<{ entity_id: string; name: string; relevance: number; overlap_rationale: string }>;
+}> {
+  return defRequest<any>(`/api/workspace/folders/${folderId}/auto-discover`, {
+    method: "POST"
   });
 }
 

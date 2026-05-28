@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Activity, GitBranch, Info, Layers, Database, ShieldAlert, Award, ArrowRight } from 'lucide-react';
 import MechanismFlow from '../components/MechanismFlow';
@@ -110,8 +110,13 @@ function mapGraphCascadeToMechanismData(drugName: string, items: GraphCascadeIte
   };
 }
 
-export default function AnalyzerPage() {
-  const [searchTerm, setSearchTerm] = useState('');
+interface AnalyzerPageProps {
+  predefinedDrug?: string;
+  predefinedDisease?: string;
+}
+
+export default function AnalyzerPage({ predefinedDrug, predefinedDisease }: AnalyzerPageProps = {}) {
+  const [searchTerm, setSearchTerm] = useState(predefinedDrug || '');
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<DrugMechanismData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -119,6 +124,37 @@ export default function AnalyzerPage() {
   const [activeTab, setActiveTab] = useState<'bio' | 'clinical' | 'evidence'>('bio');
   const [analyzerVisualMode, setAnalyzerVisualMode] = useState<'cascade' | 'force' | 'heatmap'>('cascade');
   const [dataSource, setDataSource] = useState<'live' | 'neo4j'>('live');
+
+  useEffect(() => {
+    if (predefinedDrug) {
+      setSearchTerm(predefinedDrug);
+      setLoading(true);
+      setError(null);
+      setSelectedNode(null);
+      const runSearch = async () => {
+        try {
+          if (dataSource === 'live') {
+            const result = await fetchDrugMechanism(predefinedDrug);
+            setData(result);
+          } else {
+            const items = await fetchGraphCascade(predefinedDrug);
+            if (items && items.length > 0) {
+              const mapped = mapGraphCascadeToMechanismData(predefinedDrug, items);
+              setData(mapped);
+            } else {
+              const result = await fetchDrugMechanism(predefinedDrug);
+              setData(result);
+            }
+          }
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'System Error: Could not index pharmacological data.');
+        } finally {
+          setLoading(false);
+        }
+      };
+      runSearch();
+    }
+  }, [predefinedDrug, dataSource]);
 
   const pScore = useMemo(() => {
     if (!data) return '';

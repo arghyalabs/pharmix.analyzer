@@ -32,9 +32,34 @@ class WorkspaceService:
                     name TEXT NOT NULL,
                     description TEXT,
                     created_at TEXT NOT NULL,
-                    owner TEXT NOT NULL
+                    owner TEXT NOT NULL,
+                    disease TEXT,
+                    drug TEXT,
+                    target_protein TEXT,
+                    pathway TEXT,
+                    research_goal TEXT,
+                    research_mode TEXT,
+                    active_stage INTEGER DEFAULT 0,
+                    graph_state_json TEXT
                 );
             """)
+
+            # Dynamic migrations to alter existing folders table schema safely
+            cursor.execute("PRAGMA table_info(folders);")
+            columns = [col[1] for col in cursor.fetchall()]
+            new_cols = {
+                "disease": "TEXT",
+                "drug": "TEXT",
+                "target_protein": "TEXT",
+                "pathway": "TEXT",
+                "research_goal": "TEXT",
+                "research_mode": "TEXT",
+                "active_stage": "INTEGER DEFAULT 0",
+                "graph_state_json": "TEXT"
+            }
+            for col_name, col_type in new_cols.items():
+                if col_name not in columns:
+                    cursor.execute(f"ALTER TABLE folders ADD COLUMN {col_name} {col_type};")
 
             # 2. Saved Entities (with JSON metadata)
             cursor.execute("""
@@ -99,6 +124,19 @@ class WorkspaceService:
                     content_markdown TEXT NOT NULL,
                     created_at TEXT NOT NULL,
                     FOREIGN KEY(folder_id) REFERENCES folders(id) ON DELETE CASCADE
+                );
+            """)
+
+            # 7. Project Step States (for temporary stage inputs, serializations, GSEA results, etc.)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS project_states (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    folder_id INTEGER NOT NULL,
+                    stage_index INTEGER NOT NULL,
+                    state_json TEXT NOT NULL, -- JSON text
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY(folder_id) REFERENCES folders(id) ON DELETE CASCADE,
+                    UNIQUE(folder_id, stage_index)
                 );
             """)
 
@@ -234,7 +272,13 @@ The biological intersection lies in the AMPK-dependent phosphorylation of Raptor
         conn = sqlite3.connect(self.db_path)
         try:
             cursor = conn.cursor()
-            cursor.execute("SELECT id, name, description, created_at, owner FROM folders WHERE owner = ? ORDER BY id DESC;", (owner,))
+            cursor.execute("""
+                SELECT id, name, description, created_at, owner, 
+                       disease, drug, target_protein, pathway, research_goal, research_mode, active_stage, graph_state_json
+                FROM folders 
+                WHERE owner = ? 
+                ORDER BY id DESC;
+            """, (owner,))
             rows = cursor.fetchall()
             return [
                 {
@@ -242,28 +286,143 @@ The biological intersection lies in the AMPK-dependent phosphorylation of Raptor
                     "name": r[1],
                     "description": r[2],
                     "created_at": r[3],
-                    "owner": r[4]
+                    "owner": r[4],
+                    "disease": r[5] or "",
+                    "drug": r[6] or "",
+                    "target_protein": r[7] or "",
+                    "pathway": r[8] or "",
+                    "research_goal": r[9] or "",
+                    "research_mode": r[10] or "",
+                    "active_stage": r[11] if r[11] is not None else 0,
+                    "graph_state_json": r[12] or ""
                 } for r in rows
             ]
         finally:
             conn.close()
 
-    def create_folder(self, name: str, description: str, owner: str = "default_researcher") -> Dict[str, Any]:
+    def get_folder(self, folder_id: int) -> Optional[Dict[str, Any]]:
+        conn = sqlite3.connect(self.db_path)
+        try:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT id, name, description, created_at, owner, 
+                       disease, drug, target_protein, pathway, research_goal, research_mode, active_stage, graph_state_json
+                FROM folders 
+                WHERE id = ?;
+            """, (folder_id,))
+            r = cursor.fetchone()
+            if not r:
+                return None
+            return {
+                "id": r[0],
+                "name": r[1],
+                "description": r[2],
+                "created_at": r[3],
+                "owner": r[4],
+                "disease": r[5] or "",
+                "drug": r[6] or "",
+                "target_protein": r[7] or "",
+                "pathway": r[8] or "",
+                "research_goal": r[9] or "",
+                "research_mode": r[10] or "",
+                "active_stage": r[11] if r[11] is not None else 0,
+                "graph_state_json": r[12] or ""
+            }
+        finally:
+            conn.close()
+
+    def create_folder(self, name: str, description: str, owner: str = "default_researcher",
+                      disease: Optional[str] = None, drug: Optional[str] = None,
+                      target_protein: Optional[str] = None, pathway: Optional[str] = None,
+                      research_goal: Optional[str] = None, research_mode: Optional[str] = None) -> Dict[str, Any]:
         conn = sqlite3.connect(self.db_path)
         try:
             now = datetime.datetime.now().isoformat()
             cursor = conn.cursor()
-            cursor.execute(
-                "INSERT INTO folders (name, description, created_at, owner) VALUES (?, ?, ?, ?);",
-                (name, description, now, owner)
-            )
+            cursor.execute("""
+                INSERT INTO folders (name, description, created_at, owner, disease, drug, target_protein, pathway, research_goal, research_mode, active_stage, graph_state_json) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, '');
+            """, (name, description, now, owner, disease or "", drug or "", target_protein or "", pathway or "", research_goal or "", research_mode or "Multi-Modal Full Pipeline"))
             conn.commit()
             return {
                 "id": cursor.lastrowid,
                 "name": name,
                 "description": description,
                 "created_at": now,
-                "owner": owner
+                "owner": owner,
+                "disease": disease or "",
+                "drug": drug or "",
+                "target_protein": target_protein or "",
+                "pathway": pathway or "",
+                "research_goal": research_goal or "",
+                "research_mode": research_mode or "Multi-Modal Full Pipeline",
+                "active_stage": 0,
+                "graph_state_json": ""
+            }
+        finally:
+            conn.close()
+
+    def update_project_stage(self, folder_id: int, active_stage: int, graph_state_json: Optional[str] = None) -> bool:
+        conn = sqlite3.connect(self.db_path)
+        try:
+            cursor = conn.cursor()
+            if graph_state_json is not None:
+                cursor.execute("""
+                    UPDATE folders 
+                    SET active_stage = ?, graph_state_json = ? 
+                    WHERE id = ?;
+                """, (active_stage, graph_state_json, folder_id))
+            else:
+                cursor.execute("""
+                    UPDATE folders 
+                    SET active_stage = ? 
+                    WHERE id = ?;
+                """, (active_stage, folder_id))
+            conn.commit()
+            return cursor.rowcount > 0
+        finally:
+            conn.close()
+
+    # ── Project States CRUD Operations ──────────────────────────────────────
+    def save_project_state(self, folder_id: int, stage_index: int, state_json: Dict[str, Any]) -> Dict[str, Any]:
+        conn = sqlite3.connect(self.db_path)
+        try:
+            now = datetime.datetime.now().isoformat()
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO project_states (folder_id, stage_index, state_json, updated_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(folder_id, stage_index) DO UPDATE SET
+                    state_json = excluded.state_json,
+                    updated_at = excluded.updated_at;
+            """, (folder_id, stage_index, json.dumps(state_json), now))
+            conn.commit()
+            return {
+                "folder_id": folder_id,
+                "stage_index": stage_index,
+                "state_json": state_json,
+                "updated_at": now
+            }
+        finally:
+            conn.close()
+
+    def get_project_state(self, folder_id: int, stage_index: int) -> Optional[Dict[str, Any]]:
+        conn = sqlite3.connect(self.db_path)
+        try:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT state_json, updated_at 
+                FROM project_states 
+                WHERE folder_id = ? AND stage_index = ?;
+            """, (folder_id, stage_index))
+            r = cursor.fetchone()
+            if not r:
+                return None
+            return {
+                "folder_id": folder_id,
+                "stage_index": stage_index,
+                "state_json": json.loads(r[0]),
+                "updated_at": r[1]
             }
         finally:
             conn.close()

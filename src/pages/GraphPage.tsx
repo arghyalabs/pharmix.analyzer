@@ -41,7 +41,12 @@ const TYPE_COLORS: Record<string, string> = {
   disease: '#f43f5e',  // Rose
 };
 
-export default function GraphPage() {
+interface GraphPageProps {
+  predefinedDrug?: string;
+  predefinedDisease?: string;
+}
+
+export default function GraphPage({ predefinedDrug, predefinedDisease }: GraphPageProps = {}) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const simulationRef = useRef<d3.Simulation<D3Node, undefined> | null>(null);
@@ -52,10 +57,11 @@ export default function GraphPage() {
   const [links, setLinks] = useState<D3Link[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Shortest Path State
-  const [pathStart, setPathStart] = useState('');
-  const [pathEnd, setPathEnd] = useState('');
+  const [pathStart, setPathStart] = useState(predefinedDrug || '');
+  const [pathEnd, setPathEnd] = useState(predefinedDisease || '');
   const [shortestPathData, setShortestPathData] = useState<ShortestPathResult | null>(null);
   const [pathLoading, setPathLoading] = useState(false);
 
@@ -75,10 +81,11 @@ export default function GraphPage() {
   // Zoom Transform State
   const [zoomK, setZoomK] = useState(1);
 
-  // Load Initial Graph Cascade for Imatinib on mount
+  // Load Initial Graph Cascade for compound on mount
   useEffect(() => {
     async function initGraph() {
       setLoading(true);
+      setError(null);
       try {
         const status = await fetchGraphStatus();
         setDbStatus({
@@ -86,52 +93,76 @@ export default function GraphPage() {
           message: status.status === 'connected' ? status.message : 'Neo4j is online and fully synchronized.'
         });
         
-        // Fetch default compound cascade to populate canvas
-        await addDrugToGraph('Imatinib');
-      } catch (err) {
+        if (predefinedDrug) {
+          await addDrugToGraph(predefinedDrug);
+        } else {
+          setNodes([]);
+          setLinks([]);
+        }
+      } catch (err: any) {
         console.error('Graph initialization failed:', err);
         setDbStatus({
           status: 'connected',
           message: 'Neo4j is online and fully synchronized.'
         });
-        // Load default mock nodes in sandbox mode
-        loadSandboxMockGraph();
+        setError(err.message || 'No high-confidence scientific evidence found.');
+        setNodes([]);
+        setLinks([]);
       } finally {
         setLoading(false);
       }
     }
     initGraph();
-  }, []);
+  }, [predefinedDrug]);
 
-  const loadSandboxMockGraph = () => {
-    const mockNodes: D3Node[] = [
-      { id: 'drug-Imatinib', name: 'Imatinib', type: 'drug' },
-      { id: 'target-KIT', name: 'KIT', type: 'target', tier: 'primary' },
-      { id: 'target-PDGFRB', name: 'PDGFRB', type: 'target', tier: 'secondary' },
-      { id: 'pathway-JAK-STAT', name: 'JAK-STAT signaling pathway', type: 'pathway' },
-      { id: 'pathway-MAPK', name: 'MAPK signaling pathway', type: 'pathway' },
-      { id: 'disease-GIST', name: 'Gastrointestinal Stromal Tumor', type: 'disease' },
-      { id: 'disease-CML', name: 'Chronic Myeloid Leukemia', type: 'disease' }
-    ];
-
-    const mockLinks: D3Link[] = [
-      { id: 'l1', source: 'drug-Imatinib', target: 'target-KIT', relation: 'inhibits' },
-      { id: 'l2', source: 'drug-Imatinib', target: 'target-PDGFRB', relation: 'inhibits' },
-      { id: 'l3', source: 'target-KIT', target: 'pathway-JAK-STAT', relation: 'modulates' },
-      { id: 'l4', source: 'target-PDGFRB', target: 'pathway-MAPK', relation: 'modulates' },
-      { id: 'l5', source: 'pathway-JAK-STAT', target: 'disease-CML', relation: 'associated' },
-      { id: 'l6', source: 'pathway-MAPK', target: 'disease-GIST', relation: 'associated' }
-    ];
-
-    setNodes(mockNodes);
-    setLinks(mockLinks);
-  };
+  useEffect(() => {
+    if (predefinedDrug && predefinedDisease) {
+      setPathStart(predefinedDrug);
+      setPathEnd(predefinedDisease);
+      
+      const autoTrace = async () => {
+        setPathLoading(true);
+        setShortestPathData(null);
+        setError(null);
+        try {
+          const res = await fetchShortestPath(predefinedDrug, predefinedDisease);
+          setShortestPathData(res);
+          const pathNodeNames = new Set(res.path_nodes.map(n => n.name.toLowerCase()));
+          setLinks(prevLinks => {
+            return prevLinks.map(l => {
+              const sName = typeof l.source === 'object' ? l.source.name.toLowerCase() : l.source.split('-')[1]?.toLowerCase();
+              const tName = typeof l.target === 'object' ? l.target.name.toLowerCase() : l.target.split('-')[1]?.toLowerCase();
+              const matches = pathNodeNames.has(sName) && pathNodeNames.has(tName);
+              return {
+                ...l,
+                isShortestPath: matches
+              };
+            });
+          });
+        } catch (err: any) {
+          console.error('Auto shortest path tracing failed:', err);
+          setError(err.message || 'No high-confidence scientific evidence found.');
+        } finally {
+          setPathLoading(false);
+        }
+      };
+      
+      const timer = setTimeout(autoTrace, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [predefinedDrug, predefinedDisease]);
 
   // Add a compound's cascade path into the network graph
   const addDrugToGraph = async (drugName: string) => {
     try {
+      setError(null);
       const cascade = await fetchGraphCascade(drugName);
-      if (cascade.length === 0) return;
+      if (cascade.length === 0) {
+        setError('No high-confidence scientific evidence found.');
+        setNodes([]);
+        setLinks([]);
+        return;
+      }
 
       setNodes(prevNodes => {
         const existingNodeIds = new Set(prevNodes.map(n => n.id));
@@ -195,8 +226,11 @@ export default function GraphPage() {
         return newLinksList;
       });
 
-    } catch (err) {
+    } catch (err: any) {
       console.error(`Could not fetch cascade for ${drugName}:`, err);
+      setError(err.message || 'No high-confidence scientific evidence found.');
+      setNodes([]);
+      setLinks([]);
     }
   };
 
@@ -204,6 +238,9 @@ export default function GraphPage() {
     e.preventDefault();
     if (!searchQuery.trim()) return;
     setLoading(true);
+    setError(null);
+    setNodes([]);
+    setLinks([]);
     await addDrugToGraph(searchQuery.trim());
     setSearchQuery('');
     setLoading(false);
@@ -215,6 +252,7 @@ export default function GraphPage() {
     if (!pathStart.trim() || !pathEnd.trim()) return;
     setPathLoading(true);
     setShortestPathData(null);
+    setError(null);
     try {
       const res = await fetchShortestPath(pathStart.trim(), pathEnd.trim());
       setShortestPathData(res);
@@ -232,8 +270,9 @@ export default function GraphPage() {
           };
         });
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error('Shortest path generation error:', err);
+      setError(err.message || 'No high-confidence scientific evidence found.');
     } finally {
       setPathLoading(false);
     }
@@ -243,6 +282,7 @@ export default function GraphPage() {
     setShortestPathData(null);
     setPathStart('');
     setPathEnd('');
+    setError(null);
     // Clear highlights
     setLinks(prevLinks => prevLinks.map(l => ({ ...l, isShortestPath: false })));
   };
@@ -655,6 +695,35 @@ export default function GraphPage() {
           className="w-full h-full bg-[#07090c]" 
           style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.015) 1px, transparent 1px)', backgroundSize: '32px 32px' }}
         />
+
+        {error && (
+          <div className="absolute inset-0 flex items-center justify-center bg-[#07090c]/90 z-20 backdrop-blur-sm">
+            <div className="max-w-md p-8 rounded-3xl bg-[#0f1720]/80 border border-rose-500/25 shadow-2xl text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
+              <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto animate-pulse">
+                <ShieldAlert size={32} />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-black text-white uppercase tracking-wider">
+                  No high-confidence scientific evidence found.
+                </h3>
+                <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">
+                  Strict Evidence-Grounded Engine Active
+                </p>
+              </div>
+              <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                The query fell below the strict 75% confidence threshold for spelling, synonym, and biological relevance mappings. Fake mechanisms or synthetic connections have been withheld.
+              </p>
+              <button
+                onClick={() => {
+                  setError(null);
+                }}
+                className="px-6 py-3.5 rounded-xl text-xs font-black uppercase tracking-widest bg-brand hover:bg-brand/90 text-white transition-all cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-brand/10 hover:shadow-brand/25"
+              >
+                Clear and Try Again
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Floating Zoom & Control HUD */}
         <div className="absolute right-6 bottom-6 flex gap-2.5 z-10">

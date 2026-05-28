@@ -998,8 +998,8 @@ export default function LandingPage() {
                         <path d="M 10,100 Q 30,98 50,90 Q 80,70 110,30 Q 130,10 150,30 Q 180,70 210,90 Q 230,98 250,100 L 250,100 L 10,100 Z" fill="url(#bellGrad)" fillOpacity="0.15" />
                         <defs><linearGradient id="bellGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6366f1" /><stop offset="100%" stopColor="transparent" /></linearGradient></defs>
                         {/* Significance threshold line */}
-                        <motion.line x1="85" y1="5" x2="85" y2="105" stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 3" animate={{ x1: [60, 85, 60], x2: [60, 85, 60] }} transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }} />
-                        <motion.text x="85" y="115" fill="#ef4444" fontSize="8" fontWeight="800" textAnchor="middle" animate={{ x: [60, 85, 60] }} transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}>p &lt; 0.05</motion.text>
+                        <motion.line x1="85" y1="22" x2="85" y2="105" stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 3" animate={{ x1: [60, 85, 60], x2: [60, 85, 60] }} transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }} />
+                        <motion.text x="85" y="15" fill="#ef4444" fontSize="8" fontWeight="800" textAnchor="middle" animate={{ x: [60, 85, 60] }} transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}>p &lt; 0.05</motion.text>
                         {/* Data point */}
                         <motion.circle r="4" fill="#10b981" animate={{ cx: [70, 75, 70], cy: [55, 50, 55] }} transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }} />
                         <text x="130" y="115" fill="#475569" fontSize="7" fontWeight="700" textAnchor="middle">DISTRIBUTION UNDER H₀</text>

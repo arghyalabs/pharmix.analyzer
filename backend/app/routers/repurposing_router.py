@@ -38,6 +38,11 @@ async def evaluate_candidate(req: EvaluateRequest) -> Dict[str, Any]:
             req.weights
         )
         return result
+    except ValueError as val_err:
+        return {
+            "status": "No high-confidence mechanistic evidence found.",
+            "success": False
+        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to evaluate candidate pair: {str(e)}")
 

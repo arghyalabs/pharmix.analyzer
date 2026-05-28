@@ -237,41 +237,49 @@ class TestVectorSearchServiceIntegration(unittest.TestCase):
         self.assertIn("search_mode", faiss_diag)
 
     def test_search_papers(self):
-        """Paper search should return scored results."""
-        results = VectorSearchService.search_papers("AMPK glucose diabetes metformin")
+        """Paper search should return hybrid scored results with explanations."""
+        import asyncio
+        results = asyncio.run(VectorSearchService.search_papers("AMPK glucose diabetes metformin"))
         self.assertTrue(len(results) > 0)
-        # Results should have composite scoring keys
+        # Results should have hybrid scoring keys
         first = results[0]
-        self.assertIn("composite_score", first)
-        self.assertIn("cosine_similarity", first)
-        self.assertIn("recency_score", first)
-        self.assertIn("evidence_score", first)
+        self.assertIn("score", first)
+        self.assertIn("PMID", first)
+        self.assertIn("matched_proteins", first)
+        self.assertIn("matched_pathways", first)
+        self.assertIn("matched_disease_concepts", first)
+        self.assertIn("why_this_paper_matched", first)
+        self.assertIn("evidence_type", first)
 
     def test_search_mechanisms(self):
         """Mechanism search should return pathway/mechanism results."""
-        results = VectorSearchService.search_mechanisms("AMPK signaling")
+        import asyncio
+        results = asyncio.run(VectorSearchService.search_mechanisms("Metformin"))
         self.assertTrue(len(results) > 0)
         for r in results:
             self.assertIn(r["entity_type"], ["mechanism", "pathway"])
 
     def test_search_targets(self):
         """Target search should return protein/receptor results."""
-        results = VectorSearchService.search_targets("tyrosine kinase BCR-ABL")
+        import asyncio
+        results = asyncio.run(VectorSearchService.search_targets("Metformin"))
         self.assertTrue(len(results) > 0)
         for r in results:
             self.assertEqual(r["entity_type"], "target")
 
     def test_composite_reranking_order(self):
-        """Results should be ordered by composite_score descending."""
-        results = VectorSearchService.search_papers("metformin diabetes", limit=5)
+        """Results should be ordered by hybrid score descending."""
+        import asyncio
+        results = asyncio.run(VectorSearchService.search_papers("metformin diabetes", limit=5))
         for i in range(len(results) - 1):
-            self.assertGreaterEqual(results[i]["composite_score"], results[i + 1]["composite_score"])
+            self.assertGreaterEqual(results[i]["score"], results[i + 1]["score"])
 
     def test_disease_relationships(self):
         """Disease relationship discovery should return overlap data."""
-        result = VectorSearchService.discover_disease_relationships(
+        import asyncio
+        result = asyncio.run(VectorSearchService.discover_disease_relationships(
             "Diabetes", "Leukemia"
-        )
+        ))
         self.assertIn("relationship_score", result)
         self.assertIn("overlap_percentage", result)
         self.assertIn("status", result)

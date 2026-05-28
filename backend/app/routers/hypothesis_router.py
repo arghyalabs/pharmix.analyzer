@@ -45,6 +45,12 @@ async def generate_hypothesis(payload: HypothesisRequest):
             target_query=payload.target
         )
         return result
+    except ValueError as val_err:
+        logger.warning(f"[Hypothesis Router Warning] Scientific fallback triggered: {str(val_err)}")
+        return {
+            "status": "No high-confidence mechanistic evidence found.",
+            "success": False
+        }
     except Exception as e:
         logger.error(f"[Hypothesis Router Error] Failed to generate hypothesis: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Hypothesis assembly failure: {str(e)}")

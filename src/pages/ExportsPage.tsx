@@ -49,9 +49,13 @@ const formatCitationLocal = (
   }
 };
 
-export default function ExportsPage() {
+interface ExportsPageProps {
+  predefinedFolderId?: number;
+}
+
+export default function ExportsPage({ predefinedFolderId }: ExportsPageProps = {}) {
   const [folders, setFolders] = useState<WorkspaceFolder[]>([]);
-  const [selectedFolderId, setSelectedFolderId] = useState<number | null>(null);
+  const [selectedFolderId, setSelectedFolderId] = useState<number | null>(predefinedFolderId || null);
   const [entities, setEntities] = useState<SavedEntity[]>([]);
   const [narratives, setNarratives] = useState<WorkspaceNarrative[]>([]);
   
@@ -73,7 +77,7 @@ export default function ExportsPage() {
       const data = await getFolders();
       setFolders(data);
       if (data.length > 0 && selectedFolderId === null) {
-        setSelectedFolderId(data[0].id);
+        setSelectedFolderId(predefinedFolderId || data[0].id);
       }
     } catch (err) {
       console.error('Could not fetch workspace folders:', err);
@@ -82,13 +86,19 @@ export default function ExportsPage() {
         { id: 101, name: 'Imatinib Synergies in CML', description: 'Exploring secondary binding networks', created_at: '2026-05-21', owner: 'MockUser' }
       ];
       setFolders(sandboxFolders);
-      setSelectedFolderId(101);
+      setSelectedFolderId(predefinedFolderId || 101);
     }
   };
 
   useEffect(() => {
     loadFolders();
   }, []);
+
+  useEffect(() => {
+    if (predefinedFolderId) {
+      setSelectedFolderId(predefinedFolderId);
+    }
+  }, [predefinedFolderId]);
 
   // Fetch folder entities and narratives
   useEffect(() => {

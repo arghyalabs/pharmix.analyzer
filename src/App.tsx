@@ -15,6 +15,8 @@ const GraphPage = lazy(() => import('./pages/GraphPage'));
 const ExportsPage = lazy(() => import('./pages/ExportsPage'));
 const RadarPage = lazy(() => import('./pages/RadarPage'));
 
+const ProjectWorkspacePage = lazy(() => import('./pages/ProjectWorkspacePage'));
+
 // A sleek glassmorphic loading spinner matching the cinematic dark theme
 const PageLoader = () => (
   <div className="flex h-screen w-full items-center justify-center bg-[#07090c] text-slate-400">
@@ -39,6 +41,7 @@ export default function App() {
           {/* Nested Dashboard Workspace SaaS Panel Routes */}
           <Route element={<DashboardLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/project/:id" element={<ProjectWorkspacePage />} />
             <Route path="/analyzer" element={<AnalyzerPage />} />
             <Route path="/repurpose" element={<RepurposePage />} />
             <Route path="/transcriptomics" element={<TranscriptomicsPage />} />

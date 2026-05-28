@@ -74,7 +74,7 @@ test.describe('Pharmix.Analyzer Lite QA Verification Sweep', () => {
     console.log('Successfully routed to Dashboard page.');
 
     // Wait for Dashboard telemetry loading spinner to resolve
-    await expect(page.locator('text=Platform Telemetry')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('text=Biomedical Command Dashboard')).toBeVisible({ timeout: 5000 });
     
     // Take a screenshot of the dashboard page
     await page.screenshot({ path: 'tests/reports/screenshots/dashboard.png' });

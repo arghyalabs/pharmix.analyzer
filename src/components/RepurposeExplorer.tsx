@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import { enqueueLiteratureTask } from '../services/taskService';
 import TaskProgressOverlay from './TaskProgressOverlay';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 
 import * as d3 from 'd3';
 
@@ -115,15 +115,7 @@ const getPathwayDetails = (name: string) => {
       return { name: key, ...details };
     }
   }
-  // fallback for non-matched pathways
-  return {
-    name: name,
-    id: 'R-HSA-' + Math.floor(100000 + Math.random() * 900000),
-    database: 'Reactome' as const,
-    proteins: ['STAT3', 'AKT1', 'MTOR'],
-    jaccard: 0.48,
-    description: 'Indexed biological cascade with significant target protein overlaps linked to molecular binding dynamics.'
-  };
+  return null;
 };
 
 const parsePaperLinks = (paperId: string, title?: string) => {
@@ -227,8 +219,14 @@ function formatPValue(p: number | undefined): string {
   return `p = ${p.toFixed(4)}`;
 }
 
-export default function RepurposeExplorer() {
-  const [activeTab, setActiveTab] = useState<'scan' | 'eval'>('scan');
+export default function RepurposeExplorer({
+  predefinedDrug,
+  predefinedDisease
+}: {
+  predefinedDrug?: string;
+  predefinedDisease?: string;
+} = {}) {
+  const [activeTab, setActiveTab] = useState<'scan' | 'eval'>(predefinedDrug || predefinedDisease ? 'eval' : 'scan');
   
   // Opportunities scanner states
   const [opportunities, setOpportunities] = useState<RepurposingOpportunity[]>([]);
@@ -239,12 +237,41 @@ export default function RepurposeExplorer() {
   const [selectedOpportunity, setSelectedOpportunity] = useState<RepurposingOpportunity | null>(null);
 
   // Candidate Evaluator states
-  const [evalDrugA, setEvalDrugA] = useState('Metformin');
-  const [evalDrugB, setEvalDrugB] = useState('Rapamycin');
-  const [evalDisease, setEvalDisease] = useState('Colorectal Cancer');
+  const [evalDrugA, setEvalDrugA] = useState(predefinedDrug || '');
+  const [evalDrugB, setEvalDrugB] = useState('');
+  const [evalDisease, setEvalDisease] = useState(predefinedDisease || '');
   const [isOverlayMode, setIsOverlayMode] = useState(false);
   const [activePresetMode, setActivePresetMode] = useState('balanced');
   const [customWeights, setCustomWeights] = useState<Record<string, number>>({...DEFAULT_WEIGHTS});
+
+  useEffect(() => {
+    if (predefinedDrug || predefinedDisease) {
+      if (predefinedDrug) setEvalDrugA(predefinedDrug);
+      if (predefinedDisease) setEvalDisease(predefinedDisease);
+      setActiveTab('eval');
+      
+      const runEval = async () => {
+        setEvalLoading(true);
+        setEvalError(null);
+        setPersistenceStatus(null);
+        try {
+          const resA = await evaluateRepurposingCandidate(
+            predefinedDrug || evalDrugA,
+            predefinedDisease || evalDisease,
+            customWeights
+          );
+          setEvaluationResultA(resA);
+          setEvaluationResultB(null);
+          setPersistenceReasoning(`Enables dual-pathway target modulation linking ${resA.drug_name} target protein network to ${resA.disease_name} indicators. Confidence score: ${(resA.confidence * 100).toFixed(0)}%.`);
+        } catch (err: any) {
+          setEvalError(err.message || 'Failed to complete candidate evaluation.');
+        } finally {
+          setEvalLoading(false);
+        }
+      };
+      runEval();
+    }
+  }, [predefinedDrug, predefinedDisease]);
   
   // Single/Comparative Evaluation Results
   const [evaluationResultA, setEvaluationResultA] = useState<RepurposingOpportunity | null>(null);
@@ -1532,7 +1559,6 @@ export default function RepurposeExplorer() {
                   <div className="min-h-[160px] pb-4">
                     <AnimatePresence mode="wait">
                       
-                      {/* Pathways Tab */}
                       {explainTab === 'pathways' && (
                         <motion.div 
                           key="pathways-tab"
@@ -1540,8 +1566,10 @@ export default function RepurposeExplorer() {
                           animate={{ opacity: 1 }}
                           className="space-y-4 select-text"
                         >
-                          {(evaluationResultA.explainability?.top_pathways || []).map((path, idx) => {
-                            const details = getPathwayDetails(path.name);
+                          {(evaluationResultA.explainability?.top_pathways || [])
+                            .map(path => ({ path, details: getPathwayDetails(path.name) }))
+                            .filter((item): item is { path: typeof item.path; details: NonNullable<typeof item.details> } => item.details !== null)
+                            .map(({ path, details }, idx) => {
                             return (
                               <div key={idx} className="bg-[#090b0e] border border-white/5 rounded-xl p-5 flex flex-col md:flex-row justify-between gap-5 transition-colors hover:border-white/10 hover:shadow-lg">
                                 <div className="flex items-start gap-3.5">
@@ -2123,7 +2151,9 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
     });
 
     // 4. Pathway Nodes (limit to 4)
-    const pathways = evaluation.explainability?.top_pathways?.slice(0, 4) || [];
+    const pathways = (evaluation.explainability?.top_pathways || [])
+      .filter(p => getPathwayDetails(p.name) !== null)
+      .slice(0, 4);
     pathways.forEach((path, idx) => {
       const pathId = `node_path_${idx}`;
       nodes.push({
@@ -2238,12 +2268,6 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
       simulation.tick();
     }
 
-    // Position elements initially to pre-settled state
-    ticked();
-
-    // Re-bind tick listener for subsequent user drag interactions
-    simulation.on('tick', ticked);
-
     // Render visual links (edges)
     const link = svg.append('g')
       .selectAll<SVGLineElement, GraphLink>('line')
@@ -2334,6 +2358,12 @@ function LocalRelationshipGraph({ evaluation, comparisonEvaluation }: LocalRelat
 
       node.attr('transform', (d: any) => `translate(${d.x || 0}, ${d.y || 0})`);
     }
+
+    // Position elements initially to pre-settled state
+    ticked();
+
+    // Re-bind tick listener for subsequent user drag interactions
+    simulation.on('tick', ticked);
 
     function dragstarted(event: any, d: GraphNode) {
       if (!event.active) simulation.alphaTarget(0.3).restart();

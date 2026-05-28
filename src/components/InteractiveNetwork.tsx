@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import * as d3 from 'd3';
 import { DrugMechanismData, Node as BaseNode } from '../services/types';
 import { ZoomIn, ZoomOut, Maximize2, Minimize2, Share2, Play, Eye, EyeOff, Layers, RefreshCw, GitBranch } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 
 interface NetworkNode extends d3.SimulationNodeDatum {
   id: string;

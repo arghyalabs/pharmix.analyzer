@@ -1,0 +1,25 @@
+[
+  {
+    "paper_id": "test-12345",
+    "title": "Confidential Study",
+    "sections": {
+      "Abstract": "gAAAAABqFSjzXS7Ih7GlCY8vJ33tnTvpAg7m2XxbmMQ5ZZSEZ2tAcqRa48WX-8X587qXmuvzAG1tEJT4V76KxCJAjzCXM0PUv8Bc1D_GCrm6C-_xwJjsajM="
+    },
+    "summary": {
+      "finding": "gAAAAABqFSjz2oAYYgLKC33nAaeHatj0nPr0cZDNnkxMGkglX48d95RgatrYJ_6qph1ns_gxHZj6E6NfY_PSdd9FdkgLaPnqcQo0mTfzWZWG1pOJrqT5mZU=",
+      "mechanism": "gAAAAABqFSjzzG5ZeEaAfaMuhXDBm6_49hMltfFvNg-6OcUtK2gMp3gOmj6PUk4wTSa0GTEvJADSB0ppS641yUrFK4847plwPmgG0YRLX6pmvdhr6gJptjU=",
+      "therapeuticImplication": "gAAAAABqFSjzbat4108LEz1bsa3MkczKEzVOtDA1dIr0uTVdEICzn_lUoS3Fw5clExMyGEeyxRsuXNrIXjUqzgnL5QI3WJnHRoGrxvsFyNPnvgfcst_JrBg=",
+      "repurposingRelevance": "gAAAAABqFSjzqrkWUFbl4lQHRGmpsAAq7CbSvKcaYmKAF-58VLINdMJguyXpg9kEBpw0aQMLBiSJVX1wlW2GvDCfO65kZxErnahH43rLkdQK2RQZH3EcsGg=",
+      "contradiction": "gAAAAABqFSjzvI4Mo_Kk5a3GmWIPN4zoXNJ5QGcFszrRx4_YgxeVjgOJCNq3yKIZqCa8ITm33QtUjsPXNMzEjrMdtBPylwAFVvAfqyIjLP476QDBZcTupXU="
+    },
+    "provenance": {
+      "upload_timestamp": "2026-05-26T10:30:35.951413",
+      "encrypted_on_disk": true
+    },
+    "vector_index": [
+      0.1,
+      0.2,
+      0.3
+    ]
+  }
+]

@@ -170,11 +170,23 @@ const renderScientificExplanation = (text: string): React.ReactNode => {
   );
 };
 
-export default function HypothesisPage() {
-  const [drug, setDrug] = useState('');
-  const [disease, setDisease] = useState('');
-  const [pathway, setPathway] = useState('');
-  const [target, setTarget] = useState('');
+interface HypothesisPageProps {
+  predefinedDrug?: string;
+  predefinedDisease?: string;
+  predefinedPathway?: string;
+  predefinedTarget?: string;
+}
+
+export default function HypothesisPage({
+  predefinedDrug,
+  predefinedDisease,
+  predefinedPathway,
+  predefinedTarget
+}: HypothesisPageProps = {}) {
+  const [drug, setDrug] = useState(predefinedDrug || '');
+  const [disease, setDisease] = useState(predefinedDisease || '');
+  const [pathway, setPathway] = useState(predefinedPathway || '');
+  const [target, setTarget] = useState(predefinedTarget || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
@@ -194,6 +206,37 @@ export default function HypothesisPage() {
   useEffect(() => {
     loadTelemetry();
   }, []);
+
+  useEffect(() => {
+    if (predefinedDrug || predefinedDisease || predefinedPathway || predefinedTarget) {
+      if (predefinedDrug) setDrug(predefinedDrug);
+      if (predefinedDisease) setDisease(predefinedDisease);
+      if (predefinedPathway) setPathway(predefinedPathway);
+      if (predefinedTarget) setTarget(predefinedTarget);
+
+      const runAuto = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+          const payload = {
+            ...(predefinedDrug && { drug: predefinedDrug }),
+            ...(predefinedDisease && { disease: predefinedDisease }),
+            ...(predefinedPathway && { pathway: predefinedPathway }),
+            ...(predefinedTarget && { target: predefinedTarget })
+          };
+          const res = await generateHypothesis(payload);
+          setResult(res);
+          loadTelemetry();
+        } catch (err: any) {
+          setError(err.message || 'Failed to auto-generate biological hypothesis.');
+        } finally {
+          setLoading(false);
+        }
+      };
+      const timer = setTimeout(runAuto, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [predefinedDrug, predefinedDisease, predefinedPathway, predefinedTarget]);
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
